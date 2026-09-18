@@ -3,7 +3,7 @@ epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
 current_item: ITEM-1
-next_action: ITEM-2 里程碑提交后按 per-item 暂停，等 owner 决定是否继续 ITEM-3
+next_action: 按 per-item 暂停，等 owner 决定是否继续 ITEM-4（账号）
 blocked_by: null
 item_progression: per-item
 milestone_commit: authorized
@@ -13,7 +13,7 @@ remote_publish: manual
 
 - [x] ITEM-1 content-model-skeleton（里程碑 commit `a25796d`，评审推迟）
 - [x] ITEM-2 taxonomy-lock
-- [ ] ITEM-3 menu-shell-rendering
+- [x] ITEM-3 menu-shell-rendering（里程碑 commit `642b8fb`）
 - [ ] ITEM-4 admin-accounts
 - [ ] ITEM-5 content-git-writeback
 - [ ] ITEM-6 admin-edit-loop
@@ -215,3 +215,14 @@ remote_publish: manual
 - **交付**：`content/taxonomy.json` 写入 DEC-3 的 v1 冻结值（carb/protein/lipid + lipid 细分 phospholipid/steroid；functions 五项；conceptCategories 三项；tags 起步两项；levels；resourceKinds；classes 空位）。
 - **生效方式**：值域校验在 ITEM-1 已实现，表非空即自动开启（`strictTable`），本子项只需锁值 + 修一个过时断言。
 - **验证**：tsc 0 错误；83 个测试全过（新增 3 个：锁表后值域生效、表外值报字段名、taxonomy 缺列报缺失项）；端到端反证——真实样例 tags 改成表外值 → 报"字段 tags 的值 "not-in-table" 不在分类表 taxonomy 中"，还原后退出 0。
+
+## ITEM-3 执行记录（2026-09-18）
+
+- **交付**：Astro 7 + `@astrojs/node`（standalone，`output: server`）；自托管 Fraunces + Inter（`public/fonts/`，latin 子集，共 116KB）；`src/styles/tokens.css` 落地 DEC-7 全部令牌；`src/layouts/Base.astro`（顶栏 + 汉堡 + 页脚）；`src/components/EntryList.astro`（卡片网格 + 空态）；`src/components/EntryDetail.astro`（锁定段落顺序、出处、藏答案例题、上下篇）；`src/server/{content,routes}.ts`；14 条路由。
+- **验证证据**：`astro build` 通过；14 条路由全部 200、坏 slug 返回 404；SSR 生效（响应体即含内容）；桌面 1280×600 与手机 390×844 截图与 DEC-7 逐条比对。
+- **截图查出并修掉的三个真 bug**：
+  1. 顶栏 9 项在 1120px 下换行（`CASE STUDIES` 折断）→ 缩短为 `CASES` + 等宽 11px + `nowrap` + 收窄搜索框
+  2. 详情页眉标重复两行（Base 与 EntryDetail 各渲染一次）→ 删掉组件里那份
+  3. 样例图被拉伸成巨大色块（1×1 图撑满 1120px）→ `max-height: 420px` + `object-fit: contain` + 内边距
+- **过程中的偏差**：占位图由 1×1 红色改为 800×450 中性灰（`public/images/`），避免演示时看着像报错。
+- **未做（属其他子项）**：搜索联想（ITEM-7）、筛选（ITEM-8）、后台（ITEM-4/6）。
