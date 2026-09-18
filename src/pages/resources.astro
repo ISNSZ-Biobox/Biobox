@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { entriesOfKind } from '../server/content.ts';
+
+const groups = [
+  { kind: 'book' as const, title: 'Books' },
+  { kind: 'practice' as const, title: 'Practice Questions' },
+  { kind: 'article' as const, title: 'Articles' },
+];
+
+const entries = entriesOfKind('resource');
+const byGroup = (kind: string) => entries.filter((entry) => entry.resourceKind === kind);
+---
+
+<Base title="Resources" eyebrow="Content">
+  <section class="stack">
+    <h1 class="display">Resources</h1>
+    <p class="lede prose">Content for exploration outside the syllabus.</p>
+  </section>
+
+  {
+    groups.map((group) => {
+      const items = byGroup(group.kind);
+      return (
+        <section class="stack">
+          <h2>{group.title}</h2>
+          {items.length === 0 ? (
+            <div class="empty stack">
+              <p class="card__title">Nothing here yet.</p>
+              <p class="meta">Example: Oxford IB Biology 2023 — matches the current syllabus and has clear diagrams.</p>
+            </div>
+          ) : (
+            <ul class="links">
+              {items.map((entry) => (
+                <li>
+                  <a class="link" href={entry.url ?? '#'}>{entry.title}</a>
+                  <span class="meta"> — {entry.why}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      );
+    })
+  }
+</Base>
+
+<style>
+  .links {
+    margin: 0;
+    padding-left: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+</style>

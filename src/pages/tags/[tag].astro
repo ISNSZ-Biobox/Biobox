@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { allEntries } from '../../server/content.ts';
+
+const tag = Astro.params.tag ?? '';
+const entries = allEntries().filter((entry) => entry.tags.includes(tag));
+---
+
+<Base title={`Tag: ${tag}`} eyebrow="Tag">
+  <EntryList
+    entries={entries}
+    title={`Tag: ${tag}`}
+    emptyTitle={`Nothing tagged “${tag}” yet.`}
+    emptyExample="Tags will collect every entry that shares a topic, so you can revise sideways instead of by unit."
+  />
+</Base>

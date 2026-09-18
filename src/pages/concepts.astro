@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { entriesOfKind } from '../server/content.ts';
+
+const entries = entriesOfKind('concept');
+---
+
+<Base title="Concepts" eyebrow="Content">
+  <EntryList
+    entries={entries}
+    title="Concepts"
+    emptyTitle="Concepts is a library of the ideas behind the terminology."
+    emptyExample="Example: Biodiversity (ecology) — filters will narrow by unit and category."
+  />
+</Base>

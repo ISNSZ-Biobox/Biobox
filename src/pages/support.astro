@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { entriesOfKind } from '../server/content.ts';
+
+const entries = entriesOfKind('help').sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+const contact = 'hello@example.com';
+---
+
+<Base title="Support" eyebrow="Content">
+  <section class="stack">
+    <h1 class="display">Support</h1>
+    <p class="lede prose">Common questions, and where to report a mistake or ask for a term.</p>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Help</p>
+    {
+      entries.length === 0 ? (
+        <div class="empty stack">
+          <p class="card__title">Answers to common questions will appear here.</p>
+          <p class="meta">Example: Is the content in English? HL and SL — how are they marked?</p>
+        </div>
+      ) : (
+        <div class="stack">
+          {entries.map((entry) => (
+            <details class="answer">
+              <summary>{entry.title}</summary>
+              <p class="meta">{entry.blocks.Answer}</p>
+            </details>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Contact</p>
+    <p class="lede prose">
+      <a class="link" href={`mailto:${contact}`}>{contact}</a> — report a mistake or request a term.
+    </p>
+  </section>
+</Base>

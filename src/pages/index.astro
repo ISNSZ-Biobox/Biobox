@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+
+const menu = [
+  { href: '/all', label: 'All', desc: 'Every term in one mixed list' },
+  { href: '/molecules', label: 'Molecules', desc: 'Filter by type, unit and function' },
+  { href: '/concepts', label: 'Concepts', desc: 'Filter by unit and category' },
+  { href: '/units', label: 'Units', desc: 'Concepts grouped by syllabus unit' },
+  { href: '/case-studies', label: 'Case Studies', desc: 'Real examples you can cite in answers' },
+  { href: '/resources', label: 'Resources', desc: 'Books, practice questions and articles' },
+  { href: '/support', label: 'Support', desc: 'Common questions and contact' },
+  { href: '/sections', label: 'Sections', desc: 'Exam themes — coming soon' },
+];
+---
+
+<Base title="Home" eyebrow="IB DP Biology">
+  <section class="stack">
+    <h1 class="display-xl">A quick review library for IB DP Biology.</h1>
+    <p class="lede prose">
+      Search a term, filter by unit, and check the exact wording before an exam. Every entry lists where it
+      came from, so you are not trusting someone else's notes.
+    </p>
+    <form class="home-search" action="/search" method="get" role="search">
+      <input class="input" type="search" name="q" placeholder="Search eutrophication, biodiversity…" aria-label="Search terms" />
+      <button class="btn btn--primary" type="submit">Search</button>
+    </form>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Content</p>
+    <ul class="grid menu">
+      {
+        menu.map((item) => (
+          <li>
+            <a class="card stack" href={item.href} style="gap: var(--space-2)">
+              <span class="card__title">{item.label}</span>
+              <span class="meta">{item.desc}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .home-search {
+    display: flex;
+    gap: var(--space-3);
+    max-width: var(--prose);
+    flex-wrap: wrap;
+  }
+
+  .home-search .input {
+    flex: 1 1 260px;
+  }
+
+  .menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

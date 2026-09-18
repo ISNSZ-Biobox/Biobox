@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { allEntries } from '../server/content.ts';
+import { entryHref } from '../server/routes.ts';
+
+const query = (Astro.url.searchParams.get('q') ?? '').trim();
+const normalised = query.toLowerCase();
+
+const matches =
+  normalised === ''
+    ? []
+    : allEntries()
+        .map((entry) => {
+          const title = entry.title.toLowerCase();
+          const score = title === normalised ? 0 : title.startsWith(normalised) ? 1 : title.includes(normalised) ? 2 : -1;
+          return { entry, score };
+        })
+        .filter((item) => item.score >= 0)
+        .sort((a, b) => a.score - b.score || b.entry.updatedAt.localeCompare(a.entry.updatedAt))
+        .map((item) => item.entry);
+
+const closest = allEntries().slice(0, 3);
+---
+
+<Base title="Search" eyebrow="Search" search={query}>
+  <section class="stack">
+    <h1 class="display">{query === '' ? 'Search' : `Results for “${query}”`}</h1>
+    <p class="meta">{matches.length} {matches.length === 1 ? 'match' : 'matches'}</p>
+  </section>
+
+  {
+    query === '' ? (
+      <div class="empty stack">
+        <p class="eyebrow">Start typing</p>
+        <p class="card__title">Search the whole library.</p>
+        <p class="meta">Typing part of a word is enough — “eutroph” finds Eutrophication.</p>
+      </div>
+    ) : matches.length === 0 ? (
+      <div class="empty stack">
+        <p class="eyebrow">No match</p>
+        <p class="card__title">Nothing found for “{query}”.</p>
+        <p class="meta">Closest terms: {closest.map((entry) => entry.title).join(' · ')}</p>
+        <div class="row">
+          <a class="btn btn--ghost" href="/search">Clear</a>
+          <a class="btn btn--ghost" href="/support">Request a term</a>
+        </div>
+      </div>
+    ) : (
+      <ul class="grid list">
+        {matches.map((entry) => (
+          <li>
+            <a class="card stack" href={entryHref(entry)} style="gap: var(--space-2)">
+              <span class="card__title">{entry.title}</span>
+              <span class="meta">{entry.definition}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>
+
+<style>
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

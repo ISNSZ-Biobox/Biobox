@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { entriesOfKind } from '../server/content.ts';
+
+const entries = entriesOfKind('molecule');
+---
+
+<Base title="Molecules" eyebrow="Content">
+  <EntryList
+    entries={entries}
+    title="Molecules"
+    emptyTitle="Molecules is a library of every molecule in the syllabus."
+    emptyExample="Example: Phospholipid (lipid → phospholipid, Unit TBD, function: membrane) — filters will narrow by type, unit and function."
+  />
+</Base>

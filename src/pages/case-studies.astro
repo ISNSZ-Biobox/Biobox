@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { entriesOfKind } from '../server/content.ts';
+
+const entries = entriesOfKind('case');
+---
+
+<Base title="Case Studies" eyebrow="Content">
+  <EntryList
+    entries={entries}
+    title="Case studies"
+    emptyTitle="Case studies are the real examples exam questions ask about."
+    emptyExample="Example: Eutrophication — background, mechanism, evidence and one exam question."
+  />
+</Base>

@@ -1,0 +1,222 @@
+---
+import '../styles/tokens.css';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  search?: string;
+}
+
+const { title, eyebrow, search = '' } = Astro.props;
+
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/all', label: 'All' },
+  { href: '/molecules', label: 'Molecules' },
+  { href: '/concepts', label: 'Concepts' },
+  { href: '/units', label: 'Units' },
+  { href: '/case-studies', label: 'Cases' },
+  { href: '/resources', label: 'Resources' },
+  { href: '/support', label: 'Support' },
+  { href: '/sections', label: 'Sections' },
+];
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Biobox</title>
+    <meta name="description" content="A quick review library for IB DP Biology." />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">Biobox</a>
+
+        <form class="header-search" action="/search" method="get" role="search">
+          <input
+            class="input"
+            type="search"
+            name="q"
+            value={search}
+            placeholder="Search terms"
+            aria-label="Search terms"
+          />
+        </form>
+
+        <nav class="nav-desktop" aria-label="Main">
+          {nav.map((item) => (
+            <a class:list={['nav-link', { 'nav-link--current': isCurrent(item.href) }]} href={item.href}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <details class="nav-mobile">
+          <summary class="menu-button" aria-label="Menu">
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+          </summary>
+          <nav class="nav-mobile-panel" aria-label="Main">
+            {nav.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container stack--lg">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container between">
+        <p class="meta">Biobox — a review library for IB DP Biology.</p>
+        <p class="meta"><a class="link" href="/support">Report a mistake</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--canvas);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 64px;
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-size: 22px;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .header-search {
+    display: none;
+  }
+
+  .nav-desktop {
+    display: none;
+    gap: var(--space-4);
+    margin-left: auto;
+  }
+
+  .nav-link {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: nowrap;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+  }
+
+  .nav-link:hover,
+  .nav-link--current {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .nav-mobile {
+    margin-left: auto;
+  }
+
+  .menu-button {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  .menu-button::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu-bar {
+    display: block;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .nav-mobile-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: var(--space-2) var(--gutter) var(--space-4);
+  }
+
+  .nav-mobile-panel a {
+    padding: var(--space-3) 0;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 17px;
+  }
+
+  .site-main {
+    padding: var(--space-7) 0 var(--space-8);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border-subtle);
+    padding: var(--space-5) 0;
+    background: var(--base);
+  }
+
+  @media (min-width: 640px) {
+    .header-search {
+      display: block;
+      flex: 0 1 200px;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .nav-desktop {
+      gap: var(--space-5);
+    }
+    .header-search {
+      flex: 0 1 240px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .nav-desktop {
+      display: flex;
+    }
+    .nav-mobile {
+      display: none;
+    }
+  }
+</style>

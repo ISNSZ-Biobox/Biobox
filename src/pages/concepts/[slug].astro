@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryDetail from '../../components/EntryDetail.astro';
+import { findEntry } from '../../server/content.ts';
+
+const slug = Astro.params.slug ?? '';
+const entry = findEntry('concept', slug);
+
+if (!entry) {
+  return new Response('Not found', { status: 404 });
+}
+---
+
+<Base title={entry.title} eyebrow="Concept">
+  <EntryDetail entry={entry} />
+</Base>

@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { allEntries } from '../server/content.ts';
+
+const entries = allEntries();
+---
+
+<Base title="All" eyebrow="Content">
+  <EntryList
+    entries={entries}
+    title="All terms"
+    emptyTitle="Every term in the syllabus will live here."
+    emptyExample="Example: Eutrophication (case, unit TBD) — with definition, diagram and one exam question."
+  />
+</Base>

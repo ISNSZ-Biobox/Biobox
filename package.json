@@ -13,6 +13,8 @@
     "check:samples": "node scripts/check-samples.ts"
   },
   "dependencies": {
+    "@astrojs/node": "11.1.6",
+    "astro": "7.3.3",
     "yaml": "2.9.1"
   },
   "devDependencies": {

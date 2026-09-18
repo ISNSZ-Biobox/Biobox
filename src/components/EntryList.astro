@@ -1,0 +1,91 @@
+---
+import type { Entry } from '../content-engine/types.ts';
+import { entryHref } from '../server/routes.ts';
+
+interface Props {
+  entries: Entry[];
+  title: string;
+  emptyTitle: string;
+  emptyExample: string;
+}
+
+const { entries, title, emptyTitle, emptyExample } = Astro.props;
+
+function levelLabel(entry: Entry): string {
+  if (entry.level === 'BOTH') return 'SL · HL';
+  return entry.level ?? '';
+}
+
+function badgeClass(entry: Entry): string {
+  return entry.level === 'HL' ? 'badge badge--hl' : 'badge badge--sl';
+}
+---
+
+<section class="stack">
+  <header class="between">
+    <h1 class="display">{title}</h1>
+    <p class="meta">{entries.length} {entries.length === 1 ? 'term' : 'terms'}</p>
+  </header>
+
+  {
+    entries.length === 0 ? (
+      <div class="empty stack">
+        <p class="eyebrow">Nothing here yet</p>
+        <p class="card__title">{emptyTitle}</p>
+        <p class="meta">{emptyExample}</p>
+      </div>
+    ) : (
+      <ul class="grid list">
+        {entries.map((entry) => (
+          <li>
+            <a class="card stack" href={entryHref(entry)} style="gap: var(--space-2)">
+              <span class="between">
+                <span class="card__title">{entry.title}</span>
+                {entry.level && <span class={badgeClass(entry)}>{levelLabel(entry)}</span>}
+              </span>
+              <span class="meta clamp">{entry.definition}</span>
+              <span class="row tags">
+                {entry.units.map((unit) => (
+                  <span class="tag">{unit}</span>
+                ))}
+                {entry.tags.slice(0, 2).map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
+
+<style>
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tags {
+    gap: var(--space-2);
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-2);
+  }
+</style>
