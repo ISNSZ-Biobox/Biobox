@@ -1,0 +1,9 @@
+# 密钥与账号数据：绝不入库（见 Epic DEC-1 / DEC-6）
+data/
+
+# 依赖与构建产物：不入库（见 Epic DEC-1）
+node_modules/
+dist/
+
+.DS_Store
+*.log

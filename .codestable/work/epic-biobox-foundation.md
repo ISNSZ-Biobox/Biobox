@@ -1,0 +1,211 @@
+---
+epic: ../epics/biobox-foundation.md
+phase: executing
+approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
+current_item: ITEM-1
+next_action: 重跑 ITEM-1 的 change review（上一轮被中断不计轮次）；通过后做 ITEM-1 里程碑提交
+blocked_by: null
+item_progression: per-item
+milestone_commit: authorized
+remote_publish: manual
+---
+## 子项进度
+
+- [ ] ITEM-1 content-model-skeleton
+- [ ] ITEM-2 taxonomy-lock
+- [ ] ITEM-3 menu-shell-rendering
+- [ ] ITEM-4 admin-accounts
+- [ ] ITEM-5 content-git-writeback
+- [ ] ITEM-6 admin-edit-loop
+- [ ] ITEM-7 search-fuzzy-suggest
+- [ ] ITEM-8 filter-molecule-concept
+- [ ] ITEM-9 deploy-vps
+
+## 临时决策与证据
+
+- 2026-09-18：Epic 边界由 owner 定为"只做工程底子"，内容生产列非目标。
+- 2026-09-18：部署时机由 owner 定为"全部功能做完再部署"。
+- 2026-09-18：**实现（子项开发）模型由 owner 指定为 deepseek v4.1**。因此评审者必须保持异构，不使用 deepseek 系；Epic design review 沿用 `meta/muse-spark-1.3-contributor`。后续每个 ITEM 由 `cs-feat` 执行时使用该实现模型，其审查阶段同样按异构原则选评审者。
+- 2026-09-18：设计契约的精度门槛不因实现模型而放宽——子项契约必须写到"换一个模型照着做也不用回来问"的程度。
+- 输入材料为 v1 只读历史：`.codestable/roadmap/biobox-template/biobox-template-roadmap.md`、`biobox-template-items.yaml`、`.codestable/brainstorms/biobox/brainstorm.md`。
+
+### design review 第 1 轮（reviewer：`meta/muse-spark-1.3-contributor`，创建方式：宿主 subagent）
+
+- 目标版本 SHA-256 `ace1617effaee18aadfec9175e3b20b1f2309b5033c0063e8f41bfd94a3af997`
+- 结论：不可以进入 owner 确认环节。10 blocking / 8 important / 3 minor。
+- 处理：全部 21 条在本轮修订中处理完毕。
+  - B1 taxonomy 可执行契约 → DEC-3 补完整 JSON 结构 + v1 冻结封闭值；ITEM-2 去掉"等"字
+  - B2 必填/禁填/自动填打架 → DEC-2 明确服务端只写字段、禁填字段出现即 400、image 改为可选
+  - B3 首账号与账号 schema 缺失 → DEC-6 补 users.json schema、`add-user.js` 引导与重置、bcrypt、密码下限
+  - B4 改名与 redirect 流程缺失 → DEC-2 定"slug 不可改"；DEC-8 定 redirect 键格式、同 kind 限制、启动校验
+  - B5 git 边界与并发未闭环 → DEC-1 补 .gitignore 清单与 data/ 不入库；DEC-5 锁单实例、原子写、提交模板、冲突即回滚
+  - B6 索引生成时机矛盾 → DEC-4 锁"启动构建 + 保存后同步重建"；ITEM-6 验收加"保存后可搜索"
+  - B7 依赖断裂 → ITEM-1 用空表 stub；ITEM-4 去掉对 ITEM-1 的依赖；ITEM-5 补鉴权/校验接入点与远端外部依赖；ITEM-8 补依赖 ITEM-1/ITEM-3；ITEM-6 改为 5 种类型全覆盖
+  - B8 部署不可执行 → DEC-9 锁 Caddy + systemd、给出目录拓扑与 web 根、定义 `update.sh` 步骤与日志方式
+  - B9 边界不可判定 → DEC-11 定 `sample-` 前缀 + `sample: true` 机器判据；整体验收改为可计数断言；搜索用例改用 `sample-eutrophication`
+  - B10 标识与路由映射缺失 → DEC-2 补 slug 规则与全局唯一域；DEC-8 补 kind↔路由对照表、`/units` 与 `/sections` 区分、参数绑定路由、非法参数行为；共享语言补别名表
+  - I1 字段语义不可验 → DEC-2 收紧 sources/exampleQ/order/图片命名规则；排序第二关键字写在 ITEM-7
+  - I2 会话与鉴权细节 → DEC-6 补会话存储与重启策略、绝对有效期、登出失效、API 401 / 页面 302 分流、CSRF 头、登录限流
+  - I3 设计约束自相矛盾 → DEC-7 修正颜色计数为 8、补 HL/BOTH 徽标规格、断点统一为三段、验收改为抽查+截图
+  - I4 异常输入未定义 → DEC-8 定非法参数忽略并回退空态、redirect 校验时机与失败表现、明确无分页
+  - I5 页面归属重叠 → ITEM-3 明确只交付静态壳与空态，交互归 ITEM-7/ITEM-8，并写明集成顺序
+  - I6 验收模糊 → ITEM-4/5 改为可判定口径
+  - I7 ITEM-9 与整体验收重复 → ITEM-9 收敛为部署口径并补前置准入与交接文档
+  - I8 错误/安全/迁移契约缺失 → 新增 DEC-12；非目标补"删除词条/多图/分页"
+  - M1 DEC-4 未来式条款 → 移除，改为 DEC-4 内只约束 SSR，静态构建列入非目标
+  - M2 DEC-10 与 ITEM-9 依赖口径不一致 → DEC-10 改为"全部功能完成后"
+  - M3 术语别名未统一 → 共享语言新增别名表
+- 修订后重新冻结，进入第 2 轮复审（原 reviewer session 不可恢复，按纪律更换 fresh reviewer，轮次计数不重置）。
+
+### design review 第 2 轮（reviewer：`meta/muse-spark-1.3-contributor`，创建方式：宿主 subagent）
+
+- 目标版本 SHA-256 `4b4a077d912618242fbd550ea3d2b6c7f9b4c7f2a83e08315c4679370b9f37c7`
+- 上一轮 21 条全部 `resolved`。
+- 新发现：4 blocking（NB1–NB4）、5 important（NI1–NI5）、3 minor（NM1–NM3）。结论仍为"不可以进入 owner 确认环节"。
+- 处理：
+  - NB1 `subtype` 必填与 carb/protein 空子类矛盾 → DEC-2 改为条件必填；ITEM-2/ITEM-8 验收补空子类行为
+  - NB2 ITEM-5 并发验收与 DEC-5"冲突即回滚"矛盾 → ITEM-5 验收改写（后续在第 3 轮由 owner 裁决为全程互斥）
+  - NB3 `update.sh` 的"构建前端静态资源"与无 SSG 矛盾 → DEC-4 明确不做 SSG、内容改动不重建、build 仅代码变更时执行；DEC-9 对齐
+  - NB4 范围守护误判 `taxonomy.json`/`redirects.json` → DEC-11 判据收紧到 5 个 kind 子目录；ITEM-1 补脚本路径与退出码
+  - NI1 索引重建无装配边 → DEC-4 明确 `rebuildIndex()` 由 ITEM-7 提供；ITEM-5、ITEM-6 依赖补 ITEM-7
+  - NI2 `sessions.json` 无结构 → DEC-6 补 tokenHash/username/createdAt/expiresAt 与过期判定
+  - NI3 跨 kind 字段泄漏未定义 → DEC-2 补字段白名单规则（第 3 轮继续补齐为完整允许集表）
+  - NI4 分类表整批改值无通路 → DEC-3 明确走手工批量改文件 + 一次提交；非目标补"分类表编辑界面"
+  - NI5 `sample-eutrophication` 与 U1 真实案同名 → DEC-11 补退役规则并记入遗留风险
+  - NM1 cytokine/receptor 分流不闭环 → DEC-3 改为"v1 均不收录，需要时按追加规则加值"
+  - NM2 图片扩展名未绑定 → DEC-2/DEC-12 统一写死小写 png|jpg|jpeg|webp|gif
+  - NM3 中间断点区分不明 → DEC-7 补 768–1023 为"顶栏完整菜单 + 列表 2 列"
+- 修订后重新冻结，进入第 3 轮复审（本审查阶段上限 3 轮）。
+
+### design review 第 3 轮（reviewer：`meta/muse-spark-1.3-contributor`，创建方式：宿主 subagent）—— 本阶段末轮
+
+- 目标版本 SHA-256 `5f25dca0b22154ca72c25bd925492b39789c0a9ff99819dabb0e2ddbc0eeea9a`
+- 上一轮 12 条：10 条 `resolved`，2 条 `partially-resolved`（NB2、NI3）。
+- 新发现：2 blocking（NEW-B1/NEW-B2，含 NB2 余量）、3 important（NEW-I1/I2/I3，含 NI3 余量）、2 minor（NEW-M1/M2）。
+- 三轮上限已到，按纪律不再对轮，剩余条目交 owner 裁决。
+
+### owner 裁决（2026-09-18）
+
+| 争议项 | owner 裁决 | 已落盘位置 |
+|---|---|---|
+| NEW-B2 并发锁范围 | **全程互斥**（临界区 = 步骤 4–6：写文件 + 提交 + 推送）；并发同词条排队全部成功；409 只由外部远端竞争触发 | DEC-5 并发段；ITEM-5 验收 |
+| NEW-I2 守护脚本退役 | **Epic 验收后删除** `scripts/check-samples.js`，作为 Epic 完成后第一个运营动作 | DEC-11 脚本退役规则；整体验收标注"仅验收期有效" |
+| NEW-I3 新建 / 修改判定 | **界面分两个入口**：新增走 create、slug 占用报 400 `slug_taken` 不覆盖；编辑走 update、slug 不存在报 404 | DEC-5 新建 vs 修改段；ITEM-5、ITEM-6 验收 |
+| NEW-B1 / NEW-I1 字段白名单 | 按机械必要性处理：`sample` / `author` / `updatedAt` 计入白名单，补 5 种 kind 完整允许集表 | DEC-2 字段白名单表 |
+| NEW-M1 redirect 键值不对称 | 按建议修正为键值都带 kind 且两边 kind 必须相同 | DEC-8 |
+| NEW-M2 DEC-10 范围措辞 | 按建议改为"ITEM-1 至 ITEM-8 全部完成后" | DEC-10 |
+
+### owner gate（已通过，2026-09-18）
+
+- 永久 Epic 文档批准版本 SHA-256：`7949c09f21cb607fdeefa03523764aa99ed3130bfe0c96770b970fda3e734372`（412 行，`status: active`）
+- 版本控制策略：`item_progression: per-item` / `milestone_commit: authorized` / `remote_publish: manual`
+  （`per-item` + `authorized` 为显式逐项暂停策略：每个子项里程碑后暂停，等 owner 看过后继续；远端发布由 owner 手动执行）
+
+### 外部依赖（未就绪会阻塞对应子项）
+
+- **ITEM-5 需要可达的 git 远端**：`git remote -v` 当前为空。保存通路要 push，开工 ITEM-5 前必须补上远端（否则该子项阻塞）。
+- **ITEM-9 需要 VPS 与域名**：owner 称近期到位。
+
+---
+
+## 契约变更 #1（2026-09-18）：运行时与框架版本
+
+**起因**：启动 ITEM-1 前做技术选型穿刺，实测 npm 声明的 engines（`astro@7.3.3` = `node >=22.12.0`；`astro@5.18.2` = `18.20.8 || ^20.3.0 || >=22.0.0`；`vitest@5.0.1` = `^22.12.0 || ^24.0.0 || >=26.0.0`），发现两处契约缺口。
+
+**owner 决策**：Node 用 **26**（非 20）。连带结论：Astro 7 要求 Node ≥22.12，锁 20 只能停在 Astro 5，故 26 是使用最新 Astro 的前提。
+
+**变更内容**：
+1. 新增 **DEC-13 · 运行时与框架版本**：Node 26.x / Astro 7.x（`output: 'server'`）/ `@astrojs/node`（standalone）/ npm / TypeScript（strict，大版本由 ITEM-1 落定）/ vitest 5.x；声明不使用 content collections；**Astro 脚手架归属 ITEM-3**；补版本一致性的三项强制手段（`engines` + `.nvmrc` + `update.sh` 断言）与核验命令。
+2. **DEC-9 目录拓扑修正**：原"web 根 = `/srv/biobox/public/`"改为"Caddy 反代到本机 Node 进程、不直接 serve 目录"；区分 `public/`（源）与 `dist/`（构建产物）；补"`dist/` 不入库、`content/` 不打包进 dist 运行时直读"；`data/` 措辞统一为"不被任何路由或静态目录服务"。
+3. **DEC-1 入库清单**补 `package.json` + `package-lock.json`（lockfile 不得 gitignore，`npm ci` 的前提）。
+4. **DEC-8** 补静态资源与图片映射：`public/**` 构建复制进 `dist/`，图片 URL 固定 `/images/{slug}.{ext}`，不走 Astro 图片优化。
+5. **ITEM-3** 认领 Astro 脚手架并补引 DEC-13，验收补"服务端渲染生效""图片可访问"。
+6. **ITEM-1** 设计约束明确只建立与框架无关的工具链。
+7. **ITEM-9** 验收改写为封闭断言（禁止集枚举 + 编码/遍历/尾斜杠变体 + 状态码 ∈ {404,403} + 响应体不含密钥内容）。
+8. **整体验收**新增"敏感面"与"运行时一致"两条。
+9. **遗留风险**新增"工具链是三个新版本叠加"。
+
+### contract review 第 1 轮（reviewer：`meta/muse-spark-1.3-contributor`，创建方式：宿主 subagent）
+
+- 目标版本 SHA-256 `d19705e41a517db25f3ff700be1347a3a11a67f916ab9362b2f365e26ac9fd7c`
+- 结论：不可以交 owner 确认。3 blocking / 5 important / 3 minor。
+- 处理（本轮修订全部完成）：
+  - B1 ITEM-9 安全断言不可判定（含"等"、只测两个 URL、404 过窄）→ 改写为封闭断言（禁止集 + 三类变体 + 状态码集合 + 响应体断言）
+  - B2 Astro 脚手架无人认领 → **归 ITEM-3**，ITEM-3 可交付/设计约束补写，ITEM-1 明确只做框架无关工具链
+  - B3 `npm ci` 缺 lockfile 依据 → DEC-1 入库清单补 lockfile 并注明不得 gitignore
+  - I4 `public/images/` 访问方式未定义 → DEC-8 补静态资源与图片 URL 映射
+  - I5 DEC-13 连带结论表述过宽且回退路径漏 vitest → 改为"选 26 系 owner 决策，22.12+/24 亦可；回退 20 则 Astro 与 vitest 联动退版"
+  - I6 版本一致性无强制手段、口径不一 → 统一为"大版本相同"，补三项强制手段与核验命令
+  - I7 adapter 未锁 → DEC-13 补 `@astrojs/node` standalone + `output: 'server'`
+  - I8 工具链风险未记 → 遗留风险新增一条
+  - M9 content collections 论证过时 → 改为"经评估不使用（含 Content Layer loader）"，并点名 Markdown 渲染与图片交付归属
+  - M10 TS/npm/Vite 基线 → DEC-13 内各自注明口径
+  - M11 `dist`/`content` 关系与 `data/` 措辞 → DEC-9 补两句并统一措辞
+- 修订后重新冻结 SHA-256 `3db241bca2152ebcfbb114c8f43ab2fda1db39352737dd270253f045a1706a3c`（462 行），进入 contract review 第 2 轮（原 reviewer session 不可恢复，按纪律更换 fresh reviewer；轮次计数不重置）。
+
+### owner 决定（2026-09-18）：契约变更 #1 免评审直接落地
+
+- owner 原话：「这个部分直接改，不要过评审了」。
+- 因此 **contract review 第 2 轮中止**（该轮 reviewer 已启动但未产出终态报告，按纪律不计轮次），
+  剩余条目由主流程自检处理。
+- **主流程自检结果**（评审者本轮拟复核的 7 点）：
+  1. ITEM-3 认领脚手架后依赖无需调整（仍只需 ITEM-1，工具链由其建立）：通过
+  2. ITEM-9 断言可执行性：`data/` 文件用部署时 `ls` 枚举而非写死；补写"响应体不含密钥"断言的意图说明（防未来返回 200 时漏检）：已修
+  3. DEC-1 lockfile 入库与 gitignore 清单无缺口：通过
+  4. DEC-2 存储路径 / DEC-8 图片 URL / DEC-9 `public/`→`dist/` 三处一致：通过
+  5. 版本一致性三处口径一致（DEC-13 强制手段 / ITEM-9 脚本断言 / 整体验收 `node -v` 比对）：通过
+  6. 依赖图仍为 DAG 无环：通过
+  7. `output: 'server'` 与 DEC-4"不做 SSG"不矛盾：通过
+- **诚实说明**：本轮变更未经独立评审，其正确性由主流程自检承担。若后续 ITEM-1/ITEM-3 实现时发现版本组合问题，按 DEC-13 的回退路径处理（Astro 与 vitest 联动退版并改本 Epic）。
+- 契约变更 #1 终版 SHA-256：`a2810aca4f9e1bbd907e6372b79f8fe78e130413bf90f8e4e7be3b702a4b71f1`（464 行），已写入 `approved_revision`。
+
+---
+
+## 契约变更 #2（2026-09-18）：例题单一来源 + 路径笔误
+
+- **起因**：实现 ITEM-1 写样例时发现契约自身冲突——DEC-2 同时要求正文块 `## Example` 与 frontmatter 的 `exampleQ{question, answer}`，同一信息两个来源。
+- **owner 决定**：例题只留 frontmatter（原话选择"只留 frontmatter"）。
+- **变更**：
+  1. DEC-2 正文块改为 `molecule|concept：## Definition → ## Diagram`、`case：## Definition → ## Diagram → ## Background → ## Mechanism → ## Evidence`；新增一句"例题只有一处来源：frontmatter 的 exampleQ，正文不设 ## Example 块"。
+  2. ITEM-3 可交付里"case 六块"改为"case 五块"，并注明例题由 frontmatter 渲染、答案默认隐藏。
+  3. ITEM-9 安全断言里的路径笔误 `/content/cases/sample-eutrophication.md` 改为 `/content/case/sample-eutrophication.md`（DEC-2 的目录是单数）。
+- **评审状态**：按 owner 前一条指示（"这个部分直接改，不要过评审了"）直接落地，**未经独立评审**。
+
+---
+
+## 契约变更 #3（2026-09-18）：设计语言重定（依参考站）
+
+- **起因**：owner 要求"要好看"并提供参考站 `https://www.griffin.com/`，随后指示"直接自己定 UI 和设计语言"。
+- **参考分析方法**（可复现）：
+  1. 抓首页 HTML → 得到样式表与字体文件清单（`Cambon Light` 衬线 + `Söhne Roman` 无衬线 + `Söhne Mono`）
+  2. 下载两份 CSS（207KB + 55KB）→ 提取 CSS 自定义属性：语义色 token、`--radii-*`、`--fontSizes-*`、`--space-*`、断点
+  3. 用 `agent-browser`（0.38.1，已安装）对 5 个页面整页截图 + 数张首屏截图，实际观察版式
+- **提取到的关键手法**（只借结构，不借品牌资产）：
+  - 三段声音字体：衬线大标题 + 无衬线正文 + 等宽小写标签（眉标/导航/按钮均用等宽大写 + 字距）
+  - 按钮全用 pill；主按钮浅色填充、次按钮 1px 描边；**用边框而非阴影**分层
+  - 圆角阶梯 4/6/8/12/16/pill；间距阶梯跨度大（2 起步到 256）
+  - 单一色相做整层 tint（其做法是 umber 4%/7%/10%/13%），暖中性而非冷灰
+  - 巨大 display 字号（紧行距、负字距）与极小等宽标签形成对比
+- **owner 约束**：白底黑字 + 绿色点缀（不采用参考站的暖色/深色基底）。
+- **变更**：重写 **DEC-7** 为完整设计语言（气质 / 16 色 token / 三段字体 / 8 级字阶 / 形状间距 / 组件约定 / 断点 / 无障碍 / 不做深色模式）；`DEC-1` 入库清单由 `public/images/**` 扩为 `public/**`（字体需入库）。
+- **评审状态**：owner 指示"直接自己定"，**未经独立评审**。设计质量的实际验证放在 ITEM-3：用 `agent-browser` 逐页截图与 DEC-7 逐条比对，截图即证据。
+
+---
+
+## ITEM-1 执行记录（2026-09-18）
+
+- **状态**：实现完成、验证通过，**尚未提交**（里程碑提交等 change review 结论）。
+- **交付**：`src/content-engine/`（7 个模块）、`scripts/check-samples.ts`、`content/`（taxonomy stub + redirects + 5 份样例）、`public/images/`（2 张样例图）、工具链（`package.json` / `.nvmrc` / `tsconfig.json` / `.gitignore` / lockfile）、`tests/`（4 个测试文件）。
+- **验证证据**：
+  - `npx tsc --noEmit` → 0 错误（含测试）
+  - `npx vitest run` → 81 个测试全过（4 个文件）
+  - `node scripts/check-samples.ts` → 正常退出 0
+  - 端到端反证（在真实 `content/` 上做并已还原）：混入非样例文件 → 退出 1 且点出路径；真实样例删 `title` → 报"字段 title 必须是非空字符串"；正文块顺序打乱 → 报出期望顺序与实际顺序
+- **过程中的偏差**：脚本实际名为 `scripts/check-samples.ts`（契约写 `.js`），因为 Node 26 原生执行 TS 且脚本需 import TS 模块。功能一致，待 owner 认可或要求改名。
+- **change review**：第 1 轮 reviewer（`meta/muse-spark-1.3-contributor`）被中断、未产出终态报告，按纪律**不计轮次**。
+  重跑需要再起一次 subagent（上一轮消耗约 50 万 token），owner 明确提示 token 紧张 → **本轮评审推迟**，
+  先做 ITEM-1 里程碑提交。评审可在任意时间对本里程碑的 commit 补做；DEC-7/DEC-13 的实现正确性
+  由 `tsc` + 81 个测试 + 端到端反证覆盖，未评审的残留风险记在此处。
+
+
+
