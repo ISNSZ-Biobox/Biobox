@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allEntries } from '../../server/content.ts';
+import { readUsers } from '../../server/auth.ts';
+import { CSRF_VALUE, DATA_DIR, currentSession } from '../../server/session.ts';
+
+const session = currentSession(Astro.cookies);
+if (session === null) {
+  return new Response(null, { status: 302, headers: { location: '/admin/login', 'cache-control': 'no-store' } });
+}
+
+const entries = allEntries();
+const users = readUsers(DATA_DIR);
+---
+
+<Base title="Admin" eyebrow="Admin">
+  <section class="stack">
+    <div class="between">
+      <div class="stack" style="gap: var(--space-2)">
+        <h1 class="display">Admin</h1>
+        <p class="meta">
+          Signed in as <strong>{session.username}</strong> · session expires {session.expiresAt.slice(0, 10)}
+        </p>
+      </div>
+      <form method="post" action="/admin/api/logout">
+        <input type="hidden" name="_csrf" value={CSRF_VALUE} />
+        <button class="btn btn--ghost" type="submit">Log out</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2>Accounts</h2>
+    <ul class="plain">
+      {
+        users.map((user) => (
+          <li class="meta">
+            {user.username} · {user.displayName} · created {user.createdAt}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="stack">
+    <h2>Content</h2>
+    <p class="meta">{entries.length} entries in the library. Editing arrives in the next sub-item.</p>
+    <ul class="plain">
+      {
+        entries.map((entry) => (
+          <li class="meta">
+            {entry.kind} · {entry.slug} · {entry.title}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .plain {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+</style>

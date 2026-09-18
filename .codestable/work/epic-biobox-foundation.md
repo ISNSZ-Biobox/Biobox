@@ -3,7 +3,7 @@ epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
 current_item: ITEM-1
-next_action: 按 per-item 暂停，等 owner 决定是否继续 ITEM-4（账号）
+next_action: 按 per-item 暂停，等 owner 决定是否继续 ITEM-5（保存写回；需先有 git 远端）
 blocked_by: null
 item_progression: per-item
 milestone_commit: authorized
@@ -14,7 +14,7 @@ remote_publish: manual
 - [x] ITEM-1 content-model-skeleton（里程碑 commit `a25796d`，评审推迟）
 - [x] ITEM-2 taxonomy-lock
 - [x] ITEM-3 menu-shell-rendering（里程碑 commit `642b8fb`）
-- [ ] ITEM-4 admin-accounts
+- [x] ITEM-4 admin-accounts
 - [ ] ITEM-5 content-git-writeback
 - [ ] ITEM-6 admin-edit-loop
 - [ ] ITEM-7 search-fuzzy-suggest
@@ -226,3 +226,14 @@ remote_publish: manual
   3. 样例图被拉伸成巨大色块（1×1 图撑满 1120px）→ `max-height: 420px` + `object-fit: contain` + 内边距
 - **过程中的偏差**：占位图由 1×1 红色改为 800×450 中性灰（`public/images/`），避免演示时看着像报错。
 - **未做（属其他子项）**：搜索联想（ITEM-7）、筛选（ITEM-8）、后台（ITEM-4/6）。
+
+## ITEM-4 执行记录（2026-09-18）
+
+- **交付**：`src/server/auth.ts`（账号与会话读写、bcrypt、令牌 hash、限流、过期清理）、`src/server/session.ts`（cookie、CSRF、鉴权分流）、`src/server/atomic.ts`（临时文件 + rename 原子写）、`scripts/add-user.ts`（创建 / `--reset` 交互式 CLI）、`/admin/login`、`/admin`、`/admin/api/{login,logout,session}`、`tests/server/auth.test.ts`（18 例）。
+- **验证证据**：tsc 0 错误；**101 个测试全过**；端到端 curl 验证 12 项：未登录 /admin→302、未登录 /admin/api/*→401、错误密码→303?error=bad、正确密码→303 到 /admin、带 cookie 访问 /admin→200、api/session 返回 username 与 7 天后过期、登出缺 CSRF→400、带 CSRF→303、登出后旧 cookie→401、users.json 无明文、sessions.json 只存 tokenHash 无明文令牌、**重启进程后旧 cookie 仍有效**。
+- **三个实现决定**（均属填空，未违反 DEC-6）：
+  1. 用 `bcryptjs`（纯 JS）而非原生 `bcrypt`——避免 VPS 上装编译工具链；测试断言 cost ≥10 仍成立。
+  2. 脚本名 `scripts/add-user.ts`（契约写 `.js`）——与 `check-samples` 同因：Node 26 原生执行 TS。
+  3. **CSRF 口径澄清**：登录页是原生表单 POST、此时还没有会话，无法带自定义头 → 登录端点不做 CSRF 校验；登录后的写操作接受 `X-Requested-With: biobox-admin` **或**表单隐藏字段 `_csrf`（同为该值），这样无 JS 也能登出。
+- **额外发现（建议记入 attention.md）**：Astro 内置 `security.checkOrigin` 默认开启，对 POST 要求 `Origin` 头，否则 403。浏览器会自带，**非浏览器客户端（curl、将来的脚本）必须显式带 Origin**。
+- **本地数据**：`data/users.json` 里有一个验证账号 `david`（密码 `biobox-test-password`）。`data/` 已 gitignore、不入库、不随部署带走。

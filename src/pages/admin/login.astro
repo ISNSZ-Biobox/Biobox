@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { currentSession } from '../../server/session.ts';
+
+const session = currentSession(Astro.cookies);
+if (session !== null) return Astro.redirect('/admin');
+
+const error = Astro.url.searchParams.get('error') ?? '';
+const messages: Record<string, string> = {
+  missing: 'Enter both a username and a password.',
+  bad: 'That username or password is not right.',
+  locked: 'Too many failed attempts. Try again in 15 minutes.',
+};
+
+const hasUsers = true;
+---
+
+<Base title="Log in" eyebrow="Admin">
+  <section class="stack prose">
+    <h1 class="display">Log in</h1>
+    {error !== '' && <p class="notice">{messages[error] ?? 'Could not log in.'}</p>}
+
+    <form class="stack" method="post" action="/admin/api/login">
+      <label class="field">
+        <span class="meta">Username</span>
+        <input class="input" name="username" autocomplete="username" required />
+      </label>
+      <label class="field">
+        <span class="meta">Password</span>
+        <input class="input" name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <div class="row">
+        <button class="btn btn--primary" type="submit">Log in</button>
+      </div>
+    </form>
+
+    {!hasUsers && <p class="meta">No accounts yet.</p>}
+
+    <p class="meta">
+      Accounts are created from the command line: <code>node scripts/add-user.ts &lt;username&gt;</code>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .notice {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-default);
+    border-left: 2px solid var(--danger);
+    border-radius: var(--radius-input);
+    background: var(--base);
+    color: var(--ink);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+</style>
