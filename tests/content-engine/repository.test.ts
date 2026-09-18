@@ -46,10 +46,33 @@ describe('真实仓库内容（content/）', () => {
     expect(entry?.definition).toContain('Eutrophication is');
   });
 
-  it('不受 taxonomy 空表影响（stub 模式不查值域）', () => {
+  it('锁表后按分类表校验值域（ITEM-2 生效）', () => {
     const repository = loadRepository('content');
-    expect(repository.reference.units.size).toBe(0);
-    expect(repository.entries.length).toBeGreaterThan(0);
+    expect(repository.reference.units.has('unit-placeholder')).toBe(true);
+    expect(repository.reference.moleculeTypeSubtypes.get('lipid')).toEqual([
+      'phospholipid',
+      'steroid',
+    ]);
+    expect(repository.reference.moleculeTypeSubtypes.get('carb')).toEqual([]);
+    expect(repository.reference.tags.has('ecology')).toBe(true);
+    expect(repository.entries).toHaveLength(5);
+  });
+});
+
+describe('分类表本身（DEC-3）', () => {
+  it('值不在表内的样例 → 报出字段名', () => {
+    const directory = tempContentDir({
+      'taxonomy.json': '{"units":[],"moleculeTypes":[],"functions":[],"conceptCategories":[],"tags":["ecology"]}',
+      'case/sample-a.md': caseFile({ slug: 'sample-a', tags: ['not-in-table'] }),
+    });
+    expect(() => loadRepository(directory)).toThrowError(/字段 tags/);
+  });
+
+  it('taxonomy 缺任一阵列 → 报出缺失项', () => {
+    const directory = tempContentDir({
+      'taxonomy.json': '{"units":[],"moleculeTypes":[]}',
+    });
+    expect(() => loadRepository(directory)).toThrowError(/taxonomy\.functions/);
   });
 });
 

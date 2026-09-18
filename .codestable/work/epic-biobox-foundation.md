@@ -3,7 +3,7 @@ epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
 current_item: ITEM-1
-next_action: 重跑 ITEM-1 的 change review（上一轮被中断不计轮次）；通过后做 ITEM-1 里程碑提交
+next_action: ITEM-2 里程碑提交后按 per-item 暂停，等 owner 决定是否继续 ITEM-3
 blocked_by: null
 item_progression: per-item
 milestone_commit: authorized
@@ -11,8 +11,8 @@ remote_publish: manual
 ---
 ## 子项进度
 
-- [ ] ITEM-1 content-model-skeleton
-- [ ] ITEM-2 taxonomy-lock
+- [x] ITEM-1 content-model-skeleton（里程碑 commit `a25796d`，评审推迟）
+- [x] ITEM-2 taxonomy-lock
 - [ ] ITEM-3 menu-shell-rendering
 - [ ] ITEM-4 admin-accounts
 - [ ] ITEM-5 content-git-writeback
@@ -209,3 +209,9 @@ remote_publish: manual
 
 
 
+
+## ITEM-2 执行记录（2026-09-18）
+
+- **交付**：`content/taxonomy.json` 写入 DEC-3 的 v1 冻结值（carb/protein/lipid + lipid 细分 phospholipid/steroid；functions 五项；conceptCategories 三项；tags 起步两项；levels；resourceKinds；classes 空位）。
+- **生效方式**：值域校验在 ITEM-1 已实现，表非空即自动开启（`strictTable`），本子项只需锁值 + 修一个过时断言。
+- **验证**：tsc 0 错误；83 个测试全过（新增 3 个：锁表后值域生效、表外值报字段名、taxonomy 缺列报缺失项）；端到端反证——真实样例 tags 改成表外值 → 报"字段 tags 的值 "not-in-table" 不在分类表 taxonomy 中"，还原后退出 0。

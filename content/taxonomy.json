@@ -1,9 +1,15 @@
 {
-  "units": [],
-  "moleculeTypes": [],
-  "functions": [],
-  "conceptCategories": [],
-  "tags": [],
+  "units": [
+    { "slug": "unit-placeholder", "title": "TBD", "order": 0, "overview": "TBD" }
+  ],
+  "moleculeTypes": [
+    { "key": "carb", "subtypes": [] },
+    { "key": "protein", "subtypes": [] },
+    { "key": "lipid", "subtypes": ["phospholipid", "steroid"] }
+  ],
+  "functions": ["energy", "signaling", "movement", "metabolism", "immune"],
+  "conceptCategories": ["ecology", "cell-biology", "physiology"],
+  "tags": ["ecology", "eutrophication"],
   "levels": ["SL", "HL", "BOTH"],
   "resourceKinds": ["book", "practice", "article"],
   "classes": []
