@@ -237,3 +237,67 @@ remote_publish: manual
   3. **CSRF 口径澄清**：登录页是原生表单 POST、此时还没有会话，无法带自定义头 → 登录端点不做 CSRF 校验；登录后的写操作接受 `X-Requested-With: biobox-admin` **或**表单隐藏字段 `_csrf`（同为该值），这样无 JS 也能登出。
 - **额外发现（建议记入 attention.md）**：Astro 内置 `security.checkOrigin` 默认开启，对 POST 要求 `Origin` 头，否则 403。浏览器会自带，**非浏览器客户端（curl、将来的脚本）必须显式带 Origin**。
 - **本地数据**：`data/users.json` 里有一个验证账号 `david`（密码 `biobox-test-password`）。`data/` 已 gitignore、不入库、不随部署带走。
+
+---
+
+## 契约变更 #4（2026-09-18）：UI 层选型（DEC-13 增列 React + Tailwind + shadcn/ui）
+
+- **起因**：owner 要求「修改 UI、使用现成的 UI 组件库」，随后指定参考站 `medusajs.com`
+  与 `glideapps.com`（均来自 saaspo 落地页画廊）。这是新增能力，不是修 bug。
+- **owner 决策**（本轮逐条确认）：
+  1. 组件库路线：**React + shadcn/ui**（未选 Tailwind 打底自写组件 / daisyUI / 不引组件库）
+  2. 参考站：`medusajs.com` + `glideapps.com`（两者结合）
+  3. 设计语言基准：**按参考站整体重定**（既非沿用「标本档案」，也非回到旧 DEC-7）
+  4. 字体声音：**Inter（正文/UI）+ 等宽标签，不要展示衬线**
+  5. 深色模式：**做双模（浅 + 深，跟随系统）**
+  6. 改造范围：**先跑一条竖切**（首页 / `/all` 列表 / `/case-studies/[slug]` 详情），验收后再铺开
+- **版本穿刺（npm registry 实测，非推测）**：
+  - `@astrojs/react@6.0.6`，其 devDependencies 锁定 `astro: 7.3.3`（与本项目版本一致），engines `node >=22.12.0`
+  - `react@19.3.0` 落在 `@astrojs/react` 的 peer 范围 `^17.0.2 || ^18.0.0 || ^19.0.0` 内
+  - `tailwindcss@4.3.3`；`@tailwindcss/vite@4.3.3` 的 peer 为 `vite ^5.2.0 || ^6 || ^7 || ^8`
+  - shadcn/ui 官方文档存在 Astro 安装路径（现有项目需先配 React 集成 + Tailwind v4 + tsconfig `@/*` 别名）
+- **变更内容**：DEC-13 增列「UI 层：React 19.x + Tailwind CSS 4.x + shadcn/ui」，并写入交互孤岛原则。
+- **影响面**：
+  - ITEM-6（后台表单）/ ITEM-7（搜索联想）/ ITEM-8（级联筛选）改用 shadcn/ui 实现，不再手写
+  - ITEM-3 已交付的手写 UI 将被竖切结果分批替换
+  - `update.sh` 的 Node 大版本断言不受影响（未动 Node/Astro/vitest）
+  - tsconfig 需拆分：应用侧走 bundler + DOM + `@/*` 别名，脚本/测试侧保留原 NodeNext 严格设置
+- **待办**：DEC-7 见下方「降级记录」——其替换时点与方式由该节规定，**不再记为契约变更**。
+- **评审状态**：**未经独立评审**。DEC-13 属运行时契约，按 `cs-epic` 纪律本应走设计评审；
+  本次因 owner 已逐条确认选型、且版本事实由 npm registry 实测支撑而直接落地。
+  残留风险：新增一个运行时（React）后，「工具链是三个新版本叠加」变为四个，适配器滞后风险上升。
+
+---
+
+## 恢复记录（2026-09-18）：UI 改造**维持**契约地位
+
+- **同日先降级后恢复**：owner 起初同意把 UI 改造移出契约体系，随后改判——
+  「还是移入 cs 的 epic 里面，我求稳」。**本节为最终状态**，曾写入的降级内容作废。
+- **最终状态**：
+  1. UI 改造**留在本 Epic 的契约体系内**：DEC-13 的 UI 层条目已恢复为**完整正式契约**。
+  2. 该工作**计入本 Epic 的评审轮次**，按 `cs-epic` / `cs-feat` 原有纪律走，不再声称豁免。
+  3. 详细方案与设计方向仍存于本机计划文档（`biobox-ui-rework.md`、`biobox-design-direction.md`）
+     作为工作稿；**契约结论以 Epic 与本节为准**。
+- **求稳对后续动作的具体改变**：
+  - 阶段 2 产出的设计令牌表**不直接落地**，先写成 DEC-7 修订草案交 owner 确认；
+  - DEC-7 的替换按契约变更流程走，在本文件登记并冻结版本；
+  - UI 竖切完成后需一次 **change review**（异构 reviewer，按 `cs-feat` 审查协议）。
+- **代价（如实记录）**：按契约走会增加流程与 token 成本（本 Epic 记录显示一轮 review 约 50 万 token）。
+  owner 已知悉并选择承受。
+
+## 待补评审清单（2026-09-18，**不豁免**）
+
+下列条目**仍欠独立评审**。本清单只登记、不豁免——**求稳的取舍下，欠账应当显式可见，
+而不是被一句声明抹平**。补做时机由 owner 定：
+
+| 条目 | 现状 | 建议优先级 |
+|---|---|---|
+| ITEM-1 change review | token 紧张被推迟；实现侧由 `tsc` + 81 测试 + 端到端反证覆盖 | **高**（它是内容协议，ITEM-6 全面依赖） |
+| 契约变更 #4（UI 层选型） | 版本事实由 npm registry 实测支撑，但未经评审 | 中（与阶段 2 令牌表合并评审更省） |
+| 契约变更 #3（设计语言重定） | 已被本轮 UI 改造取代，将由新 DEC-7 覆盖 | 低（由新 DEC-7 的评审吸收） |
+| 契约变更 #1 第 2 轮 | owner 指示中止 | 低 |
+| 契约变更 #2（例题单一来源） | owner 指示直接改 | 低 |
+
+**不受本清单影响的部分**：涉及**信任边界、持久化数据 / schema / 迁移、并发与顺序一致性、
+不可恢复的代码外副作用**的变更，一律照原纪律走独立评审——本 Epic 中对应
+**ITEM-5**（并发临界区 + git push 副作用）与 **ITEM-9**（安全边界 + 部署不可逆）。

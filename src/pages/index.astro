@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Button } from '@/components/ui/button';
 
 const menu = [
   { href: '/all', label: 'All', desc: 'Every term in one mixed list' },
@@ -22,7 +23,7 @@ const menu = [
     </p>
     <form class="home-search" action="/search" method="get" role="search">
       <input class="input" type="search" name="q" placeholder="Search eutrophication, biodiversity…" aria-label="Search terms" />
-      <button class="btn btn--primary" type="submit">Search</button>
+      <Button type="submit">Search</Button>
     </form>
   </section>
 
