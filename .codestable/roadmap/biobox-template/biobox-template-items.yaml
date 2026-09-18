@@ -1,0 +1,51 @@
+roadmap: biobox-template
+created: 2026-09-18
+
+items:
+  - slug: content-model-skeleton
+    description: 词条文件协议加空目录加一条测试词条能被读出来
+    depends_on: []
+    status: planned
+    feature: null
+    minimal_loop: false
+    notes: null
+
+  - slug: taxonomy-lock
+    description: 分类表锁一版加后台下拉只读表加对不上报错
+    depends_on: [content-model-skeleton]
+    status: planned
+    feature: null
+    minimal_loop: false
+    notes: null
+
+  - slug: menu-shell-rendering
+    description: 全菜单空壳加空列表提示加词条页固定顺序渲染
+    depends_on: [content-model-skeleton]
+    status: planned
+    feature: null
+    minimal_loop: false
+    notes: null
+
+  - slug: search-fuzzy-suggest
+    description: 模糊搜索加输入联想加空态三件套
+    depends_on: [content-model-skeleton]
+    status: planned
+    feature: null
+    minimal_loop: false
+    notes: null
+
+  - slug: filter-molecule-concept
+    description: Molecules按Type/Further/Unit/Function筛加Concepts按Unit/Category筛
+    depends_on: [taxonomy-lock]
+    status: planned
+    feature: null
+    minimal_loop: false
+    notes: null
+
+  - slug: local-admin-edit-loop
+    description: 本地后台改一条测试词条保存前台就变
+    depends_on: [taxonomy-lock]
+    status: planned
+    feature: null
+    minimal_loop: true
+    notes: null
