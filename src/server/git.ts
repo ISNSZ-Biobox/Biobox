@@ -7,7 +7,7 @@ export interface GitResult {
   stderr: string;
 }
 
-export type RestorePlan = { path: string; previous: string | null }[];
+export type RestorePlan = { path: string; previous: string | Uint8Array | null }[];
 
 const TIMEOUT_MS = 30_000;
 
@@ -44,6 +44,6 @@ export async function rollback(cwd: string, toHead: string, restore: RestorePlan
 
   for (const file of restore) {
     if (file.previous === null) rmSync(file.path, { force: true });
-    else writeFileSync(file.path, file.previous, 'utf8');
+    else writeFileSync(file.path, file.previous);
   }
 }

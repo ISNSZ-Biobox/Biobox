@@ -2,8 +2,8 @@
 epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
-current_item: ITEM-5
-next_action: ITEM-5 设计已写出（.codestable/features/2026-09-18-content-git-writeback/），等 owner 对 Q1/Q2/Q3 拍板后转 approved 再开工
+current_item: ITEM-6
+next_action: ITEM-6（admin-edit-loop）需要自己的设计；同时 ITEM-5 的改动评审仍未做（待补评审清单）
 blocked_by: null
 item_progression: per-item
 milestone_commit: authorized
@@ -15,7 +15,7 @@ remote_publish: manual
 - [x] ITEM-2 taxonomy-lock
 - [x] ITEM-3 menu-shell-rendering（里程碑 commit `642b8fb`）
 - [x] ITEM-4 admin-accounts
-- [ ] ITEM-5 content-git-writeback
+- [x] ITEM-5 content-git-writeback（实施完成，检查清单 5 步 / 36 checks 全 done；**变更未提交、改动评审未做**）
 - [ ] ITEM-6 admin-edit-loop
 - [x] ITEM-7 search-fuzzy-suggest（里程碑 commit `6bb7cdf`，与 UI 改造同批提交）
 - [ ] ITEM-8 filter-molecule-concept

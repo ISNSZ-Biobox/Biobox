@@ -196,6 +196,25 @@ POST /admin/api/save
 | 413 | `image_too_large` | 图片 > 1MB |
 | 415 | `bad_image` | 扩展名不在 `png/jpg/jpeg/webp/gif`（含大写与双后缀） |
 
+### 2.6 实现期补充决定（已回填本 doc）
+
+以下五项是 §2.1/§2.2 未写明、实现时确定并已落地的细节：
+
+1. **`UploadedImage` 的定义**：`{ fileName: string; bytes: Uint8Array }`。客户端文件名**仅用于取扩展名**，
+   落盘名一律为 `{slug}.{ext}`（DEC-12）。
+2. **图片扩展名判定 = 文件名恰好含一个点 + 点后 ∈ `IMAGE_EXTENSIONS`**。用"恰好一个点"而非"取最后一个点之后"，
+   是因为后者会放过 DEC-2 明确要拒的 `.png.jpg` 双后缀。
+3. **`SaveRoots.rebuild?: () => void` 测试注入缝**，默认值即 `rebuildIndex()`。
+   生产行为与 DEC-4 完全一致（无参调用）；缝的存在只为让"保存后可搜索"能被真实断言，
+   与 `roots` 的注入动机同源。
+4. **提交带 `--allow-empty`**。内容未变化时 `git commit` 会失败（组员打开即保存、什么都没改 → 500），
+   而 ITEM-5 验收要求"同一 slug 串行写 N 次得到 N 条提交"。`--allow-empty` 让该不变量无条件成立，
+   且提交信息仍严格走模板。
+5. **二进制支持**（连带放宽两处既有类型，均为类型级、无行为变化）：
+   - `src/server/atomic.ts` 的 `writeFileAtomic(contents: string | Uint8Array)`——Node 对 TypedArray
+     忽略 encoding，字节原样落盘；
+   - `src/server/git.ts` 的 `RestorePlan.previous: string | Uint8Array | null`——图片回滚需要按字节还原。
+
 ## 3. 关键场景清单（契约验收逐条落地为可验证行为）
 
 | # | 场景 | 证据形式 |
