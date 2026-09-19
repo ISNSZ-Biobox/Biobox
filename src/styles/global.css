@@ -94,5 +94,15 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light dark;
+    scroll-padding-top: 5rem;
+  }
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 }

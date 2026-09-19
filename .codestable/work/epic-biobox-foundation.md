@@ -3,7 +3,7 @@ epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
 current_item: ITEM-8
-next_action: ITEM-8（filter-molecule-concept）设计 + 实现；之后 UI 收尾；全部写完再统一评审、最后提交
+next_action: 按「本地推进顺序」第 1 阶段第 1 步开始——UI 收尾的 guidelines 缺陷清理
 blocked_by: null
 item_progression: per-item
 milestone_commit: authorized
@@ -16,7 +16,7 @@ remote_publish: manual
 - [x] ITEM-3 menu-shell-rendering（里程碑 commit `642b8fb`）
 - [x] ITEM-4 admin-accounts
 - [x] ITEM-5 content-git-writeback（实施完成，检查清单 5 步 / 36 checks 全 done；**变更未提交、改动评审未做**）
-- [x] ITEM-6 admin-edit-loop（实施完成，清单 5 步 / 36 checks 全 done；**设计仍为 draft、未经 owner 签字；评审未做、未提交**）
+- [x] ITEM-6 admin-edit-loop（实施完成，清单 5 步 / 36 checks 全 done；**设计仍为 draft、未经 owner 签字；评审未做**；检查点提交 `7f7f778`）
 - [x] ITEM-7 search-fuzzy-suggest（里程碑 commit `6bb7cdf`，与 UI 改造同批提交）
 - [ ] ITEM-8 filter-molecule-concept
 - [ ] ITEM-9 deploy-vps
@@ -338,6 +338,36 @@ remote_publish: manual
 - **阶段 2（进行中）**：产出合并版设计文档——同一份 `*-design.md` 同时承担
   ① 设计令牌表（浅/深两套）② DEC-7 修订草案 ③ 竖切设计与 checklist，避免三份文档漂移。
 
+#### UI checklist 第 7 步完成：guidelines 缺陷清理（2026-09-19）
+
+- **范围**：只做竖切三页（`/`、`/all`、`/case-studies/[slug]`）+ 共享层
+  （`Base.astro`、`EntryList.astro`、`EntryDetail.astro`、`ui/button.tsx`、`styles/global.css`）。
+- **审查依据**：`web-design-guidelines` 技能现取的规范（`vercel-labs/web-interface-guidelines`），
+  按 `file:line` 输出。共修 9 类问题，逐项已核验：
+  skip link、`aria-current="page"`（两处导航）、`color-scheme`、`theme-color`（浅/深两条）、
+  字体 preload、`scroll-padding-top`、`touch-action`、`autocomplete="off"`（两处搜索框）、
+  `translate="no"`、`text-wrap: balance`、`tabular-nums`、`min-w-0`、`break-words`、
+  `loading="lazy"`+`decoding="async"`、`transition-all`→`transition-colors`、
+  详情页 404 由纯文本改为带 h1 与出路的页面（`Astro.response.status = 404` 保留语义）。
+- **如实记录一处未解决**：`EntryDetail.astro:52` 的 `width/height` 从写死的 1120×630 改为
+  800×450（与样例图约定一致），但**真实图片尺寸仍是硬编码**——任意尺寸的图片依然会有布局跳动。
+  根因是读取路径没有图片尺寸信息，属新增能力，不在本步范围。**记为已知限制。**
+- **拒绝扩大范围**：`EntryDetail.astro:75` 的"答案未隐藏"是**功能缺陷**（违反 DEC-2「答案默认隐藏」），
+  不是样式问题 → 归入阶段 1 第 2 步的 `cs-issue` 批次，不混进本次 UI 清理。
+  另外 3 个详情路由有同样的裸文本 404 问题 → 它们在竖切范围外，本次不动。
+- **证据**（实测，非推断）：
+  - 构建产物 CSS 含全部新规则：`color-scheme`/`touch-action`/`scroll-padding-top`/`text-wrap`/
+    `tabular-nums`/`min-w-0`/`break-words`/`text-balance`/`sr-only` 均命中；
+  - 12 条路由全部 200；旧层 `/admin/login` 仍 200 且旧类完好（`stack`/`card`/`meta`）——
+    共享层改动未破坏过渡期；
+  - HTML 实测：skip link 出现、`href="/" aria-current="page"`、两条 `theme-color`（浅 `#ffffff` /
+    深 `#09090b`）、字体 preload、详情页 `width="800" height="450" loading="lazy"`、
+    坏 slug 返回 **404 + h1 + 出路链接**；
+  - typecheck 0 错误 / 236 测试全过 / `astro build` 通过。
+- **踩坑（重复记录过但未生效的教训）**：清理命令写 `cd X && node Y &` 时 `$!` 取到的是**子 shell**
+  而非 node 的 PID，kill 后 node 成为孤儿继续占用 4321 —— **与 ITEM-7 记录的坑完全相同**。
+  该教训当时只写进了本游标，没进 `.codestable/lessons/`，所以又踩了一次。阶段 2 第 7 步要沉这条。
+
 ## 待补评审清单（2026-09-18，**不豁免**）
 
 下列条目**仍欠独立评审**。本清单只登记、不豁免——**求稳的取舍下，欠账应当显式可见，
@@ -368,3 +398,44 @@ remote_publish: manual
   于 review 阶段重新发起 fresh reviewer。
 - 待评审范围随之扩大为：ITEM-1 + ITEM-5 + ITEM-6 + ITEM-8 + UI 改造（含 UI 阶段 7 清理）。
   具体分批由 owner 在 review 阶段决定。
+
+### 2026-09-19 例外（owner 授权）：检查点提交 `7f7f778`
+
+- **起因**：owner 计划换模型做 review、并把会话/代码带到别处。未提交的 ITEM-6 成果在切换模型或
+  执行 rewind / 文件还原时有被覆盖的风险。owner 在「A：先存检查点再切换 / B：留到评审后」中选择 **A**。
+- **内容**：ITEM-6 完整实现 + 其设计/清单 + 本游标的进度更新，共 18 文件 1895 行。
+- **性质**：**不代表评审通过，也不代表子项完成**（提交消息内已写明）。未推送；
+  按 `remote_publish: manual`，首次推送仍由 owner 手动执行。交付前可按需重排或合并。
+- **范围限定**：这是「无中间提交」规则的**唯一一次授权例外**，其余仍按该规则执行。
+- 提交方式：显式路径 `git add src tests .codestable`——**刻意避免 `git add -A`**，
+  否则 16 个工具目录（`.cursor/`、`.claude/`、`.gemini/` 等）与 `skills-lock.json` 会被一并卷入。
+  这些目录是否入库由 owner 决定，本次一律不动。
+
+### 本地推进顺序（owner 已确认，2026-09-19）
+
+**前提**：VPS / 域名 / GitHub 推送**暂不考虑**——先在本地全部做完，之后另找部署方案。
+因此 **ITEM-9 现在不做**：部署脚本离开目标机器无法验证，写出来等于「没有证据的完成」。
+
+**阶段 1 · 把代码写完**
+1. **UI 收尾**：guidelines 缺陷清理（ui-redesign checklist 唯一 pending 步骤；只做竖切页面 + 共享层）
+2. **两个功能缺陷走 `cs-issue`**：`search.astro:42`（"Closest terms" 实为未排序前 3 条，对用户失真）、
+   `login.astro:15`（`hasUsers` 写死 true，"还没账号"分支成死代码）
+3. **小杂项**：`.astro/` 加 `.gitignore` + `git rm --cached`；`KINDS` 三处重复（其中两处在 ITEM-5
+   冻结评审对象内）**留给评审处置，本次不动**
+4. **DEC-7 正式替换**：先出修订草案交 owner 确认，再按契约变更流程登记冻结（见「恢复记录」）
+5. **ITEM-8 筛选器**：设计 → 实现（必须在评测前完成，它已计入待评审范围）
+
+**阶段 2 · 把仓库记忆补齐**（评审者按 cs 纪律必须读 attention.md / lessons/，空着等于没给）
+6. `attention.md`：首条为 Astro `security.checkOrigin` 对非浏览器客户端要求显式 `Origin` 头
+7. `lessons/`：TS 7 移除 `baseUrl`；令牌命名约定；`validate-yaml.py` 缺 PyYAML 退回内置解析器
+8. `ARCHITECTURE.md` 回填「核心概念 / 术语」与「已知约束」
+
+**阶段 3 · 评审（换异构模型，纯本地，不需要远端）**
+9. ITEM-1（内容协议，其余全面依赖它）→ 10. ITEM-5 + ITEM-6 → 11. UI 改造 + 契约变更 #4
+12. 处理 findings 并复审（沿用同一 reviewer session，每阶段上限 3 轮）
+
+**阶段 4 · 提交**
+13. 最终验证（全量测试 + typecheck + build）→ 14. 按语义拆成若干原子提交（仅本地）
+
+**阶段 5 · 等方案与机器**
+15. ITEM-9 部署脚本 → 16. 上线（含 `scripts/check-samples.js` 退役）

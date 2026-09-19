@@ -22,7 +22,7 @@ steps:
     status: done
   - action: "guidelines 缺陷清理：只做属于竖切页面 + 共享层的条目"
     exit_signal: "清单内条目逐条有证据"
-    status: pending
+    status: done
 
 checks:
   - item: "第 2.1 节令牌表 13 行全部落地，且每条同时有浅色与深色值"

@@ -28,8 +28,8 @@ const tagClass = 'rounded-full border border-border px-2 py-0.5 font-mono text-[
 
 <section class="flex flex-col gap-4">
   <header class="flex items-center justify-between gap-4">
-    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">{title}</h1>
-    <p class="text-sm text-muted-foreground">{entries.length} {entries.length === 1 ? 'term' : 'terms'}</p>
+    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance lg:text-[32px]">{title}</h1>
+    <p class="text-sm text-muted-foreground tabular-nums">{entries.length} {entries.length === 1 ? 'term' : 'terms'}</p>
   </header>
 
   {
@@ -49,8 +49,8 @@ const tagClass = 'rounded-full border border-border px-2 py-0.5 font-mono text-[
               class="flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-5 no-underline transition-colors hover:border-foreground/20 hover:bg-accent"
               href={entryHref(entry)}
             >
-              <span class="flex items-center justify-between gap-4">
-                <span class="text-[17px] leading-[1.35] font-medium">{entry.title}</span>
+              <span class="flex min-w-0 items-center justify-between gap-4">
+                <span class="min-w-0 text-[17px] leading-[1.35] font-medium break-words">{entry.title}</span>
                 {entry.level && <span class={badgeClass(entry)}>{levelLabel(entry)}</span>}
               </span>
               <span class="line-clamp-2 text-sm text-muted-foreground">{entry.definition}</span>

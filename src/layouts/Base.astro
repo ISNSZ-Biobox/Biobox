@@ -40,15 +40,22 @@ const navLinkCurrent = 'text-foreground border-foreground';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Biobox</title>
     <meta name="description" content="A quick review library for IB DP Biology." />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class="flex min-h-dvh flex-col">
+    <a
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      href="#main">Skip to content</a
+    >
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 hidden lg:block">
       <div class="mx-auto h-full max-w-[1120px] border-x border-border"></div>
     </div>
 
     <header class="sticky top-0 z-10 border-b border-border bg-background">
       <div class={`${container} flex min-h-16 items-center gap-6`}>
-        <a class="text-[22px] font-semibold tracking-[-0.01em] text-foreground no-underline" href="/">Biobox</a>
+        <a class="text-[22px] font-semibold tracking-[-0.01em] text-foreground no-underline" href="/" translate="no">Biobox</a>
 
         <div class="hidden sm:block sm:flex-[0_1_200px] xl:flex-[0_1_240px]">
           {
@@ -62,6 +69,7 @@ const navLinkCurrent = 'text-foreground border-foreground';
                   name="q"
                   value={search}
                   placeholder="Search terms…"
+                  autocomplete="off"
                   aria-label="Search terms"
                 />
               </form>
@@ -71,7 +79,11 @@ const navLinkCurrent = 'text-foreground border-foreground';
 
         <nav class="ml-auto hidden gap-4 lg:flex xl:gap-6" aria-label="Main">
           {nav.map((item) => (
-            <a class:list={[navLink, isCurrent(item.href) ? navLinkCurrent : navLinkIdle]} href={item.href}>
+            <a
+              class:list={[navLink, isCurrent(item.href) ? navLinkCurrent : navLinkIdle]}
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
               {item.label}
             </a>
           ))}
@@ -88,7 +100,11 @@ const navLinkCurrent = 'text-foreground border-foreground';
           </summary>
           <nav class="absolute inset-x-0 flex flex-col border-b border-border bg-background px-5 pt-2 pb-4 lg:px-10" aria-label="Main">
             {nav.map((item) => (
-              <a class="border-b border-border py-3 text-base text-foreground no-underline" href={item.href}>{item.label}</a>
+              <a
+                class="border-b border-border py-3 text-base text-foreground no-underline"
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >{item.label}</a>
             ))}
           </nav>
         </details>

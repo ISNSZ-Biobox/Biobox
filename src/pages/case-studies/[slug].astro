@@ -7,10 +7,26 @@ const slug = Astro.params.slug ?? '';
 const entry = findEntry('case', slug);
 
 if (!entry) {
-  return new Response('Not found', { status: 404 });
+  Astro.response.status = 404;
 }
 ---
 
-<Base title={entry.title} eyebrow="Case study">
-  <EntryDetail entry={entry} />
+<Base title={entry ? entry.title : 'Not found'} eyebrow="Case study">
+  {
+    entry ? (
+      <EntryDetail entry={entry} />
+    ) : (
+      <section class="flex flex-col gap-4">
+        <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance lg:text-[32px]">
+          No case study at “{slug}”
+        </h1>
+        <p class="max-w-[68ch] leading-[1.65] text-muted-foreground">
+          Check the address, or{' '}
+          <a class="text-foreground underline underline-offset-[3px] hover:text-primary" href="/all">
+            browse every term
+          </a>.
+        </p>
+      </section>
+    )
+  }
 </Base>

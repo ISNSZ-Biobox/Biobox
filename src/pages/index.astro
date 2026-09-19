@@ -16,7 +16,7 @@ const menu = [
 
 <Base title="Home" eyebrow="IB DP Biology">
   <section class="flex flex-col gap-4">
-    <h1 class="text-[32px] leading-[1.02] font-semibold tracking-[-0.02em] lg:text-[48px]">
+    <h1 class="text-[32px] leading-[1.02] font-semibold tracking-[-0.02em] text-balance lg:text-[48px]">
       A quick review library for IB DP Biology.
     </h1>
     <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground lg:text-[17px]">
@@ -29,6 +29,7 @@ const menu = [
         type="search"
         name="q"
         placeholder="Search eutrophication, biodiversity…"
+        autocomplete="off"
         aria-label="Search terms"
       />
       <Button type="submit">Search</Button>
@@ -36,9 +37,9 @@ const menu = [
   </section>
 
   <section class="flex flex-col gap-4">
-    <p class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground before:size-0.5 before:rounded-full before:bg-current before:content-['']">
+    <h2 class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground before:size-0.5 before:rounded-full before:bg-current before:content-['']">
       Content
-    </p>
+    </h2>
     <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
       {
         menu.map((item) => (
