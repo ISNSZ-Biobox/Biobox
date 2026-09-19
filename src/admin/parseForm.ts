@@ -105,7 +105,10 @@ export function parseSaveForm(form: FormData): ParsedForm | { error: string } {
       }
       case 'file': {
         const upload = form.get(`${spec.name}File`);
-        if (upload !== null && typeof upload !== 'string' && upload.name !== '' && upload.size > 0) {
+        // 只判断「用户选没选文件」。文件是否合法（扩展名、大小、是否为空）一律交给 writeback 的
+        // 图片校验去判——这里若顺手用 size 预筛，会把「选了空文件」（非法）误当成「没选文件」，
+        // 于是下游整条校验链都够不着，变成一个既不报错也不改图的静默保存。
+        if (upload !== null && typeof upload !== 'string' && upload.name !== '') {
           image = upload;
         } else {
           const existing = optionalText(form, spec.name);

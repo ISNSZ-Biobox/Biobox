@@ -6,6 +6,7 @@ import { loadRepository } from '../../src/content-engine/load.ts';
 import type { Entry } from '../../src/content-engine/types.ts';
 import { entryHref } from '../../src/server/routes.ts';
 import { searchEntries } from '../../src/server/search.ts';
+import { saveEntry, type SaveDraft } from '../../src/server/writeback.ts';
 import { makeWorld, runGit, type World } from '../git-world.ts';
 
 function submit(entries: [string, string][], image?: File, removeImage = false): FormData {
@@ -308,6 +309,159 @@ describe('submitSave：图片的引用与清理（DEC-12 无孤儿图片）', ()
       expect(existsSync(join(world.imagesRoot, 'sample-ext.jpg'))).toBe(true);
       expect(loadRepository(world.contentRoot).bySlug.get('sample-ext')?.image).toBe('sample-ext.jpg');
       expect(world.dirty()).toBe('');
+    });
+  });
+});
+
+// 0 字节图片曾与「根本没选文件」不可区分：parseForm 用 `size > 0` 预筛，把空文件降级成「没上传」，
+// 于是 writeback 的空文件校验够不着，保存照常成功——用户既拿不到提示，还会多出一条提交。
+// 以下用例锁住修复后的行为：空文件必须被明确拒绝，而「没选文件」必须仍能正常保存。
+describe('submitSave：0 字节图片必须被拒绝（2026-09-19-empty-image-upload-silently-ignored）', () => {
+  const emptyPng = (): File => new File([new Uint8Array(0)], 'empty.png', { type: 'image/png' });
+  const png = (): File => new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' });
+  const EMPTY_REASON = 'not empty';
+
+  it('编辑时上传 0 字节图片 → 拒绝并说明原因，不落盘、不产生提交、旧图原样保留', async () => {
+    await inWorld(async (world) => {
+      await submitSave(submit(validCaseWithImage('sample-empty', 'create'), png()), 'alice', null);
+      const commits = world.commits();
+      const entryBefore = readFileSync(join(world.contentRoot, 'case', 'sample-empty.md'), 'utf8');
+      const imageBefore = [...readFileSync(join(world.imagesRoot, 'sample-empty.png'))];
+
+      const result = await submitSave(
+        submit(validCaseWithImage('sample-empty', 'update'), emptyPng()),
+        'alice',
+        'sample-empty.png',
+      );
+
+      expect(result.kind).toBe('rejected');
+      if (result.kind !== 'rejected') return;
+      expect(result.failure.errors.form).toContain(EMPTY_REASON);
+      expect(result.failure.errors.form).toContain('png, jpg');
+      expect(result.redirectTo).toBe('/admin/edit/case/sample-empty');
+      // 报告里的两个现象都必须消失：没有新提交，内容与图片一字未动
+      expect(world.commits()).toBe(commits);
+      expect(world.dirty()).toBe('');
+      expect(readFileSync(join(world.contentRoot, 'case', 'sample-empty.md'), 'utf8')).toBe(entryBefore);
+      expect([...readFileSync(join(world.imagesRoot, 'sample-empty.png'))]).toEqual(imageBefore);
+    });
+  });
+
+  it('新建时上传 0 字节图片 → 同样拒绝（不依赖 image 隐藏域存在）', async () => {
+    await inWorld(async (world) => {
+      const commits = world.commits();
+
+      const result = await submitSave(
+        submit(validCase('sample-empty-new', 'create'), emptyPng()),
+        'alice',
+        null,
+      );
+
+      expect(result.kind).toBe('rejected');
+      if (result.kind !== 'rejected') return;
+      expect(result.failure.errors.form).toContain(EMPTY_REASON);
+      expect(result.redirectTo).toBe('/admin/new/case');
+      expect(existsSync(join(world.contentRoot, 'case', 'sample-empty-new.md'))).toBe(false);
+      expect(existsSync(join(world.imagesRoot, 'sample-empty-new.png'))).toBe(false);
+      expect(world.commits()).toBe(commits);
+    });
+  });
+
+  it('成对保护：没选文件时仍正常保存，旧图保留（修复不能把正常路径也当成非法）', async () => {
+    await inWorld(async (world) => {
+      await submitSave(submit(validCaseWithImage('sample-keep', 'create'), png()), 'alice', null);
+      expect(existsSync(join(world.imagesRoot, 'sample-keep.png'))).toBe(true);
+
+      const result = await submitSave(
+        submit([...validCaseWithImage('sample-keep', 'update'), ['image', 'sample-keep.png']]),
+        'alice',
+        'sample-keep.png',
+      );
+
+      expect(result.kind).toBe('saved');
+      expect(existsSync(join(world.imagesRoot, 'sample-keep.png'))).toBe(true);
+      expect(loadRepository(world.contentRoot).bySlug.get('sample-keep')?.image).toBe('sample-keep.png');
+      expect(world.dirty()).toBe('');
+    });
+  });
+
+  it('bad_image 的完整触发面：空文件、非法扩展名、大写扩展名、双后缀、无扩展名都被拒且都不落盘', async () => {
+    await inWorld(async (world) => {
+      const commits = world.commits();
+      const rejected: [string, File][] = [
+        ['空文件', new File([new Uint8Array(0)], 'empty.png', { type: 'image/png' })],
+        ['非法扩展名', new File([new Uint8Array([1])], 'vector.svg', { type: 'image/svg+xml' })],
+        ['大写扩展名', new File([new Uint8Array([1])], 'PHOTO.PNG', { type: 'image/png' })],
+        ['双后缀', new File([new Uint8Array([1])], 'double.png.jpg', { type: 'image/jpeg' })],
+        ['无扩展名', new File([new Uint8Array([1])], 'noextension', { type: 'image/png' })],
+      ];
+
+      for (const [label, file] of rejected) {
+        const result = await submitSave(submit(validCase('sample-face', 'create'), file), 'alice', null);
+        expect(result.kind, `${label}（${file.name}）应被拒绝`).toBe('rejected');
+        if (result.kind !== 'rejected') continue;
+        expect(result.failure.errors.form, `${label} 的文案`).toContain('png, jpg');
+      }
+
+      expect(existsSync(join(world.contentRoot, 'case', 'sample-face.md'))).toBe(false);
+      expect(world.commits()).toBe(commits);
+      expect(world.dirty()).toBe('');
+    });
+  });
+
+  it('超过 1 MB 的图片仍然被拒（image_too_large），且不落盘、不提交', async () => {
+    await inWorld(async (world) => {
+      const commits = world.commits();
+      const big = new File([new Uint8Array(1024 * 1024 + 1)], 'big.png', { type: 'image/png' });
+
+      const result = await submitSave(submit(validCase('sample-big', 'create'), big), 'alice', null);
+
+      expect(result.kind).toBe('rejected');
+      if (result.kind !== 'rejected') return;
+      expect(result.failure.errors.form).toBe('The image is larger than 1 MB.');
+      expect(existsSync(join(world.contentRoot, 'case', 'sample-big.md'))).toBe(false);
+      expect(world.commits()).toBe(commits);
+      expect(world.dirty()).toBe('');
+    });
+  });
+
+  it('两路径一致：同一个 0 字节文件，HTML 表单路径与 API 路径都必须给出 bad_image', async () => {
+    await inWorld(async (world) => {
+      const viaForm = await submitSave(
+        submit(validCase('sample-parity', 'create'), emptyPng()),
+        'alice',
+        null,
+      );
+      expect(viaForm.kind).toBe('rejected');
+
+      const apiDraft: SaveDraft = {
+        kind: 'case',
+        intent: 'create',
+        fields: {
+          title: 'Parity case',
+          slug: 'sample-parity',
+          kind: 'case',
+          units: ['unit-placeholder'],
+          level: 'BOTH',
+          tags: ['ecology'],
+          sources: [{ label: 'Oxford IB Biology 2023, p.311' }],
+          exampleQ: { question: 'Why?', answer: 'Because.' },
+        },
+        blocks: { Definition: 'D', Diagram: 'G', Background: 'B', Mechanism: 'M', Evidence: 'E' },
+        image: { fileName: 'empty.png', bytes: new Uint8Array(0) },
+      };
+
+      expect(
+        await saveEntry(apiDraft, 'alice', {
+          repoRoot: world.repo,
+          contentRoot: world.contentRoot,
+          imagesRoot: world.imagesRoot,
+        }),
+      ).toEqual({
+        ok: false,
+        status: 415,
+        code: 'bad_image',
+      });
     });
   });
 });
