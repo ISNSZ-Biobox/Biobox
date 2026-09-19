@@ -29,4 +29,4 @@ tags: [content-engine, markdown, data-loss]
 
 ## 后续
 
-该问题已从 Epic 的冻结待处理风险转为已修复，待 owner review 后纳入本地修复提交。
+该问题已从 Epic 的冻结待处理风险转为已修复，独立提交为 `139c49f 拒绝丢失正文前置内容`。

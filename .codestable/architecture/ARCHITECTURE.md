@@ -40,6 +40,7 @@ Biobox 是面向 IB DP 高中生物复习的服务端渲染网站。内容以 Gi
 ## 4. 关键架构决定
 
 - 内容目录和 taxonomy 是运行时事实来源，不建立额外的筛选索引文件。
+- Markdown 正文严格按每个 `kind` 的 `BODY_BLOCKS` 顺序解析；第一个 `##` 前的非空文字会被拒绝，不能静默丢弃。
 - Molecules 与 Concepts 使用普通 GET 表单表达筛选状态，URL 是唯一状态来源，因此刷新和复制 URL 会保持相同结果。
 - 筛选选项只能从 `ReferenceBundle` 生成，不能在页面硬编码 taxonomy 值。
 - 筛选参数先合法化再过滤：未知值忽略；合法条件按 AND 关系叠加；`subtype` 只有在当前合法 `type` 的子类列表中才生效。

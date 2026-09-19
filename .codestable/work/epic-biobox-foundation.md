@@ -3,7 +3,7 @@ epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 8af21eee6c4e3dd11c13f30a426ef8f08f05e39b5eeab3b6bb27ed35fa77f5b2
 current_item: ITEM-9
-next_action: review 正文解析修复并创建本地修复提交；部署资源就绪后恢复 ITEM-9
+next_action: 完成本地 change review 与历史 feature 文档对账；部署资源就绪后恢复 ITEM-9
 blocked_by: ITEM-9 前置资源未就绪：没有 VPS、域名和可写 Git 远端
 item_progression: per-item
 milestone_commit: authorized
@@ -34,7 +34,13 @@ remote_publish: manual
 - 已修复：现在以 `body` 校验错误拒绝该文件；新增回归测试。
 - Issue 记录：`.codestable/issues/2026-09-19-body-preamble-loss/`。
 - 验证：258 tests passed、typecheck 通过、build 通过、check-samples 通过。
-- 当前修复尚未提交，等待 owner review 后创建独立提交。
+- 独立提交：`139c49f 拒绝丢失正文前置内容`。
+
+## 本地 change review 对账（2026-09-19）
+
+- 内容引擎、后台写回、认证会话和筛选器完成定向只读审查；当前未发现新的 blocking 数据、安全或并发问题。
+- 写回的 push 重试、回滚、并发串行化和脏工作区证据均已有 `tests/server/git.test.ts` 与 `tests/server/writeback.test.ts` 覆盖。
+- 历史文档仍有待收尾项：ITEM-6 design 仍标为 `draft`，ITEM-7 checklist 仍保留两个未验收的浏览器相关 `pending` 项；不在本轮擅自改成通过，后续需分别走 acceptance 对账。
 
 ## ITEM-9 阻塞记录（2026-09-19）
 
@@ -833,8 +839,8 @@ awk '/^### 新 DEC-7/{f=1} /^### 影响面$/{f=0} f' \
 | P1-2 | `/admin/save` 的 CSRF 是**公开固定常量**（`session.ts:40`），与 API 路径的请求头校验不一致 | ✅ 已修，见下 |
 | P2-2 | API 上传路径不拒绝 **0 字节**图片（HTML 路径有 `size > 0` 过滤） | ✅ 已修，见下 |
 | P2-1 | 删除图片 / 换扩展名时**旧图片不被清理**（DEC-12 明确要求「无孤儿图片」） | ✅ 已修，且**根因比审计报告的更深**，见下 |
-| P1-4 | 第一个 `##` 之前的正文被**静默丢弃**（`frontmatter.ts:71-80`） | ✅ 已修；issue `2026-09-19-body-preamble-loss`，待独立提交 |
-| P3 | `login.astro:15` 的 `hasUsers` 写死 | 已派给 Codex，勿重复 |
+| P1-4 | 第一个 `##` 之前的正文被**静默丢弃**（`frontmatter.ts:71-80`） | ✅ 已修；issue `2026-09-19-body-preamble-loss`，提交 `139c49f` |
+| P3 | `login.astro:15` 的 `hasUsers` 写死 | ✅ 已修；提交 `c920bf2` |
 
 ### 已处理（3）P1-2「表单 CSRF 是公开常量」→ 已修为会话绑定
 
