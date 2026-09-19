@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { currentSession } from '../../server/session.ts';
+import { DATA_DIR, currentSession } from '../../server/session.ts';
+import { readUsers } from '../../server/auth.ts';
 
 const session = currentSession(Astro.cookies);
 if (session !== null) return Astro.redirect('/admin');
@@ -12,7 +13,7 @@ const messages: Record<string, string> = {
   locked: 'Too many failed attempts. Try again in 15 minutes.',
 };
 
-const hasUsers = true;
+const hasUsers = readUsers(DATA_DIR).length > 0;
 ---
 
 <Base title="Log in" eyebrow="Admin">

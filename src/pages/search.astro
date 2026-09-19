@@ -15,6 +15,19 @@ const eyebrow =
 ---
 
 <Base title="Search" eyebrow="Search" search={query}>
+  <form action="/search" method="get" role="search" class="flex sm:hidden">
+    <label class="sr-only" for="mobile-search">Search terms</label>
+    <input
+      id="mobile-search"
+      class="h-11 w-full rounded-md border border-input bg-background px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+      type="search"
+      name="q"
+      value={query}
+      placeholder="Search terms…"
+      autocomplete="off"
+    />
+  </form>
+
   <section class="flex flex-col gap-4">
     <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">
       {query === '' ? 'Search' : `Results for “${query}”`}

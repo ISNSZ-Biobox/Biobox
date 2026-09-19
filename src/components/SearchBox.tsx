@@ -106,7 +106,7 @@ export function SearchBox({ initialQuery, suggestUrl }: Props) {
           id={listId}
           role="listbox"
           aria-label="Search suggestions"
-          className="absolute top-full left-0 z-20 mt-2 w-full list-none overflow-hidden rounded-lg border border-border bg-card p-0 shadow-lg"
+          className="absolute top-full left-0 z-20 mt-2 w-full list-none overflow-hidden rounded-lg border border-border bg-card p-0"
         >
           {items.map((item, index) => (
             <li key={item.href} role="option" id={`${listId}-${index}`} aria-selected={index === active}>
