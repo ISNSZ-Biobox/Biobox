@@ -27,7 +27,7 @@ const choiceClass = 'flex items-center gap-2 text-sm text-zinc-900 dark:text-zin
 const asText = (value: unknown): string =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 
-const fieldText = (name: string): string => asText(values[name]);
+const fieldText = (name: string): string => (name === 'kind' ? kind : asText(values[name]));
 
 const fieldArray = (name: string): string[] => {
   const value = values[name];
