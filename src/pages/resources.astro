@@ -13,28 +13,37 @@ const byGroup = (kind: string) => entries.filter((entry) => entry.resourceKind =
 ---
 
 <Base title="Resources" eyebrow="Content">
-  <section class="stack">
-    <h1 class="display">Resources</h1>
-    <p class="lede prose">Content for exploration outside the syllabus.</p>
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">Resources</h1>
+    <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground lg:text-[17px]">
+      Content for exploration outside the syllabus.
+    </p>
   </section>
 
   {
     groups.map((group) => {
       const items = byGroup(group.kind);
       return (
-        <section class="stack">
-          <h2>{group.title}</h2>
+        <section class="flex flex-col gap-4">
+          <h2 class="text-[20px] leading-[1.25] font-semibold tracking-[-0.01em] lg:text-[22px]">{group.title}</h2>
           {items.length === 0 ? (
-            <div class="empty stack">
-              <p class="card__title">Nothing here yet.</p>
-              <p class="meta">Example: Oxford IB Biology 2023 — matches the current syllabus and has clear diagrams.</p>
+            <div class="flex flex-col gap-2 rounded-lg border border-dashed border-border bg-muted p-6">
+              <p class="text-[17px] leading-[1.35] font-medium">Nothing here yet.</p>
+              <p class="text-sm leading-[1.5] text-muted-foreground">
+                Example: Oxford IB Biology 2023, which matches the current syllabus and has clear diagrams.
+              </p>
             </div>
           ) : (
-            <ul class="links">
+            <ul class="flex list-none flex-col p-0">
               {items.map((entry) => (
-                <li>
-                  <a class="link" href={entry.url ?? '#'}>{entry.title}</a>
-                  <span class="meta"> — {entry.why}</span>
+                <li class="flex flex-col gap-1 border-b border-border py-4 first:pt-0 last:border-b-0 last:pb-0">
+                  <a
+                    class="text-[17px] leading-[1.35] font-medium text-foreground underline underline-offset-[3px] hover:text-primary"
+                    href={entry.url ?? '#'}
+                  >
+                    {entry.title}
+                  </a>
+                  <span class="text-sm leading-[1.5] text-muted-foreground">{entry.why}</span>
                 </li>
               ))}
             </ul>
@@ -44,13 +53,3 @@ const byGroup = (kind: string) => entries.filter((entry) => entry.resourceKind =
     })
   }
 </Base>
-
-<style>
-  .links {
-    margin: 0;
-    padding-left: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-</style>

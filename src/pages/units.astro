@@ -8,15 +8,21 @@ const placeholder = units.length === 1 && units[0] === 'unit-placeholder';
 ---
 
 <Base title="Units" eyebrow="Content">
-  <section class="stack">
-    <h1 class="display">Units</h1>
-    <p class="lede prose">Units will follow the IB syllabus. Coming soon.</p>
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">Units</h1>
+    <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground lg:text-[17px]">
+      Units will follow the IB syllabus. Coming soon.
+    </p>
   </section>
 
-  <div class="empty stack">
-    <p class="eyebrow">{placeholder ? 'Placeholder' : 'Units'}</p>
-    <p class="card__title">{placeholder ? 'Unit placeholder (TBD)' : units.join(' · ')}</p>
-    <p class="meta">
+  <div class="flex flex-col gap-4 rounded-lg border border-dashed border-border bg-muted p-6">
+    <p class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground before:size-0.5 before:rounded-full before:bg-current before:content-['']">
+      {placeholder ? 'Placeholder' : 'Units'}
+    </p>
+    <p class="text-[17px] leading-[1.35] font-medium">
+      {placeholder ? 'Unit placeholder (TBD)' : units.join(' · ')}
+    </p>
+    <p class="max-w-[68ch] text-sm leading-[1.5] text-muted-foreground">
       Each unit will list its own concepts, molecules and case studies. The syllabus version is not fixed yet, so
       this page stays empty on purpose.
     </p>

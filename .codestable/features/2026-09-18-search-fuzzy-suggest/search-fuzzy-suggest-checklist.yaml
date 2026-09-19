@@ -1,0 +1,102 @@
+feature: 2026-09-18-search-fuzzy-suggest
+created: 2026-09-18
+
+steps:
+  - action: "索引与匹配模块（测试先行）：新增 src/server/search.ts，含重建 / 搜索 / 联想 / 相近推荐与三级排序键"
+    exit_signal: "tests/server/search.test.ts 覆盖场景 1-8 且全绿；rebuildIndex() 可零参数调用"
+    status: done
+  - action: "联想端点：新增 src/pages/search/suggest.json.ts，只读内存索引返回 top 6"
+    exit_signal: "GET /search/suggest.json?q=eutroph 返回 {items:[...]}；q 为空返回 {items:[]}"
+    status: done
+  - action: "客户端孤岛：新增 src/components/SearchBox.tsx（150ms 防抖、键盘导航、无 JS 可提交）"
+    exit_signal: "组件渲染出的 HTML 含 <form action=\"/search\" method=\"get\"> 与 name=\"q\""
+    status: done
+  - action: "集成：Base.astro 在 /search 条件挂载孤岛；search.astro 改用模块并让空态三件套成真"
+    exit_signal: "/search 出现孤岛且其余路由脚本数为 0；无匹配时 3 条推荐按编辑距离"
+    status: done
+  - action: "回归核验：build / typecheck / 既有测试 / 全路由零 JS 断言 / 截图"
+    exit_signal: "四项全绿；/search 桌面与手机截图完成并复核"
+    status: done
+
+checks:
+  - item: "索引只在进程内存，不落盘、不参与构建（DEC-4）"
+    source: 流程级约束
+    status: done
+  - item: "联想只按 title 命中；主结果同样只匹配 title，不引入第四级排序"
+    source: 流程级约束
+    status: done
+  - item: "构建失败不抛到页面：冷启动失败为空索引，运行中重建失败保留上一版"
+    source: 流程级约束
+    status: done
+  - item: "孤岛只挂 /search，其余内容页保持零客户端 JS（DEC-13 + owner 决定）"
+    source: 流程级约束
+    status: done
+  - item: "联想端点只读，不参与 ITEM-5 的写临界区"
+    source: 流程级约束
+    status: done
+  - item: "rebuildIndex() 的名字与零参数调用形式与 DEC-4 一致，ITEM-5 可直接调用"
+    source: 名词契约
+    status: done
+  - item: "新增接口与第 2.1 节表一致：rebuildIndex / searchEntries / suggest / closestEntries / SuggestItem"
+    source: 名词契约
+    status: done
+  - item: "src/server/search.ts 存在且为唯一打分来源（页面与端点共用）"
+    source: 挂载点
+    status: done
+  - item: "src/pages/search/suggest.json.ts 存在并为联想唯一数据来源"
+    source: 挂载点
+    status: done
+  - item: "src/components/SearchBox.tsx 存在并为联想唯一交互载体"
+    source: 挂载点
+    status: done
+  - item: "src/server/content.ts 的 allEntries() 未被反向修改（索引调用它，不是它调用索引）"
+    source: 挂载点
+    status: done
+  - item: "未新增运行时依赖；React / Tailwind / shadcn 均在 DEC-13 契约内"
+    source: 范围守护
+    status: done
+  - item: "未改设计语言、tokens.css、src/pages/admin/*"
+    source: 范围守护
+    status: done
+  - item: "未引入索引持久化文件或构建期索引产物"
+    source: 范围守护
+    status: done
+  - item: "未改动 ITEM-5 / ITEM-6 / ITEM-9 相关代码"
+    source: 范围守护
+    status: done
+  - item: "eutroph 命中 sample-eutrophication（单测 + 实测端点双向确认）"
+    source: 验收场景
+    status: done
+  - item: "大小写不敏感（EUTROPH 同结果）"
+    source: 验收场景
+    status: done
+  - item: "排序为完全匹配 > 前缀 > 子串；同级内 updatedAt 降序，updatedAt 相同时 slug 升序"
+    source: 验收场景
+    status: done
+  - item: "suggest 至多 6 条；空 query 返回空数组而非全量"
+    source: 验收场景
+    status: done
+  - item: "rebuildIndex() 调用后新内容立即可查"
+    source: 验收场景
+    status: done
+  - item: "索引构建失败时页面不白屏而是显示空态"
+    source: 验收场景
+    status: done
+  - item: "/search 有孤岛（2 个引导 script）；其余 13 条路由 <script> 标签总数为 0"
+    source: 验收场景
+    status: done
+  - item: "无 JS 时 /search 的搜索框仍能提交表单（HTML 含 form action=/search method=get 与 name=q）"
+    source: 验收场景
+    status: done
+  - item: "空态三件套的 3 条推荐是按编辑距离最近的，不再是前 3 条未排序（修掉既有缺陷）"
+    source: 验收场景
+    status: done
+  - item: "浏览器实测：在 /search 输入 eutroph 后下拉出现 Eutrophication，aria-expanded 转 true"
+    source: 验收场景
+    status: done
+  - item: "【新发现，待 owner 裁决】手机端（<640px）/search 没有可见的搜索输入框——Base 的 `hidden sm:block` 把头栏搜索框隐藏，而 /search 页自身也没有输入框，空态却写着 Start typing"
+    source: 验收场景
+    status: pending
+  - item: "【新发现，待 owner 裁决】孤岛下拉使用了 shadow-lg，与本设计语言「用边框分层、阴影只给按钮」不完全一致"
+    source: 范围守护
+    status: pending

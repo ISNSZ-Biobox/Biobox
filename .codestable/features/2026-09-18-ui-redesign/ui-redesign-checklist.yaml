@@ -1,0 +1,114 @@
+feature: 2026-09-18-ui-redesign
+created: 2026-09-18
+
+steps:
+  - action: "令牌落地：在 global.css 写入浅/深两套设计令牌 + @theme 映射，并移除 @custom-variant dark 覆盖"
+    exit_signal: "astro build 绿；产物 CSS 中同时出现浅色与深色两套令牌值"
+    status: done
+  - action: "共享层静态结构：把 Base / EntryList / EntryDetail 改为 Tailwind 工具类 + 新令牌"
+    exit_signal: "/、/all、/case-studies/sample-eutrophication 三路由渲染出完整布局"
+    status: done
+  - action: "竖切三页收尾：首页 / 列表 / 详情在 3 档断点下与令牌表逐条对照"
+    exit_signal: "桌面 1280 / 平板 800 / 手机 390 截图通过"
+    status: done
+  - action: "模板铺开（决策 9）：其余 5 个内容页迁移到新设计语言（resources / support / units / sections / search）"
+    exit_signal: "旧类在 src/pages 下只残留在 admin/*；5 页在 1280 与 390 下渲染正常"
+    status: done
+  - action: "主题接入：验证深色经媒体查询生效、无首屏闪白、无客户端 JS"
+    exit_signal: "首页 <script type=module> 计数为 0，且浅/深两套截图均正确"
+    status: done
+  - action: "过渡期回归：未迁移页面仍可读、不裸"
+    exit_signal: "仅 admin/* 仍依赖 legacy 类，且后台标题不再回退成幽灵衬线"
+    status: done
+  - action: "guidelines 缺陷清理：只做属于竖切页面 + 共享层的条目"
+    exit_signal: "清单内条目逐条有证据"
+    status: pending
+
+checks:
+  - item: "第 2.1 节令牌表 13 行全部落地，且每条同时有浅色与深色值"
+    source: 名词契约
+    status: done
+  - item: "品牌绿在新层只经 --primary 与 --ring；--accent 只承担 hover/选中浅底语义（旧层保留 --legacy-accent 供后台，不在迁移页生效）"
+    source: 名词契约
+    status: done
+  - item: "@theme 暴露了 --color-primary 与 --radius-sm/md/lg 映射（附注：--radius-md 未输出到 :root，shadcn Button 的 sm/xs 尺寸有未触发隐患）"
+    source: 名词契约
+    status: done
+  - item: "字阶按第 2.1 节目标值落地：首页主标题 48/32px、页面标题 32/26px、区块标题 22/20px、卡片标题 17px、正文 17/16px、次级 14px、等宽标签 12px"
+    source: 名词契约
+    status: done
+  - item: "global.css 位于 tokens.css 之前的 import 顺序"
+    source: 流程级约束
+    status: done
+  - item: "深色由 @media (prefers-color-scheme: dark) 覆盖同一批令牌名实现，不依赖 .dark class"
+    source: 编排骨架
+    status: done
+  - item: "内容页 HTML 中不存在 <script type=module>"
+    source: 流程级约束
+    status: done
+  - item: "Base.astro 的样式 import 顺序已调整为 global.css → tokens.css"
+    source: 挂载点
+    status: done
+  - item: "global.css 成为设计令牌的唯一真相（tokens.css 不再新增令牌）"
+    source: 挂载点
+    status: done
+  - item: "EntryList 与 EntryDetail 已重写为 Tailwind 工具类 + 新令牌"
+    source: 挂载点
+    status: done
+  - item: "竖切三路由 index.astro / all.astro / case-studies/[slug].astro 已改"
+    source: 挂载点
+    status: done
+  - item: "tokens.css 在过渡期仍生效，未被删除"
+    source: 挂载点
+    status: done
+  - item: "范围守护（决策 9 后）：src/pages 下旧类只允许残留在 admin/*；其余内容页均已迁移"
+    source: 范围守护
+    status: done
+  - item: "代码中不存在 localStorage 主题读取，也不存在 classList.add('dark')"
+    source: 范围守护
+    status: done
+  - item: "package.json 未新增 shadcn 生态之外的 UI 组件库（附注：lucide-react 已装但零引用，去留待 owner 裁决）"
+    source: 范围守护
+    status: done
+  - item: "产物 CSS 中不出现 Fraunces"
+    source: 范围守护
+    status: done
+  - item: "后台页面未套用本次设计语言"
+    source: 范围守护
+    status: done
+  - item: "不改动 ITEM-5 保存写回与 ITEM-9 部署相关代码"
+    source: 范围守护
+    status: done
+  - item: "首页桌面 1280：主标题 48px / 行高 1.02 / 字距 -0.02em，页面左右有容器导轨，卡片无投影"
+    source: 验收场景
+    status: done
+  - item: "/all 有内容时：卡片网格 3 列，卡片为 1px 描边 + 8px 圆角 + 无投影"
+    source: 验收场景
+    status: done
+  - item: "详情页五段顺序不变，Definition 为品牌绿浅底块，Sources 为带边框列表"
+    source: 验收场景
+    status: done
+  - item: "/all 空态仍呈三件套（眉标 + 一句标题 + 一行例子），且用新令牌渲染"
+    source: 验收场景
+    status: done
+  - item: "系统切深色后页面底色转深、文字与描边可比，且无首屏闪白"
+    source: 验收场景
+    status: done
+  - item: "键盘 Tab 时每个可聚焦元素有品牌绿焦点环，且不被 sticky 顶栏遮挡"
+    source: 验收场景
+    status: pending
+  - item: "过渡期回归（决策 9 后）：仅 admin 两页仍用 legacy 类且 200，内容页无裸样式"
+    source: 验收场景
+    status: done
+  - item: "长度 ≥100 字符的标题在 /all 不溢出卡片、不撑破网格"
+    source: 验收场景
+    status: pending
+  - item: "（决策 10）遗留元素规则已收窄为 :not([class])，迁移页归新层、后台保持原样"
+    source: 名词契约
+    status: done
+  - item: "（决策 10）--font-display 不再指向已被本 feature 删除的 Fraunces"
+    source: 名词契约
+    status: done
+  - item: "（决策 11）短页面页脚贴视口底部，不留悬空页脚"
+    source: 验收场景
+    status: done

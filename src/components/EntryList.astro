@@ -17,39 +17,49 @@ function levelLabel(entry: Entry): string {
 }
 
 function badgeClass(entry: Entry): string {
-  return entry.level === 'HL' ? 'badge badge--hl' : 'badge badge--sl';
+  const base = 'inline-flex h-[22px] items-center rounded-full px-2 font-mono text-[11px] tracking-[0.06em] uppercase whitespace-nowrap';
+  return entry.level === 'HL'
+    ? `${base} bg-primary text-primary-foreground`
+    : `${base} border border-border text-foreground`;
 }
+
+const tagClass = 'rounded-full border border-border px-2 py-0.5 font-mono text-[11px] tracking-[0.06em] uppercase text-muted-foreground';
 ---
 
-<section class="stack">
-  <header class="between">
-    <h1 class="display">{title}</h1>
-    <p class="meta">{entries.length} {entries.length === 1 ? 'term' : 'terms'}</p>
+<section class="flex flex-col gap-4">
+  <header class="flex items-center justify-between gap-4">
+    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">{title}</h1>
+    <p class="text-sm text-muted-foreground">{entries.length} {entries.length === 1 ? 'term' : 'terms'}</p>
   </header>
 
   {
     entries.length === 0 ? (
-      <div class="empty stack">
-        <p class="eyebrow">Nothing here yet</p>
-        <p class="card__title">{emptyTitle}</p>
-        <p class="meta">{emptyExample}</p>
+      <div class="flex flex-col gap-4 rounded-lg border border-dashed border-border bg-muted p-6">
+        <p class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground before:size-0.5 before:rounded-full before:bg-current before:content-['']">
+          Nothing here yet
+        </p>
+        <p class="text-[17px] leading-[1.35] font-medium">{emptyTitle}</p>
+        <p class="text-sm text-muted-foreground">{emptyExample}</p>
       </div>
     ) : (
-      <ul class="grid list">
+      <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry) => (
           <li>
-            <a class="card stack" href={entryHref(entry)} style="gap: var(--space-2)">
-              <span class="between">
-                <span class="card__title">{entry.title}</span>
+            <a
+              class="flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-5 no-underline transition-colors hover:border-foreground/20 hover:bg-accent"
+              href={entryHref(entry)}
+            >
+              <span class="flex items-center justify-between gap-4">
+                <span class="text-[17px] leading-[1.35] font-medium">{entry.title}</span>
                 {entry.level && <span class={badgeClass(entry)}>{levelLabel(entry)}</span>}
               </span>
-              <span class="meta clamp">{entry.definition}</span>
-              <span class="row tags">
+              <span class="line-clamp-2 text-sm text-muted-foreground">{entry.definition}</span>
+              <span class="flex flex-wrap items-center gap-2">
                 {entry.units.map((unit) => (
-                  <span class="tag">{unit}</span>
+                  <span class={tagClass}>{unit}</span>
                 ))}
                 {entry.tags.slice(0, 2).map((tag) => (
-                  <span class="tag">{tag}</span>
+                  <span class={tagClass}>{tag}</span>
                 ))}
               </span>
             </a>
@@ -59,33 +69,3 @@ function badgeClass(entry: Entry): string {
     )
   }
 </section>
-
-<style>
-  .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .clamp {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .tags {
-    gap: var(--space-2);
-  }
-
-  .tag {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-pill);
-    padding: 2px var(--space-2);
-  }
-</style>

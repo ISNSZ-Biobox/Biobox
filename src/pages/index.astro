@@ -10,32 +10,45 @@ const menu = [
   { href: '/case-studies', label: 'Case Studies', desc: 'Real examples you can cite in answers' },
   { href: '/resources', label: 'Resources', desc: 'Books, practice questions and articles' },
   { href: '/support', label: 'Support', desc: 'Common questions and contact' },
-  { href: '/sections', label: 'Sections', desc: 'Exam themes — coming soon' },
+  { href: '/sections', label: 'Sections', desc: 'Exam themes, coming soon' },
 ];
 ---
 
 <Base title="Home" eyebrow="IB DP Biology">
-  <section class="stack">
-    <h1 class="display-xl">A quick review library for IB DP Biology.</h1>
-    <p class="lede prose">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[32px] leading-[1.02] font-semibold tracking-[-0.02em] lg:text-[48px]">
+      A quick review library for IB DP Biology.
+    </h1>
+    <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground lg:text-[17px]">
       Search a term, filter by unit, and check the exact wording before an exam. Every entry lists where it
       came from, so you are not trusting someone else's notes.
     </p>
-    <form class="home-search" action="/search" method="get" role="search">
-      <input class="input" type="search" name="q" placeholder="Search eutrophication, biodiversity…" aria-label="Search terms" />
+    <form class="flex max-w-[68ch] flex-wrap gap-3" action="/search" method="get" role="search">
+      <input
+        class="h-11 flex-[1_1_260px] rounded-md border border-input bg-background px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+        type="search"
+        name="q"
+        placeholder="Search eutrophication, biodiversity…"
+        aria-label="Search terms"
+      />
       <Button type="submit">Search</Button>
     </form>
   </section>
 
-  <section class="stack">
-    <p class="eyebrow">Content</p>
-    <ul class="grid menu">
+  <section class="flex flex-col gap-4">
+    <p class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground before:size-0.5 before:rounded-full before:bg-current before:content-['']">
+      Content
+    </p>
+    <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
       {
         menu.map((item) => (
           <li>
-            <a class="card stack" href={item.href} style="gap: var(--space-2)">
-              <span class="card__title">{item.label}</span>
-              <span class="meta">{item.desc}</span>
+            <a
+              class="flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-5 no-underline transition-colors hover:border-foreground/20 hover:bg-accent"
+              href={item.href}
+            >
+              <span class="text-[17px] leading-[1.35] font-medium">{item.label}</span>
+              <span class="text-sm text-muted-foreground">{item.desc}</span>
             </a>
           </li>
         ))
@@ -43,22 +56,3 @@ const menu = [
     </ul>
   </section>
 </Base>
-
-<style>
-  .home-search {
-    display: flex;
-    gap: var(--space-3);
-    max-width: var(--prose);
-    flex-wrap: wrap;
-  }
-
-  .home-search .input {
-    flex: 1 1 260px;
-  }
-
-  .menu {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-</style>

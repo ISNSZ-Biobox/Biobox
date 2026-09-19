@@ -3,15 +3,19 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Sections" eyebrow="Content">
-  <section class="stack">
-    <h1 class="display">Sections</h1>
-    <p class="lede prose">Exam themes — coming soon.</p>
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">Sections</h1>
+    <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground lg:text-[17px]">
+      Exam themes, coming soon.
+    </p>
   </section>
 
-  <div class="empty stack">
-    <p class="eyebrow">Coming soon</p>
-    <p class="card__title">Sections will group content by exam theme.</p>
-    <p class="meta">
+  <div class="flex flex-col gap-4 rounded-lg border border-dashed border-border bg-muted p-6">
+    <p class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground before:size-0.5 before:rounded-full before:bg-current before:content-['']">
+      Coming soon
+    </p>
+    <p class="text-[17px] leading-[1.35] font-medium">Sections will group content by exam theme.</p>
+    <p class="max-w-[68ch] text-sm leading-[1.5] text-muted-foreground">
       This is the placeholder for a future layer above the library. Everything you can use today lives under the
       Content menu.
     </p>

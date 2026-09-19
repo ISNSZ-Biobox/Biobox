@@ -28,6 +28,18 @@ remote_publish: manual
 - 2026-09-18：**实现（子项开发）模型由 owner 指定为 deepseek v4.1**。因此评审者必须保持异构，不使用 deepseek 系；Epic design review 沿用 `meta/muse-spark-1.3-contributor`。后续每个 ITEM 由 `cs-feat` 执行时使用该实现模型，其审查阶段同样按异构原则选评审者。
 - 2026-09-18：设计契约的精度门槛不因实现模型而放宽——子项契约必须写到"换一个模型照着做也不用回来问"的程度。
 - 输入材料为 v1 只读历史：`.codestable/roadmap/biobox-template/biobox-template-roadmap.md`、`biobox-template-items.yaml`、`.codestable/brainstorms/biobox/brainstorm.md`。
+- 2026-09-18：**git 远端已关联** `origin → https://github.com/ISNSZ-Biobox/Biobox`（owner 提供，private）。
+  仅 `git remote add`，**未推送**——按 `remote_publish: manual`，首次推送由 owner 手动执行。
+  连带结论：ITEM-5 的外部阻塞解除。另更正先前的说法：契约 ITEM-5 的依赖原文写的是
+  「（**测试用临时远端 fixture**）」，故实现与测试本就不需要真远端，只有 ITEM-9 部署才必需。
+- 2026-09-18：**推进顺序调整为 ITEM-7 → ITEM-5 → ITEM-6**（原建议 7 → 8 → 5 → 6 作废）。
+  理由：ITEM-8 是读侧筛选器、只有 ITEM-9 需要；而 ITEM-5 + ITEM-6 是**组员的线上编辑器**，
+  owner 明确优先。ITEM-8 后置。
+- 2026-09-18：**ITEM-7 设计获 owner 批准**（`.codestable/features/2026-09-18-search-fuzzy-suggest/`，
+  design `status: approved`，checklist 5 步 / 24 checks）。含**一处对 DEC-4 字面的偏离**，owner 已认可：
+  DEC-4 写"进程启动时全量构建"，实际采用**首次访问时惰性构建**——效果等价，且构建失败不会导致
+  服务器起不来。同批获批准的判断还有：运行中重建失败保留上一版索引、拼写容错只进空态不进主结果、
+  联想项用窄类型 `SuggestItem`、联想端点 `GET /search/suggest.json`、无 JS 时渐进增强可提交。
 
 ### design review 第 1 轮（reviewer：`meta/muse-spark-1.3-contributor`，创建方式：宿主 subagent）
 
@@ -284,6 +296,18 @@ remote_publish: manual
   - UI 竖切完成后需一次 **change review**（异构 reviewer，按 `cs-feat` 审查协议）。
 - **代价（如实记录）**：按契约走会增加流程与 token 成本（本 Epic 记录显示一轮 review 约 50 万 token）。
   owner 已知悉并选择承受。
+
+### UI 改造执行记录
+
+- **阶段 0 止血 + 阶段 1 技术栈地基**：里程碑 commit `8ec5479`
+  （「UI 基础设施：React + Tailwind v4 + shadcn/ui 接入与 tsconfig 拆分」）。
+  - 阶段 0：工作区未提交的「标本档案」设计改动已 `git stash` 保全（`stash@{0}`，未丢弃）。
+    该改动与 owner 的字体决定（Inter、无展示衬线）不一致，属被取代状态。
+  - 阶段 1：React 19.3.0 + Tailwind v4.3.3 + shadcn/ui 接入完成；tsconfig 拆为应用侧/Node 侧两份；
+    shadcn Button 已在首页验证服务端渲染，首页客户端 JS 计数为 0。
+  - **未做视觉改动**：设计语言与页面改造属阶段 2/3。
+- **阶段 2（进行中）**：产出合并版设计文档——同一份 `*-design.md` 同时承担
+  ① 设计令牌表（浅/深两套）② DEC-7 修订草案 ③ 竖切设计与 checklist，避免三份文档漂移。
 
 ## 待补评审清单（2026-09-18，**不豁免**）
 

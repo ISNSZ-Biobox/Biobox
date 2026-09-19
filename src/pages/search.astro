@@ -1,57 +1,64 @@
 ---
 import Base from '../layouts/Base.astro';
-import { allEntries } from '../server/content.ts';
+import { Button } from '@/components/ui/button';
 import { entryHref } from '../server/routes.ts';
+import { closestEntries, searchEntries } from '../server/search.ts';
 
 const query = (Astro.url.searchParams.get('q') ?? '').trim();
-const normalised = query.toLowerCase();
 
-const matches =
-  normalised === ''
-    ? []
-    : allEntries()
-        .map((entry) => {
-          const title = entry.title.toLowerCase();
-          const score = title === normalised ? 0 : title.startsWith(normalised) ? 1 : title.includes(normalised) ? 2 : -1;
-          return { entry, score };
-        })
-        .filter((item) => item.score >= 0)
-        .sort((a, b) => a.score - b.score || b.entry.updatedAt.localeCompare(a.entry.updatedAt))
-        .map((item) => item.entry);
+const matches = searchEntries(query);
+const closest = closestEntries(query, 3);
 
-const closest = allEntries().slice(0, 3);
+const emptyBox = 'flex flex-col gap-4 rounded-lg border border-dashed border-border bg-muted p-6';
+const eyebrow =
+  "inline-flex items-center gap-2 font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground before:size-0.5 before:rounded-full before:bg-current before:content-['']";
 ---
 
 <Base title="Search" eyebrow="Search" search={query}>
-  <section class="stack">
-    <h1 class="display">{query === '' ? 'Search' : `Results for “${query}”`}</h1>
-    <p class="meta">{matches.length} {matches.length === 1 ? 'match' : 'matches'}</p>
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">
+      {query === '' ? 'Search' : `Results for “${query}”`}
+    </h1>
+    <p class="text-sm leading-[1.5] text-muted-foreground">
+      {matches.length} {matches.length === 1 ? 'match' : 'matches'}
+    </p>
   </section>
 
   {
     query === '' ? (
-      <div class="empty stack">
-        <p class="eyebrow">Start typing</p>
-        <p class="card__title">Search the whole library.</p>
-        <p class="meta">Typing part of a word is enough — “eutroph” finds Eutrophication.</p>
+      <div class={emptyBox}>
+        <p class={eyebrow}>Start typing</p>
+        <p class="text-[17px] leading-[1.35] font-medium">Search the whole library.</p>
+        <p class="text-sm leading-[1.5] text-muted-foreground">
+          Typing part of a word is enough. “eutroph” finds Eutrophication.
+        </p>
       </div>
     ) : matches.length === 0 ? (
-      <div class="empty stack">
-        <p class="eyebrow">No match</p>
-        <p class="card__title">Nothing found for “{query}”.</p>
-        <p class="meta">Closest terms: {closest.map((entry) => entry.title).join(' · ')}</p>
-        <div class="row">
-          <a class="btn btn--ghost" href="/search">Clear</a>
-          <a class="btn btn--ghost" href="/support">Request a term</a>
+      <div class={emptyBox}>
+        <p class={eyebrow}>No match</p>
+        <p class="text-[17px] leading-[1.35] font-medium">Nothing found for “{query}”.</p>
+        <p class="text-sm leading-[1.5] text-muted-foreground">
+          Closest terms: {closest.map((entry) => entry.title).join(' · ')}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <Button asChild variant="outline">
+            <a href="/search">Clear</a>
+          </Button>
+          <Button asChild variant="outline">
+            <a href="/support">Request a term</a>
+          </Button>
         </div>
       </div>
     ) : (
-      <ul class="grid list">
+      <ul class="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {matches.map((entry) => (
           <li>
-            <a class="card stack" href={entryHref(entry)} style="gap: var(--space-2)">
-              <span class="card__title">{entry.title}</span>
-              <span class="meta">{entry.definition}</span>
+            <a
+              class="flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-5 no-underline transition-colors hover:border-foreground/20 hover:bg-accent"
+              href={entryHref(entry)}
+            >
+              <span class="text-[17px] leading-[1.35] font-medium">{entry.title}</span>
+              <span class="line-clamp-2 text-sm leading-[1.5] text-muted-foreground">{entry.definition}</span>
             </a>
           </li>
         ))}
@@ -59,11 +66,3 @@ const closest = allEntries().slice(0, 3);
     )
   }
 </Base>
-
-<style>
-  .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-</style>

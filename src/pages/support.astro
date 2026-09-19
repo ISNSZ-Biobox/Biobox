@@ -7,25 +7,29 @@ const contact = 'hello@example.com';
 ---
 
 <Base title="Support" eyebrow="Content">
-  <section class="stack">
-    <h1 class="display">Support</h1>
-    <p class="lede prose">Common questions, and where to report a mistake or ask for a term.</p>
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] lg:text-[32px]">Support</h1>
+    <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground lg:text-[17px]">
+      Common questions, and where to report a mistake or ask for a term.
+    </p>
   </section>
 
-  <section class="stack">
-    <p class="eyebrow">Help</p>
+  <section class="flex flex-col gap-4">
+    <h2 class="text-[20px] leading-[1.25] font-semibold tracking-[-0.01em] lg:text-[22px]">Help</h2>
     {
       entries.length === 0 ? (
-        <div class="empty stack">
-          <p class="card__title">Answers to common questions will appear here.</p>
-          <p class="meta">Example: Is the content in English? HL and SL — how are they marked?</p>
+        <div class="flex flex-col gap-2 rounded-lg border border-dashed border-border bg-muted p-6">
+          <p class="text-[17px] leading-[1.35] font-medium">Answers to common questions will appear here.</p>
+          <p class="text-sm leading-[1.5] text-muted-foreground">
+            Example: Is the content in English? Are HL and SL marked differently?
+          </p>
         </div>
       ) : (
-        <div class="stack">
+        <div class="flex flex-col">
           {entries.map((entry) => (
-            <details class="answer">
-              <summary>{entry.title}</summary>
-              <p class="meta">{entry.blocks.Answer}</p>
+            <details class="border-b border-border py-4 first:pt-0 last:border-b-0">
+              <summary class="cursor-pointer text-[17px] leading-[1.35] font-medium">{entry.title}</summary>
+              <p class="mt-2 max-w-[68ch] text-base leading-[1.65] text-muted-foreground">{entry.blocks.Answer}</p>
             </details>
           ))}
         </div>
@@ -33,10 +37,13 @@ const contact = 'hello@example.com';
     }
   </section>
 
-  <section class="stack">
-    <p class="eyebrow">Contact</p>
-    <p class="lede prose">
-      <a class="link" href={`mailto:${contact}`}>{contact}</a> — report a mistake or request a term.
+  <section class="flex flex-col gap-4">
+    <h2 class="text-[20px] leading-[1.25] font-semibold tracking-[-0.01em] lg:text-[22px]">Contact</h2>
+    <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground">
+      Email <a
+        class="text-foreground underline underline-offset-[3px] hover:text-primary"
+        href={`mailto:${contact}`}>{contact}</a
+      > to report a mistake or request a term.
     </p>
   </section>
 </Base>
