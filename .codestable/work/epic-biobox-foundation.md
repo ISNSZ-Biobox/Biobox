@@ -368,6 +368,178 @@ remote_publish: manual
   而非 node 的 PID，kill 后 node 成为孤儿继续占用 4321 —— **与 ITEM-7 记录的坑完全相同**。
   该教训当时只写进了本游标，没进 `.codestable/lessons/`，所以又踩了一次。阶段 2 第 7 步要沉这条。
 
+#### UI 改造收尾：最后两条验收场景用浏览器实测通过（2026-09-19）
+
+工具：`agent-browser 0.38.1`（命名会话 `biobox-verify`），对 `astro build` 产物起真实服务器。
+**过程中修正了自己一次错误的测量**：首轮把"元素位于顶栏下沿之上"当成遮挡判据，但顶栏内部的
+元素本来就满足该条件，等于没测。改为区分「顶栏内 / 内容区」后重测。
+
+1. **键盘焦点环 + 不被吸顶栏遮挡 → 通过**
+   - 17 次 Tab 全部有焦点环（12 个顶栏元素、skip link、4 张卡片）；第一次 Tab 落在
+     `Skip to content`，计算样式 `outline: solid 2px` 且可见 —— 同时证明 skip link 键盘可达。
+   - 4 个内容区卡片在 Tab 滚动进视口后，`top` 均在顶栏下沿之下 → `scroll-padding-top: 5rem` 生效。
+   - 一处**误报已排除**：skip link 是有意用 `z-50` 压在顶栏 `z-10` 之上，截图确认它渲染在顶栏
+     **前面**而非被遮住，属预期行为。
+2. **≥100 字符标题不溢出卡片、不撑破网格 → 通过**
+   - 注入 126 字符标题后：卡片横向溢出 0、网格横向溢出 0、整页横向溢出 0；标题右边界在卡片内
+     106px；卡片高度自适应至 283px（换行而非撑破）。截图确认三列网格完好。
+   - 验证方式为运行时注入，**未改动 `content/` 任何文件**。
+
+至此 `ui-redesign` 清单 **7/7 步、全部 checks 完成**。临时产物（截图、服务器、浏览器会话）已清理，
+端口 4321 空闲。
+
+**顺带发现（流程缺口，不在本步范围）**：四个 feature
+（`ui-redesign`、`search-fuzzy-suggest`、`content-git-writeback`、`admin-edit-loop`）
+**都只有 design + checklist，没有 acceptance 产物**——即 feature 流程的阶段 3 从未跑过。
+建议在各自评审通过后一并补做（可用 `cs-feat-accept`），或并入 Epic 整体验收时处理。
+
+---
+
+## 契约变更 #5（2026-09-19）：DEC-7 二次重定（产品级 SaaS 设计语言）
+
+**性质**：这是**修订草案**，等 owner 确认后才按契约变更流程冻结版本。
+**起因**：owner 指定参考站 `medusajs.com` + `glideapps.com`，要求把设计语言从"安静的学术标本档案"
+改为现代产品级 SaaS 语言。选型与参考站已在**契约变更 #4** 记录并经 owner 逐条确认；
+本次只做 **DEC-7 正文的替换**（契约变更 #3 写入的那版随之作废）。
+
+**与旧 DEC-7 的关系**：旧的 8 个契约面（气质 / 配色 / 字体 / 字阶 / 形状间距 / 组件约定 /
+深色模式 / 验收方式）**全部保留、不得缩水**；其中**两处是明确反转**，需 owner 知悉：
+1. **字体**：删掉展示衬线 Fraunces，改为单一无衬线声音（旧版是"三段声音：衬线标题 + 无衬线正文 + 等宽标签"）。
+2. **深色模式**：旧版写「不做深色模式（owner 明确要白底黑字）」；新版做**双模**（owner 已改口要求）。
+
+### 新 DEC-7 正文（草案）
+
+- **DEC-7 · 设计语言锁定**（2026-09-19 二次重定；原版见契约变更 #3，已被本节取代）
+
+  **气质**：安静但有产品感的现代参考站。单一无衬线声音 + 等宽做标签与数值。不用渐变、
+  不用彩色插画；靠 **1px 细边框、页宽竖线、字阶对比与留白**分层，**阴影只给可点元素**。
+
+  **配色**（角色命名取代位置命名；浅/深用同一批名字覆盖）
+
+  ```
+  令牌                     浅色        深色                    用途
+  --background            #ffffff     #09090b                 页面底
+  --foreground            #18181b     #fafafa                 正文
+  --card / -foreground    #ffffff / #18181b   #18181b / #fafafa   卡片
+  --popover / -foreground #ffffff / #18181b   #18181b / #fafafa   浮层
+  --primary               #0f7a4a     #3fbf7f                 品牌绿：链接、主按钮、HL 徽标、焦点环
+  --primary-foreground    #ffffff     #09090b                 绿底上的字
+  --secondary / -foreground  #f4f4f5 / #18181b  #27272a / #fafafa  次按钮
+  --muted / -foreground   #f4f4f5 / #52525b  #27272a / #a1a1aa   次级信息、图注
+  --accent / -foreground  #f4f4f5 / #18181b  #27272a / #fafafa   **仅** hover / 选中浅底
+  --destructive           #b4232a     #e5484d                 错误
+  --border / --input      #e4e4e7     rgba(255,255,255,.12)   分隔线 / 输入框描边
+  --ring                  #0f7a4a     #3fbf7f                 焦点环
+  --radius                0.5rem      同浅色                   圆角基准
+  ```
+
+  规则：**品牌绿只经 `--primary` 与 `--ring`**；`--accent` 只承担 hover / 选中浅底，
+  **不得**当品牌色使用。错误用 `--destructive`。
+  旧 `--accent` / `--accent-hover` / `--accent-tint` 三兄弟**不迁移**（已在 `tokens.css` 内改名 `--legacy-*`）。
+  令牌的**单一真相是 `src/styles/global.css`**；`tokens.css` 只服务未迁移的后台两页。
+
+  **字体**（两种声音，自托管，不发第三方请求）
+
+  ```
+  正文 / UI  Inter（可变 400–600）——public/fonts/inter.woff2
+  等宽      系统栈 ui-monospace / SFMono-Regular / Menlo / Consolas —— 只用于眉标、徽标与数值
+  ```
+  **删除 Fraunces**：不做展示衬线；`--font-display` 指向 body，避免后台标题回退成系统衬线。
+  （遗留：`public/fonts/fraunces.woff2` 文件仍在，属待清理项。）
+
+  **字阶**（桌面 / 手机）
+
+  ```
+  用途        桌面   手机   行高   字距
+  首页主标题   48px   32px   1.02   -0.02em
+  页面标题     32px   26px   1.10   -0.02em
+  区块标题     22px   20px   1.25   -0.01em
+  卡片标题     17px   17px   1.35    0
+  正文        17px   16px   1.65    0
+  次级        14px   14px   1.50    0
+  等宽标签     12px   12px   1.20    0.08em 大写
+  ```
+
+  **形状与间距**
+
+  ```
+  圆角  8px —— 按钮与容器（卡片、图）同值；徽标与 chip 走 pill
+        【与设计决策 5 的偏差，见下】决策原文写"小控件 6px / 容器 8px"，
+        实测按钮计算值为 8px，即实际只有一档 8px
+  边框  卡片、分隔、表格一律 1px；**卡片与内容块不用阴影**，阴影只给可点元素
+  分层  页宽竖线（容器 rails，仅桌面）+ 区块 1px 细线 + 有边框的网格
+  间距  4 / 8 / 12 / 16 / 24 / 32 / 48 / 64
+  容器  内容最大宽 1120px 居中；正文阅读列最大宽 68ch；手机留白 20、桌面 40
+  断点  <768 手机（汉堡 + 1 列）；768–1023 平板（完整菜单 + 2 列）；≥1024 桌面（3 列）
+  ```
+
+  **组件约定**
+
+  ```
+  按钮    品牌绿底 + 白字（深色下反转为深字）；次按钮 1px 描边
+  卡片    1px 边框 + 8px 圆角；hover 换浅底（--accent）
+  徽标    pill，高 22，等宽大写 11px，字距 .06em
+          HL = 绿底 + 反白字；SL = 描边 pill。用「填充 vs 描边」区分，不引入第三个颜色
+  输入框  1px 描边，focus-visible 出 --ring
+  焦点态  全站统一、键盘可达；skip link 为第一个可聚焦元素，从键盘可直接跳到 main
+  空态    眉标 + 一句短句 + 一行例子（禁止只写"暂无内容"）
+  动效    只做颜色与边框过渡（transition-colors，不得 transition-all）；不做位移与视差
+  ```
+
+  **双模（浅 + 深）**：深色由 `@media (prefers-color-scheme: dark)` 覆盖同一批令牌名实现，
+  **不使用 `.dark` class**——class 方案需要 head 内联脚本读 `matchMedia` 才能免首屏闪白，
+  那会在内容页引入客户端 JS，**违反 DEC-13 的交互孤岛原则**；媒体查询方案零 JS、零闪烁。
+  声明 `color-scheme: light dark`，并给出浅/深两条 `<meta name="theme-color">`。
+  **不做手动主题开关**；要做需回本 Epic 改契约（届时需重新评估闪烁与 JS 代价）。
+
+  **交互孤岛约束**：内容页零客户端 JS（与 DEC-13 一致）；设计语言不得依赖客户端脚本才能成立。
+
+  - 验收方式：`agent-browser` 逐页截图与本节逐条比对，截图即证据；**不做全站色值断言**
+    （浏览器默认样式与图片会造成误报）。另加键盘可达性一条：Tab 遍历时每个可聚焦元素有
+    品牌绿焦点环、且不被吸顶顶栏遮挡。
+  - 理由：新手一人维护；一套收敛过的规则比"边做边调"省事。
+
+### 影响面
+
+- **必须修改**：无（本变更记录的是**已经落地的事实**，代码早于契约，属追认）。
+- **需要验证**：`ui-redesign` 的 checklist 已 7/7 步、36/36 条完成；令牌表、字阶、断点、
+  焦点态、空态、双模均已有截图或实测证据。
+- **仍待调查**：无。
+
+### 待 owner 确认的三点
+
+1. **DESIGN 决策 5 与实现的偏差**：决策写"小控件 6px"，实测按钮是 8px。本草案**按事实写 8px**。
+   要不要改代码回到 6px？（改则属 UI 收尾之后的视觉改动，需重跑相关截图验证。）
+2. **两处反转**确认无异议：删展示衬线、加双模。
+3. 确认后按流程**冻结版本并记录 SHA**，同时把旧 DEC-7 正文从 Epic 中替换掉
+   （Epic 在 `active` 期间冻结，故与契约变更 #1-#4 一样先记本游标，Epic 重开边界确认时并入）。
+
+**评审状态**：**未经独立评审**。按「恢复记录」，UI 改造需一次 change review（异构 reviewer）；
+本草案应随该次评审一并受审。
+
+---
+
+## 待后续 issue（顺手发现汇总，2026-09-19）
+
+实施期间发现但**不在当时 scope 内**、因此没有顺手改掉的问题。汇总在此，避免后续会话重复发现或漏掉。
+处置方式由 owner 定（多数适合走 `cs-issue` 或并入下次重构）。
+
+| # | 位置 | 问题 | 备注 |
+|---|---|---|---|
+| 1 | `src/server/writeback.ts:17`、`src/pages/admin/api/save.ts:14` | 各自重复定义了 `types.ts:1` 已导出的 `KINDS` | 前两处属 **ITEM-5 冻结评审对象**，刻意未动，留给评审处置；ITEM-6 的新文件已改为直接 import |
+| 2 | `src/content-engine/load.ts:36` | 同上，第三处同内容字面量 | 该文件不在任何已冻结评审对象内 |
+| 3 | `src/components/EntryDetail.astro:2` | 死 import（`import Base from '../layouts/Base.astro'` 未被使用） | **本次 UI 改动之前就存在**，按纪律未顺手删 |
+| 4 | `public/fonts/fraunces.woff2` | 67KB，全仓库无人引用 | 设计决定是「Inter 正文 + 等宽标签，不要展示衬线」，此文件属被取代状态的遗留 |
+| 5 | `src/components/ui/button.tsx:25,26,31,32` | `size="sm"/"xs"` 用 `min(var(--radius-md),…)`，但 `@theme inline` 不向 `:root` 输出 `--radius-md` → 这两个尺寸圆角会失效 | 当前只用默认尺寸，**未触发**。修复需在 `:root` 补 `--radius-md` |
+| 6 | 全部 `.astro` 文件 | 不被 `tsc` 检查（`npm run typecheck` 只覆盖 `.ts`；`astro check` 未接入） | 本次 ITEM-6 的表单组件就因此只能靠构建与渲染验证 |
+| 7 | `src/pages/{molecules,concepts,...}/[slug].astro` | 404 返回裸文本 `Not found`：无 `<h1>`、无返回路径 | 竖切范围只修了 `case-studies/[slug].astro`，其余 3 处未动 |
+| 8 | 四个 feature 目录 | 只有 design + checklist，**没有 acceptance 产物**（feature 流程阶段 3 从未跑过） | `ui-redesign` / `search-fuzzy-suggest` / `content-git-writeback` / `admin-edit-loop` |
+| 9 | `validate-yaml.py` | 环境缺 PyYAML，退回内置解析器，可能漏掉语法错误 | 已知限制，待阶段 2 沉淀 |
+| 10 | 已处置 | `.astro/` 生成物被 git 跟踪（`dev.json` 内含 dev 服务器 pid/端口） | **2026-09-19 已修**：加 `.gitignore` + `git rm --cached`；并实测删除整个目录后 `typecheck` 仍 0 错误，证明可再生 |
+
+> 三个功能缺陷（`search.astro` 的 "Closest terms" 排序、`login.astro` 的 `hasUsers` 写死、
+> `EntryDetail.astro` 答案未隐藏）**不在此表**——它们已分配给阶段 1 第 2 步的 `cs-issue` 批次。
+
 ## 待补评审清单（2026-09-18，**不豁免**）
 
 下列条目**仍欠独立评审**。本清单只登记、不豁免——**求稳的取舍下，欠账应当显式可见，
@@ -410,6 +582,9 @@ remote_publish: manual
 - 提交方式：显式路径 `git add src tests .codestable`——**刻意避免 `git add -A`**，
   否则 16 个工具目录（`.cursor/`、`.claude/`、`.gemini/` 等）与 `skills-lock.json` 会被一并卷入。
   这些目录是否入库由 owner 决定，本次一律不动。
+- **第二个检查点 `687dcb9`**（同一授权范围内）：UI 收尾的 guidelines 缺陷清理，
+  9 文件 135 增 21 删。提交前已确认 `astro build` 未弄脏 `.astro/` 生成物。
+  至此阶段 1 第 1 步完成并落盘；工作区除未跟踪的工具目录外干净。
 
 ### 本地推进顺序（owner 已确认，2026-09-19）
 
@@ -439,3 +614,140 @@ remote_publish: manual
 
 **阶段 5 · 等方案与机器**
 15. ITEM-9 部署脚本 → 16. 上线（含 `scripts/check-samples.js` 退役）
+
+---
+
+### ITEM-1 change review 第 1 轮（2026-09-19，进行中）
+
+**这是该子项首次真正执行的评审**（此前被推迟过一次，原因见其上方的 ITEM-1 执行记录）。
+
+**冻结的审查目标**
+- git 范围：`1756d8d..a25796d`（ITEM-1「内容协议」里程碑；30 文件 / 4220 行新增）
+- 目标指纹：`git diff 1756d8d..a25796d | shasum -a 256` = `7eb83c17e00764e608ed2cd355d81996a9b5234fe949987d329608e2d47673a2`
+- 工作区当时有无关的未提交文档改动，已在评审包中声明**不属于审查范围**
+
+**创建方式（按协议记录，含一次失败与更换）**
+1. **首次尝试失败**：宿主 subagent（`agent` 工具）指定模型 `claude-opus-5`，
+   运行**立即报错退出**：0 token、0 tool use、1 轮、约 1 秒、无终态报告。
+   诊断：`cmd --list-models` 确认 `claude-opus-5` **确实存在于目录**，故失败不在模型 id，
+   而在 subagent 派发环节。按 `cs-review` 纪律「终止无报告 → 本轮失败且不计轮次」，
+   **该尝试不计入 3 轮上限**，且未盲目重发。
+2. **更换创建方式后重试**：改用协议阶梯的最后一级「本机有界 agent CLI 回退」——
+   `codex exec --sandbox read-only`（模型 `gpt-5.6-sol`，reasoning effort high）。
+   启动实测健康：`sandbox: read-only`、`approval: never`、已接收评审包并开始执行。
+   **与实现者（deepseek v4.1）异构**，满足独立性要求。
+3. 回退原因：宿主 subagent 派发环节不可用；异构候选存在（gpt-5.6-sol），故无需回退到同构。
+
+**轮次计数**：ITEM-1 change review 阶段 = **第 1 轮 / 上限 3 轮**（失败的那次不计）。
+后续若需因 findings 复审，**必须沿用同一 reviewer 的同一 session** 继续：
+
+- **reviewer 的 run identity**：Codex session id `01a0b846-977c-7cb3-9b26-5905cc636cd9`
+  （`codex-cli 0.155.1`，`codex exec --sandbox read-only`，模型 `gpt-5.6-sol`）
+- 复审方式：仍在只读沙箱内执行，携带「最新全文 + 前后指纹 + 修复摘要」，
+  逐项报告 `resolved` / `unresolved` / `new findings`，不得只核对旧 finding。
+- 本轮输出落盘位置：命令行后台任务的日志文件（路径在任务详情里）；
+  评审包同时留在会话 scratchpad 的 `review-item1.txt`。
+
+---
+
+## 仓库级审计的处置（2026-09-19，owner 已授权修复）
+
+**审计来源**：owner 用 `cs-review` 做的一轮**仓库级审计**（范围 = 当前工作区 @ `687dcb9`，
+覆盖内容引擎 / 后台认证 / 保存写回 / 搜索 / 路由）。这是与上面 ITEM-1 定向评审**不同的审查阶段**。
+**实现者复核**：逐条核验过，其中三条关键指控**全部成立**，审计可信。
+
+### 已处理
+
+**（1）P1-3「sessions.json 读改写并发不安全」→ 判定为误报，不改代码**
+
+- **复现尝试**：新增两条测试（`tests/server/auth.test.ts`），模拟 8 个并发登录
+  （复刻 login 路由的真实结构：`purgeExpiredSessions` 同步 → `await authenticate` 让出 →
+  `createSession` 同步），结果**全绿**：8 个会话全部存活，无丢失更新。
+- **结论依据（可证明，非推测）**：`createSession` / `deleteSession` / `purgeExpiredSessions`
+  的读与写之间**没有任何 `await`**，而 `writeFileAtomic` 是**同步** I/O。Node 单线程下，
+  单个请求的「读 → 改 → 写」是一个不可被打断的临界区，审计描述的
+  「A 读 → B 读 → A 写 → B 写」需要读与写之间存在让出点，此处不存在。
+- **审计建议的修法不成立**：它建议的「进程内 promise 锁」既非必要，
+  也**解决不了它自己担心的多进程场景**（那样需要跨进程文件锁或外部存储），
+  加了只会产生虚假的安全感。
+- **但审计背后有一个真问题，转为已知约束登记**：本设计**仅支持单进程**——
+  `sessions.json` 与限流用的内存 `Map`（`attempts`）都是进程本地的。
+  若将来上 cluster / 多进程，认证与限流会静默失效。**该约束应写入 `ARCHITECTURE.md` 的
+  「known constraints」，不是靠加锁掩盖。**
+- **留下的资产**：两条特征化测试。它们现在不会红，但**将来谁把 sessions 的写入改成异步，
+  会立刻变红** —— 这正是它们的价值。
+
+**（2）P1-1「resource / help 被兜底链到 /concepts」→ 已修（先红后绿）**
+
+- **红**：新建 `tests/server/routes.test.ts`，修复前 **3 failed / 1 passed**，证据：
+  `expected '/concepts/sample-term' to be 'https://example.com/book'`、
+  `expected '/concepts/sample-term' to be '/support'`、`expected [Function] to throw an error`。
+- **修**：`src/server/routes.ts` 的 `if`-链兜底改为**穷举映射**
+  （`SEGMENTS: Record<Kind, string | null>` + `HREFS: Record<Kind, (entry) => string>`）。
+  新增 kind 会**编译报错**，而不是静默把用户送到不存在的页面。
+  链接策略按实现事实确定：`resource` → 它自己的外部 `url`（无站内详情页）；
+  `help` → `/support`（该页已把 help 条目**内联渲染**成 `<details>`，本就不需要详情页）。
+- **绿**：全量 **242 passed**（原 236 + 新增 6）、`typecheck` 0。
+- **未新增死代码**：`kindSegment` 仍被 `EntryDetail.astro:14` 使用（prev/next 链接）。
+
+### 待处理（按风险排序）
+
+| # | 问题 | 状态 |
+|---|---|---|
+| P1-2 | `/admin/save` 的 CSRF 是**公开固定常量**（`session.ts:40`），与 API 路径的请求头校验不一致 | ✅ 已修，见下 |
+| P2-2 | API 上传路径不拒绝 **0 字节**图片（HTML 路径有 `size > 0` 过滤） | ✅ 已修，见下 |
+| P2-1 | 删除图片 / 换扩展名时**旧图片不被清理**（DEC-12 明确要求「无孤儿图片」） | ✅ 已修，且**根因比审计报告的更深**，见下 |
+| P1-4 | 第一个 `##` 之前的正文被**静默丢弃**（`frontmatter.ts:71-80`） | ⛔ **冻结中**，等 ITEM-1 评审返回 |
+| P3 | `login.astro:15` 的 `hasUsers` 写死 | 已派给 Codex，勿重复 |
+
+### 已处理（3）P1-2「表单 CSRF 是公开常量」→ 已修为会话绑定
+
+- **红**（4 条新测试，修复前 3 failed）：`expected 303 to be 400`（公开常量被接受、实际保存成功）、
+  `expected 400 to be 303`（**会话真正的 token 反而不被接受**）、以及无 token 的旧会话照样放行常量。
+- **修**：`Session` 增加 `csrfToken`（创建时 `randomBytes(32)` 生成）；`hasCsrfField(form, session)`
+  改为比对**本会话的随机 token**；3 个后台页渲染 `session.csrfToken ?? ''`；`save.ts` / `logout.ts` 传会话。
+- **没有动请求头那条路，也不该动**：跨源表单设不了自定义头，跨源 fetch 设它会触发预检而被拦，
+  所以「请求头等于常量」**本身就是有效防御**；常量不需要保密，把它抄进表单字段才使它失效。
+  审计说的「两个入口策略不一致」——不一致的是**表单那条路**，修的是它。
+- **旧会话文件兼容**：`readSessions` 把缺失的 `csrfToken` 读成 `null`（**失败关闭**），
+  而不是让整份会话文件解析失败把所有人踹下线。
+- **绿**：250 passed、typecheck 0。
+
+### 已处理（4）P2-2「API 路径接受 0 字节图片」→ 已在共享层拒绝
+
+- **红**：`expected 200 to be 415` —— 空图片被放行，词条照样保存。
+- **修**：守卫加在**共享写回层**（`writeback.ts` 的 `extension === null || bytes.byteLength === 0`
+  → 415 `bad_image`），一次覆盖两条入口，而不是在 API 层重复一遍。
+  同步更新用户可见文案（`saveSubmit.ts` 的 `bad_image` 说明补上「not empty」）。
+
+### 已处理（5）P2-1「图片孤儿」→ 已修，**且根因比审计报告的深一层**
+
+审计报告的是「删除或替换图片时旧文件不被清理」。实测发现真相比这严重：
+
+- **`toRawEntry`（`writeback.ts:76`）只展开 `draft.fields`，从不把上传的图片写进 frontmatter**；
+  而 `parseForm` 的上传分支只产出 `File`、**不写 `fields.image`**（`parseForm.ts:106-115`）。
+- 后果：**上传的图片永远不被词条引用** —— 文件落了盘、前台永远显示不出来，
+  而且它**从落地那一刻就是孤儿**。这才是「孤儿越积越多」的真正来源。
+- **最刺眼的一条证据**：上传图片并填写了必需的 `imageAlt` 时，保存会**被拒**
+  （因为没写 image，于是触发 DEC-2 的「没有 image 时不得出现 imageAlt」）——
+  即图片上传**端到端是坏的**，而三条旧测试全都通过，因为它们只断言了「字节落盘」。
+
+**修**（全在共享写回层）：
+1. `toRawEntry` 增加 `imageName` 参数，上传时把 `image: {slug}.{ext}` 写进 frontmatter；
+2. 保存前扫出同 slug 下**不再被引用**的图片（`entry.image` 之外的 `{slug}.*`），纳入回滚计划、
+   删除、并随内容**同一次提交**（`git add` 覆盖删除）；
+3. `bad_image` 文案已在上一条同步。
+
+**顺手修正了 3 条"假通过"的测试**：`writeback.test.ts` / `saveSubmit.test.ts` / `save-endpoint.test.ts`
+里带图片的用例原本不填 `imageAlt`，之所以能过恰恰是因为图片从未被记录。现已补上 `imageAlt`，
+**并把断言从「字节落盘」升级为「词条真的引用了它」** —— 这才是 DEC-12「无孤儿图片」的可核验证据。
+
+**绿**：**250 passed**（原 236 → +14 条新测试）、typecheck 0、build 0。
+
+### 本批修复的净结果
+
+| 指标 | 修复前 | 修复后 |
+|---|---|---|
+| 测试数 | 236 | **250** |
+| 其中新写的回归测试 | — | 14 条（认证 2 / 路由 4 / CSRF 4 / 空图 1 / 图片引用与清理 3） |
+| 未提交」的判定 | 审计报 6 项 | 实修 5 项，**1 项判定为误报**，另发现 1 项更深的根因 |

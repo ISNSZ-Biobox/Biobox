@@ -166,4 +166,40 @@ describe('会话（DEC-6）', () => {
     expect(findSession(dir, token)).toBeNull();
     expect(deleteSession(dir, token)).toBe(false);
   });
+
+  // 特征化测试（characterization test），不是回归修复：
+  // 结论是「读改写之间没有 await，同步 I/O 使临界区不可被打断」，故当前实现无丢失更新。
+  // 它真正的价值是——将来若有人把 sessions 的写入改成异步，这里会立刻变红。
+  it('并发登录都不会丢会话：读改写临界区不被 await 打断', async () => {
+    const dir = dataDir();
+    const names = Array.from({ length: 8 }, (_, i) => `user${i}`);
+    for (const name of names) await addUser(dir, name, PASSWORD, '');
+
+    // 复刻 login 路由的真实结构：purge（同步）→ await authenticate（让出）→ createSession（同步）
+    const login = async (username: string): Promise<string> => {
+      purgeExpiredSessions(dir);
+      await authenticate(dir, username, PASSWORD);
+      return createSession(dir, username).token;
+    };
+
+    const tokens = await Promise.all(names.map((name) => login(name)));
+
+    expect(readSessions(dir)).toHaveLength(names.length);
+    for (const token of tokens) expect(findSession(dir, token)).not.toBeNull();
+  });
+
+  it('并发登出与登录互不覆盖', async () => {
+    const dir = dataDir();
+    await addUser(dir, 'david', PASSWORD, '');
+    await addUser(dir, 'erin', PASSWORD, '');
+    const first = createSession(dir, 'david').token;
+
+    await Promise.all([
+      Promise.resolve().then(() => deleteSession(dir, first)),
+      Promise.resolve().then(() => createSession(dir, 'erin')),
+    ]);
+
+    expect(findSession(dir, first)).toBeNull();
+    expect(readSessions(dir)).toHaveLength(1);
+  });
 });

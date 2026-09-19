@@ -15,7 +15,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   if (session === null) return seeOther('/admin/login');
 
   const form = await request.formData().catch(() => null);
-  if (form === null || !hasCsrfField(form)) {
+  if (form === null || !hasCsrfField(form, session)) {
     return new Response('Bad request', { status: 400 });
   }
 

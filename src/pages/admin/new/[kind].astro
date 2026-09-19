@@ -5,7 +5,7 @@ import { buildOptions } from '../../../admin/fields.ts';
 import { takeFlash } from '../../../admin/flash.ts';
 import { KINDS, type Kind } from '../../../content-engine/types.ts';
 import { loadTaxonomy } from '../../../content-engine/reference.ts';
-import { CSRF_VALUE, currentSession } from '../../../server/session.ts';
+import { currentSession } from '../../../server/session.ts';
 
 const session = currentSession(Astro.cookies);
 if (session === null) {
@@ -32,7 +32,7 @@ const options = buildOptions(loadTaxonomy('content'), null);
       kind={kind}
       intent="create"
       action="/admin/save"
-      csrf={CSRF_VALUE}
+      csrf={session.csrfToken ?? ''}
       values={failure?.values ?? {}}
       errors={failure?.errors ?? {}}
       blocks={failure?.blocks ?? {}}

@@ -96,13 +96,13 @@ checks:
     status: done
   - item: "键盘 Tab 时每个可聚焦元素有品牌绿焦点环，且不被 sticky 顶栏遮挡"
     source: 验收场景
-    status: pending
+    status: done
   - item: "过渡期回归（决策 9 后）：仅 admin 两页仍用 legacy 类且 200，内容页无裸样式"
     source: 验收场景
     status: done
   - item: "长度 ≥100 字符的标题在 /all 不溢出卡片、不撑破网格"
     source: 验收场景
-    status: pending
+    status: done
   - item: "（决策 10）遗留元素规则已收窄为 :not([class])，迁移页归新层、后台保持原样"
     source: 名词契约
     status: done

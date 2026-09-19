@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { submitSave } from '../../src/admin/saveSubmit.ts';
@@ -8,12 +8,18 @@ import { entryHref } from '../../src/server/routes.ts';
 import { searchEntries } from '../../src/server/search.ts';
 import { makeWorld, runGit, type World } from '../git-world.ts';
 
-function submit(entries: [string, string][], image?: File): FormData {
+function submit(entries: [string, string][], image?: File, removeImage = false): FormData {
   const form = new FormData();
   form.append('_csrf', 'biobox-admin');
   for (const [key, value] of entries) form.append(key, value);
   if (image !== undefined) form.append('imageFile', image);
+  if (removeImage) form.append('removeImage', 'on');
   return form;
+}
+
+/** 带图片的合法表单：按 DEC-2，有 image 就必须有 imageAlt。 */
+function validCaseWithImage(slug: string, intent: 'create' | 'update'): [string, string][] {
+  return [...validCase(slug, intent), ['imageAlt', 'A labelled diagram']];
 }
 
 function validCase(slug: string, intent: 'create' | 'update'): [string, string][] {
@@ -77,10 +83,17 @@ describe('submitSave：成功路径', () => {
   it('合法图片随内容一起提交', async () => {
     await inWorld(async (world) => {
       const image = new File([new Uint8Array([4, 5, 6])], 'photo.png', { type: 'image/png' });
-      const result = await submitSave(submit(validCase('sample-photo', 'create'), image), 'alice', null);
+      const result = await submitSave(
+        submit(validCaseWithImage('sample-photo', 'create'), image),
+        'alice',
+        null,
+      );
 
       expect(result.kind).toBe('saved');
       expect([...readFileSync(join(world.imagesRoot, 'sample-photo.png'))]).toEqual([4, 5, 6]);
+      expect(loadRepository(world.contentRoot).bySlug.get('sample-photo')?.image).toBe(
+        'sample-photo.png',
+      );
     });
   });
 });
@@ -235,6 +248,66 @@ describe('submitSave：保存之后的可见性', () => {
       await submitSave(submit(entries), 'alice', null);
 
       expect(searchEntries('zebra').map((hit) => hit.slug)).toContain('sample-findable');
+    });
+  });
+});
+
+describe('submitSave：图片的引用与清理（DEC-12 无孤儿图片）', () => {
+  const png = (): File => new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' });
+
+  it('上传图片 → 词条必须引用它，不能只是文件落盘', async () => {
+    await inWorld(async (world) => {
+      const result = await submitSave(
+        submit(validCaseWithImage('sample-img-ref', 'create'), png()),
+        'alice',
+        null,
+      );
+
+      expect(result.kind).toBe('saved');
+      expect(existsSync(join(world.imagesRoot, 'sample-img-ref.png'))).toBe(true);
+      expect(loadRepository(world.contentRoot).bySlug.get('sample-img-ref')?.image).toBe(
+        'sample-img-ref.png',
+      );
+    });
+  });
+
+  it('移除图片 → 旧图片文件被删除，且删除随内容一起提交', async () => {
+    await inWorld(async (world) => {
+      await submitSave(submit(validCaseWithImage('sample-drop-img', 'create'), png()), 'alice', null);
+      expect(existsSync(join(world.imagesRoot, 'sample-drop-img.png'))).toBe(true);
+
+      const result = await submitSave(
+        submit(validCase('sample-drop-img', 'update'), undefined, true),
+        'alice',
+        'sample-drop-img.png',
+      );
+
+      expect(result.kind).toBe('saved');
+      expect(existsSync(join(world.imagesRoot, 'sample-drop-img.png'))).toBe(false);
+      expect(loadRepository(world.contentRoot).bySlug.get('sample-drop-img')?.image).toBeNull();
+      expect(runGit(['show', '--stat', '--format=%s', 'HEAD'], world.repo)).toContain(
+        'sample-drop-img.png',
+      );
+      expect(world.dirty()).toBe('');
+    });
+  });
+
+  it('换成不同扩展名 → 旧扩展名文件被清理，不留孤儿', async () => {
+    await inWorld(async (world) => {
+      await submitSave(submit(validCaseWithImage('sample-ext', 'create'), png()), 'alice', null);
+
+      const jpg = new File([new Uint8Array([7, 7])], 'photo.jpg', { type: 'image/jpeg' });
+      const result = await submitSave(
+        submit(validCaseWithImage('sample-ext', 'update'), jpg),
+        'alice',
+        'sample-ext.png',
+      );
+
+      expect(result.kind).toBe('saved');
+      expect(existsSync(join(world.imagesRoot, 'sample-ext.png'))).toBe(false);
+      expect(existsSync(join(world.imagesRoot, 'sample-ext.jpg'))).toBe(true);
+      expect(loadRepository(world.contentRoot).bySlug.get('sample-ext')?.image).toBe('sample-ext.jpg');
+      expect(world.dirty()).toBe('');
     });
   });
 });

@@ -22,6 +22,7 @@ export interface User {
 export interface Session {
   tokenHash: string;
   username: string;
+  csrfToken: string | null;
   createdAt: string;
   expiresAt: string;
 }
@@ -90,7 +91,13 @@ export function readSessions(dataDir: string): Session[] {
         throw new AuthError('parse_failed', `sessions.json[${index}].${field} 必须是非空字符串`);
       }
     }
-    return record as unknown as Session;
+    // csrfToken 是后加的字段：旧会话文件里没有它，此时读成 null（校验时按失败关闭处理），
+    // 而不是让整份会话文件解析失败把所有人踹下线。
+    const csrfToken = record.csrfToken;
+    return {
+      ...record,
+      csrfToken: typeof csrfToken === 'string' && csrfToken !== '' ? csrfToken : null,
+    } as unknown as Session;
   });
 }
 
@@ -123,7 +130,13 @@ export function createSession(dataDir: string, username: string, now = new Date(
   const token = randomBytes(32).toString('hex');
   const expiresAt = addDaysIso(SESSION_TTL_DAYS, now);
   const sessions = readSessions(dataDir).filter((session) => session.username !== username || new Date(session.expiresAt) > now);
-  sessions.push({ tokenHash: hashToken(token), username, createdAt: now.toISOString(), expiresAt });
+  sessions.push({
+    tokenHash: hashToken(token),
+    username,
+    csrfToken: randomBytes(32).toString('hex'),
+    createdAt: now.toISOString(),
+    expiresAt,
+  });
   writeSessions(dataDir, sessions);
   return { token, expiresAt };
 }

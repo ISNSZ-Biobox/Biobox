@@ -5,5 +5,9 @@ data/
 node_modules/
 dist/
 
+# Astro 生成物（类型声明、开发服务器运行状态）：由 astro sync / build 重新生成，
+# 且 dev.json 每次起开发服务器都会变，跟踪它会持续污染 diff
+.astro/
+
 .DS_Store
 *.log

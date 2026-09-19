@@ -13,10 +13,11 @@ import {
 } from '../../../server/session.ts';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
-  if (currentSession(cookies) === null) return jsonUnauthorized();
+  const session = currentSession(cookies);
+  if (session === null) return jsonUnauthorized();
 
   const form = await request.formData().catch(() => null);
-  if (!hasCsrfHeader(request) && !hasCsrfField(form)) {
+  if (!hasCsrfHeader(request) && !hasCsrfField(form, session)) {
     return jsonBadRequest('missing_csrf');
   }
 

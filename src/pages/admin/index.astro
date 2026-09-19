@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { allEntries } from '../../server/content.ts';
 import { readUsers } from '../../server/auth.ts';
-import { CSRF_VALUE, DATA_DIR, currentSession } from '../../server/session.ts';
+import { DATA_DIR, currentSession } from '../../server/session.ts';
 
 const session = currentSession(Astro.cookies);
 if (session === null) {
@@ -23,7 +23,7 @@ const users = readUsers(DATA_DIR);
         </p>
       </div>
       <form method="post" action="/admin/api/logout">
-        <input type="hidden" name="_csrf" value={CSRF_VALUE} />
+        <input type="hidden" name="_csrf" value={session.csrfToken ?? ''} />
         <button class="btn btn--ghost" type="submit">Log out</button>
       </form>
     </div>

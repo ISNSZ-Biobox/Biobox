@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { validateEntry, type RawEntry } from '../content-engine/entry.ts';
 import { ValidationError } from '../content-engine/errors.ts';
@@ -73,7 +73,13 @@ function imageExtension(fileName: string): string | null {
   return (IMAGE_EXTENSIONS as readonly string[]).includes(extension) ? extension : null;
 }
 
-function toRawEntry(draft: SaveDraft, actor: string, path: string, slug: string): RawEntry {
+function toRawEntry(
+  draft: SaveDraft,
+  actor: string,
+  path: string,
+  slug: string,
+  imageName: string | null,
+): RawEntry {
   const frontmatter: Record<string, unknown> = {
     ...draft.fields,
     slug,
@@ -81,6 +87,9 @@ function toRawEntry(draft: SaveDraft, actor: string, path: string, slug: string)
     author: actor,
     updatedAt: today(),
   };
+  // 上传的图片必须写进 frontmatter：否则文件落了盘而词条从不引用它，前台永远显示不出来，
+  // 而且那个文件从落地那一刻就是孤儿。表单的上传分支只产出 File，不会写 fields.image。
+  if (imageName !== null) frontmatter.image = imageName;
   if (slug.startsWith(SAMPLE_SLUG_PREFIX)) frontmatter.sample = true;
 
   return {
@@ -114,18 +123,25 @@ export async function saveEntry(
     }
 
     let imagePath: string | null = null;
+    let imageName: string | null = null;
     if (draft.image !== null) {
       const extension = imageExtension(draft.image.fileName);
-      if (extension === null) return { ok: false, status: 415, code: 'bad_image' };
+      if (extension === null || draft.image.bytes.byteLength === 0) {
+        return { ok: false, status: 415, code: 'bad_image' };
+      }
       if (draft.image.bytes.byteLength > IMAGE_MAX_BYTES) {
         return { ok: false, status: 413, code: 'image_too_large' };
       }
       imagePath = join(roots.imagesRoot, `${slug}.${extension}`);
+      imageName = `${slug}.${extension}`;
     }
 
     let entry: Entry;
     try {
-      entry = validateEntry(toRawEntry(draft, actor, path, slug), loadTaxonomy(roots.contentRoot));
+      entry = validateEntry(
+        toRawEntry(draft, actor, path, slug, imageName),
+        loadTaxonomy(roots.contentRoot),
+      );
     } catch (error) {
       if (error instanceof ValidationError) {
         return { ok: false, status: 400, code: 'invalid_field', field: error.field };
@@ -134,6 +150,12 @@ export async function saveEntry(
     }
 
     const action = existed ? 'update' : 'create';
+
+    // 同一 slug 下不再被引用的图片：勾选移除、换扩展名，都会在这里被清理（DEC-12 无孤儿图片）。
+    const staleImages = readdirSync(roots.imagesRoot)
+      .filter((name) => name.startsWith(`${slug}.`) && name !== entry.image)
+      .map((name) => join(roots.imagesRoot, name));
+
     const preHead = await headOf(roots.repoRoot);
     const restore: RestorePlan = [{ path, previous: existed ? readFileSync(path, 'utf8') : null }];
     if (imagePath !== null) {
@@ -142,6 +164,7 @@ export async function saveEntry(
         previous: existsSync(imagePath) ? readFileSync(imagePath) : null,
       });
     }
+    for (const stale of staleImages) restore.push({ path: stale, previous: readFileSync(stale) });
 
     const failed = async (status: number, code: string): Promise<SaveOutcome> => {
       await rollback(roots.repoRoot, preHead, restore);
@@ -151,8 +174,9 @@ export async function saveEntry(
     try {
       writeFileAtomic(path, serializeEntry(entry));
       if (imagePath !== null && draft.image !== null) writeFileAtomic(imagePath, draft.image.bytes);
+      for (const stale of staleImages) rmSync(stale);
 
-      const staged = [path, ...(imagePath === null ? [] : [imagePath])].map((file) =>
+      const staged = [path, ...(imagePath === null ? [] : [imagePath]), ...staleImages].map((file) =>
         relative(roots.repoRoot, file),
       );
       if (!(await git(['add', '--', ...staged], roots.repoRoot)).ok) {

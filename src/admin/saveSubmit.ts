@@ -22,7 +22,7 @@ const REASONS: Record<string, string> = {
   push_conflict:
     'Someone else changed this file on the server first. Nothing was saved. Reload and try again.',
   image_too_large: 'The image is larger than 1 MB.',
-  bad_image: 'Images must be png, jpg, jpeg, webp or gif, lowercase only, with one extension.',
+  bad_image: 'Images must be png, jpg, jpeg, webp or gif, lowercase only, with one extension, and not empty.',
 };
 
 function labelOf(kind: Kind, field: string): string {

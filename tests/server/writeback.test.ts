@@ -185,17 +185,19 @@ describe('saveEntry：校验与路径', () => {
 describe('saveEntry：图片', () => {
   it('合法图片写入 public/images/{slug}.{ext} 并进入同一次提交', async () => {
     const world = makeWorld();
-    const result = await saveEntry(
-      draft('sample-photo', 'create', {
-        image: { fileName: 'photo.png', bytes: new Uint8Array([1, 2, 3]) },
-      }),
-      'alice',
-      world.roots,
-    );
+    const subject = draft('sample-photo', 'create', {
+      image: { fileName: 'photo.png', bytes: new Uint8Array([1, 2, 3]) },
+    });
+    subject.fields.imageAlt = 'A labelled diagram';
+    const result = await saveEntry(subject, 'alice', world.roots);
 
     expect(result.ok).toBe(true);
     const written = readFileSync(join(world.roots.imagesRoot, 'sample-photo.png'));
     expect([...written]).toEqual([1, 2, 3]);
+    // 关键：不只是文件落盘，词条必须真的引用它（否则前台显示不出来，且文件立刻成为孤儿）。
+    expect(loadRepository(world.roots.contentRoot).bySlug.get('sample-photo')?.image).toBe(
+      'sample-photo.png',
+    );
     expect(run(['show', '--stat', '--format=%s', 'HEAD'], world.repo)).toContain(
       'public/images/sample-photo.png',
     );

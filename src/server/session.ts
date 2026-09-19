@@ -36,8 +36,18 @@ export function hasCsrfHeader(request: Request): boolean {
   return request.headers.get(CSRF_HEADER) === CSRF_VALUE;
 }
 
-export function hasCsrfField(form: FormData | null): boolean {
-  return form !== null && form.get('_csrf') === CSRF_VALUE;
+// 表单这条路必须绑定会话：校验的是本会话创建时生成的随机 token，而不是任何公开常量。
+// CSRF_VALUE 只用于请求头那条路——跨源表单设不了自定义头，跨源 fetch 设它会触发预检而被拦，
+// 所以「请求头等于常量」本身就是有效防御；把它抄进表单字段才使它失效。
+export function hasCsrfField(form: FormData | null, session: Session | null): boolean {
+  if (form === null || session === null) return false;
+  const submitted = form.get('_csrf');
+  return (
+    typeof submitted === 'string' &&
+    submitted !== '' &&
+    session.csrfToken !== null &&
+    submitted === session.csrfToken
+  );
 }
 
 export function jsonBadRequest(code: string): Response {
