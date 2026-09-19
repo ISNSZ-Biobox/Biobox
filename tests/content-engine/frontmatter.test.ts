@@ -52,7 +52,13 @@ describe('parseBodyBlocks', () => {
     );
   });
 
-  it('块外出现正文也算违规（resource）', () => {
-    expect(() => parseBodyBlocks('\n\n', 'resource', 'x.md')).not.toThrow();
-  });
+	it('块外出现正文也算违规（resource）', () => {
+		expect(() => parseBodyBlocks('\n\n', 'resource', 'x.md')).not.toThrow();
+	});
+
+	it('第一个正文块前出现非空文字 → 报 body，不静默丢失', () => {
+		expect(() =>
+			parseBodyBlocks('说明文字\n\n## Definition\nA.\n\n## Diagram\nB.\n', 'concept', 'x.md'),
+		).toThrowError(ValidationError);
+	});
 });

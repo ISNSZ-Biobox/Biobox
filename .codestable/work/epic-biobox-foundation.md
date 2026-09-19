@@ -3,8 +3,8 @@ epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 8af21eee6c4e3dd11c13f30a426ef8f08f05e39b5eeab3b6bb27ed35fa77f5b2
 current_item: ITEM-9
-next_action: 准备 ITEM-9 部署设计；先确认 VPS、域名和可写 Git 远端已就绪
-blocked_by: ITEM-9 前置资源（VPS、域名、可写 Git 远端）尚未确认
+next_action: review 正文解析修复并创建本地修复提交；部署资源就绪后恢复 ITEM-9
+blocked_by: ITEM-9 前置资源未就绪：没有 VPS、域名和可写 Git 远端
 item_progression: per-item
 milestone_commit: authorized
 remote_publish: manual
@@ -20,6 +20,28 @@ remote_publish: manual
 - [x] ITEM-7 search-fuzzy-suggest（里程碑 commit `6bb7cdf`，与 UI 改造同批提交）
 - [x] ITEM-8 filter-molecule-concept（验收报告已完成；自动验证与真实 HTTP SSR 验证通过；浏览器截图遗留项已接受）
 - [ ] ITEM-9 deploy-vps
+
+## 稳定性修复收尾（2026-09-19）
+
+- 阶段 1 的三个稳定性修复已独立提交：`c920bf2 修复搜索与登录稳定性`。
+- 验证证据：257 tests passed、typecheck 通过、build 通过、check-samples 通过。
+- 提交范围仅包含 `src/components/SearchBox.tsx`、`src/pages/admin/login.astro`、`src/pages/search.astro`。
+- 当前工作区没有未提交的受跟踪文件变更；未跟踪的工具目录仍按既有策略不纳入仓库。
+
+## 本地高风险修复（2026-09-19）
+
+- 审查发现并复现：`src/content-engine/frontmatter.ts` 会静默丢弃第一个 `##` 前的非空正文。
+- 已修复：现在以 `body` 校验错误拒绝该文件；新增回归测试。
+- Issue 记录：`.codestable/issues/2026-09-19-body-preamble-loss/`。
+- 验证：258 tests passed、typecheck 通过、build 通过、check-samples 通过。
+- 当前修复尚未提交，等待 owner review 后创建独立提交。
+
+## ITEM-9 阻塞记录（2026-09-19）
+
+- owner 确认：当前没有 VPS、域名和可写 Git 远端。
+- 结论：不创建部署脚本、不宣称上线、不进行远端发布；ITEM-9 保持未完成并记录为外部阻塞。
+- 阻塞期间的本地工作：完成 ITEM-1、ITEM-5、ITEM-6 和 UI 改造的独立 change review，处理高风险 findings，补齐架构现状文档。
+- 资源就绪后的恢复条件：提供 VPS 系统版本、域名、SSH 访问方式和可写 Git 远端；再恢复 ITEM-9 design → implementation → acceptance。
 
 ## 阶段 0 · 路线校准（2026-09-19）
 
@@ -811,7 +833,7 @@ awk '/^### 新 DEC-7/{f=1} /^### 影响面$/{f=0} f' \
 | P1-2 | `/admin/save` 的 CSRF 是**公开固定常量**（`session.ts:40`），与 API 路径的请求头校验不一致 | ✅ 已修，见下 |
 | P2-2 | API 上传路径不拒绝 **0 字节**图片（HTML 路径有 `size > 0` 过滤） | ✅ 已修，见下 |
 | P2-1 | 删除图片 / 换扩展名时**旧图片不被清理**（DEC-12 明确要求「无孤儿图片」） | ✅ 已修，且**根因比审计报告的更深**，见下 |
-| P1-4 | 第一个 `##` 之前的正文被**静默丢弃**（`frontmatter.ts:71-80`） | ⛔ **冻结中**，等 ITEM-1 评审返回 |
+| P1-4 | 第一个 `##` 之前的正文被**静默丢弃**（`frontmatter.ts:71-80`） | ✅ 已修；issue `2026-09-19-body-preamble-loss`，待独立提交 |
 | P3 | `login.astro:15` 的 `hasUsers` 写死 | 已派给 Codex，勿重复 |
 
 ### 已处理（3）P1-2「表单 CSRF 是公开常量」→ 已修为会话绑定

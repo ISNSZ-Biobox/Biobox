@@ -49,6 +49,7 @@ export function parseBodyBlocks(body: string, kind: Kind, source: string): Recor
 
   let current: string | null = null;
   let buffer: string[] = [];
+  let preamble: string[] = [];
 
   const flush = (): void => {
     if (current === null) return;
@@ -59,14 +60,19 @@ export function parseBodyBlocks(body: string, kind: Kind, source: string): Recor
   for (const line of body.split('\n')) {
     const match = /^##\s+(.+?)\s*$/.exec(line);
     if (match !== null) {
+      if (current === null) preamble.push(...buffer);
       flush();
       current = match[1] ?? '';
       order.push(current);
       continue;
     }
-    if (current !== null) buffer.push(line);
+    buffer.push(line);
   }
   flush();
+
+  if (preamble.some((line) => line.trim() !== '')) {
+    fail('body', '第一个正文块前不得出现非空文字', source);
+  }
 
   const stray = body
     .split('\n')
