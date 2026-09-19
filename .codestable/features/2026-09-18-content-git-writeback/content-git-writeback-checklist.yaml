@@ -1,0 +1,126 @@
+feature: 2026-09-18-content-git-writeback
+created: 2026-09-18
+
+steps:
+  - action: "序列化器：新增 src/content-engine/serialize.ts（renderBody + serializeEntry），用 yaml 包输出，不负责校验"
+    exit_signal: "5 类真实 sample-* 各做一次 Entry → md → Entry 往返，全字段相等"
+    status: done
+  - action: "git 层：新增 src/server/git.ts（execFile 无 shell、环境固定、超时、推送与一次 rebase 重试、回滚、rebase 中止）"
+    exit_signal: "临时仓库 fixture 下：提交可见、推送成功、非快进触发 rebase 重试、回滚后 HEAD 与工作区回到原状"
+    status: done
+  - action: "写回服务：新增 src/server/writeback.ts（withWriteLock 互斥 + DEC-5 八步编排 + 快照与回滚 + 图片落盘）"
+    exit_signal: "场景 1-10、12、13 全绿，含串行 5 次与并发 10 次写同一 slug"
+    status: pending
+  - action: "端点：新增 src/pages/admin/api/save.ts，鉴权 → CSRF → 交写回服务，错误码按 §2.5 映射"
+    exit_signal: "无 cookie 得 401；有会话缺 CSRF 头得 400 missing_csrf；合法保存得 200"
+    status: pending
+  - action: "与 ITEM-7 衔接与回归：保存成功后调用 rebuildIndex()，跑全量测试与构建"
+    exit_signal: "保存新 slug 后同进程内立即可搜；build / typecheck / 全量测试全绿"
+    status: pending
+
+checks:
+  - item: "校验先于任何写入：步骤 3 的全部失败路径都不触碰文件系统（不落盘）"
+    source: 流程级约束
+    status: pending
+  - item: "临界区为步骤 4-6 全程互斥，且步骤 3 的意图检查同样在锁内（否则并发 create 会同时通过存在性检查）"
+    source: 流程级约束
+    status: pending
+  - item: "推送恰好重试一次（push → pull --rebase → push），仍失败即回滚并返回 409 push_conflict"
+    source: 流程级约束
+    status: pending
+  - item: "回滚绝不使用 git reset --hard；只 abortRebase + reset --mixed 到 preHead + 还原本次涉及的文件"
+    source: 流程级约束
+    status: done
+  - item: "回滚后目标文件内容与 HEAD 一致（工作区在保存前干净的假设成立时，git status 必须干净）"
+    source: 流程级约束
+    status: done
+  - item: "git 一律经 execFile 传参数数组、无 shell；环境固定 GIT_TERMINAL_PROMPT=0 与单条命令 30s 超时（凭据缺失时立即失败，不挂死请求）"
+    source: 流程级约束
+    status: done
+  - item: "slug 与图片名经 DEC-12 白名单校验，拼出的路径必须落在 content/ 或 public/images/ 之内"
+    source: 流程级约束
+    status: pending
+  - item: "四个新模块与导出名与设计 §2.1 表逐字一致（renderBody / serializeEntry / git 系列 / saveEntry / withWriteLock）"
+    source: 名词契约
+    status: pending
+  - item: "错误码与设计 §2.5 表逐条一致：400 invalid_field（含 slug_taken）/ 400 missing_csrf / 401 unauthenticated / 404 entry_not_found / 409 push_conflict / 413 image_too_large / 415 bad_image"
+    source: 名词契约
+    status: pending
+  - item: "提交信息逐字符符合模板 content({kind}/{slug}): create|update by {actor}"
+    source: 名词契约
+    status: pending
+  - item: "renderBody 是 BODY_BLOCKS 的唯一渲染实现，serializeEntry 复用它（不存在第二处排序逻辑）"
+    source: 名词契约
+    status: pending
+  - item: "src/pages/admin/api/save.ts 存在且为唯一对外写入口"
+    source: 挂载点
+    status: pending
+  - item: "src/content-engine/serialize.ts、src/server/git.ts、src/server/writeback.ts 三者均存在"
+    source: 挂载点
+    status: pending
+  - item: "未改动 src/server/search.ts 的排序语义（本子项只是 rebuildIndex 的调用方）"
+    source: 挂载点
+    status: pending
+  - item: "未新增运行时依赖：只用 node:child_process / node:fs 与既有 yaml 包，不引入 git 库"
+    source: 范围守护
+    status: done
+  - item: "未改动 tokens.css、设计语言、admin 既有三个端点（login / logout / session）"
+    source: 范围守护
+    status: pending
+  - item: "未实现删除词条、改名、批量改值、冲突自动解（DEC-5 / DEC-12 非目标）"
+    source: 范围守护
+    status: pending
+  - item: "测试代码不进 src/；测试 fixture 不触碰真实仓库与真实远端"
+    source: 范围守护
+    status: pending
+  - item: "场景 1：保存后仓库出现一个符合模板的提交"
+    source: 验收场景
+    status: pending
+  - item: "场景 2：新建走 create、修改走 update（提交信息可分辨）"
+    source: 验收场景
+    status: pending
+  - item: "场景 3：create 且 slug 已占用 → 400 slug_taken，且原文件字节未变、无新提交"
+    source: 验收场景
+    status: pending
+  - item: "场景 4：slug 占用检查跨 kind（全局唯一），molecule 已占用时 concept 同 slug 仍 400"
+    source: 验收场景
+    status: pending
+  - item: "场景 5：update 且 slug 不存在 → 404 entry_not_found"
+    source: 验收场景
+    status: pending
+  - item: "场景 6：远端不可达 → 409，且 git status 干净、HEAD 回到 preHead、无残留提交"
+    source: 验收场景
+    status: pending
+  - item: "场景 7：外部 clone 先推同一文件 → 本侧 409，且文件仍是本侧原值（不自动解冲突）"
+    source: 验收场景
+    status: pending
+  - item: "场景 8：同一 slug 串行写 N 次 → N 条提交"
+    source: 验收场景
+    status: pending
+  - item: "场景 9：并发写同一 slug 的 N 个请求全部成功 → N 条提交，无 500、无脏工作区、最终文件可被 loadRepository 解析"
+    source: 验收场景
+    status: pending
+  - item: "场景 10：保存成功后 rebuildIndex() 被调用，同进程内立即可被搜索命中"
+    source: 验收场景
+    status: pending
+  - item: "场景 11：鉴权与 CSRF 分流——无 cookie 得 401；有会话缺 CSRF 头得 400"
+    source: 验收场景
+    status: pending
+  - item: "场景 12：校验失败不落盘（非法字段 → 400，文件不存在或字节未变）"
+    source: 验收场景
+    status: pending
+  - item: "场景 13：路径白名单——slug 为 ../evil、a/b、超 60 字符、非法字符均被拒"
+    source: 验收场景
+    status: pending
+  - item: "场景 14：序列化往返一致（5 类各一次，全字段相等）"
+    source: 验收场景
+    status: pending
+  - item: "【已拍板】Q1：图片上传做进本子项，含 413 image_too_large / 415 bad_image；「编辑时删图」残留旧文件记为已知限制而非静默忽略"
+    source: 已定决策
+    status: done
+  - item: "【已拍板】Q2：加显式 intent: create|update 入参，与新增/编辑两个入口一一对应"
+    source: 已定决策
+    status: done
+  - item: "【已拍板】Q3：回滚用 abortRebase + reset --mixed + 还原目标文件，明确拒绝 reset --hard"
+    source: 已定决策
+    status: done

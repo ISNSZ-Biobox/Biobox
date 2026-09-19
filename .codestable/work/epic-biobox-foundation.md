@@ -2,8 +2,8 @@
 epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
-current_item: ITEM-1
-next_action: 按 per-item 暂停，等 owner 决定是否继续 ITEM-5（保存写回；需先有 git 远端）
+current_item: ITEM-5
+next_action: ITEM-5 设计已写出（.codestable/features/2026-09-18-content-git-writeback/），等 owner 对 Q1/Q2/Q3 拍板后转 approved 再开工
 blocked_by: null
 item_progression: per-item
 milestone_commit: authorized
@@ -17,7 +17,7 @@ remote_publish: manual
 - [x] ITEM-4 admin-accounts
 - [ ] ITEM-5 content-git-writeback
 - [ ] ITEM-6 admin-edit-loop
-- [ ] ITEM-7 search-fuzzy-suggest
+- [x] ITEM-7 search-fuzzy-suggest（里程碑 commit `6bb7cdf`，与 UI 改造同批提交）
 - [ ] ITEM-8 filter-molecule-concept
 - [ ] ITEM-9 deploy-vps
 
@@ -40,6 +40,35 @@ remote_publish: manual
   DEC-4 写"进程启动时全量构建"，实际采用**首次访问时惰性构建**——效果等价，且构建失败不会导致
   服务器起不来。同批获批准的判断还有：运行中重建失败保留上一版索引、拼写容错只进空态不进主结果、
   联想项用窄类型 `SuggestItem`、联想端点 `GET /search/suggest.json`、无 JS 时渐进增强可提交。
+- 2026-09-18：**ITEM-7 实施完成**（commit `6bb7cdf`）。施工中发现并修正的两处自身问题：
+  1. 先前用 `<script type="module">` 计数验证「零客户端 JS」是**错的指标**——Astro 的孤岛引导脚本是裸
+     `<script>`。正确指标为 `<script>` 标签总数：`/search` 为 2，其余 13 条路由为 0。
+  2. 清理命令 `A && B && node ... &` 中 `$!` 取到的是子 shell 而非 node 的 PID，导致 `kill` 后
+     node 成为孤儿继续占用 4321，一度误判端点 404 为代码缺陷。已改用受管理后台任务。
+  ITEM-7 遗留（已记入其 checklist，未豁免）：手机端 <640px 无可见搜索输入框（Base 的 `hidden sm:block`
+  隐藏了头栏输入框，而 /search 页自身也没有输入框，空态却写「Start typing」）；联想下拉用了 shadow-lg，
+  与本设计语言「用边框分层、阴影只给按钮」不完全一致。
+- 2026-09-18：**ITEM-5 设计写出**（`.codestable/features/2026-09-18-content-git-writeback/`，状态 `draft`）。
+  探查确认三件事：**序列化器不存在**（ITEM-1 只做读取；`Entry` 是归一化视图，原始 frontmatter 已被丢弃）；
+  **git 集成全无**（全仓库零 `child_process`）；**测试从未建过临时 git 仓库**。故三者均为从零新建。
+  待 owner 拍板三项（见设计 §4）：
+  - Q1 图片上传是否在 ITEM-5 内（DEC-5 错误码含 413/415、DEC-12 有「无孤儿图片」条款，但可交付清单未列图片）
+  - Q2 `intent` 是否作为显式入参——**DEC-5 内部矛盾**：第 198 行「客户端不必声明」与第 199/201 行的
+    400 `slug_taken` / 404 `entry_not_found` 无法同时成立，纯存在性推断会让编辑不存在的 slug 成功新建
+  - Q3 回滚是否采用 `abortRebase` + `reset --mixed` + 还原目标文件（明确拒绝 `reset --hard`，避免摧毁
+    同仓库内他人未提交的改动）
+- 2026-09-18：**ITEM-5 设计获 owner 批准**（三项全部按推荐裁定，设计转 `status: approved`）：
+  - **Q1 图片上传做进 ITEM-5**（端点支持 multipart；413/415 落地；「编辑时删图残留旧文件」记为已知限制）
+  - **Q2 加显式 `intent: create | update` 入参**。**这是对 DEC-5 的契约修订，owner 已认可**：
+    DEC-5 第 198 行原文「新建 vs 修改（服务端按文件是否存在判定，客户端不必声明）」与同段第 199 行
+    「新建时 slug 已被占用 → 400 `slug_taken`」、第 201 行「编辑入口传入的 slug 不存在 → 404
+    `entry_not_found`」三者无法同时成立——纯按存在性推断时，编辑一个不存在的 slug 会被判为新建并
+    保存成功，404 永远不可达。裁定：**入参显式声明 intent**；提交信息的 `create|update` 仍由服务端按
+    文件是否存在复核，两者不一致时以更严格者为准（create 遇已存在 → 400）。永久 Epic 正文在 active
+    期间冻结，故此修订记录在本游标，Epic 若日后重开边界确认时并入 DEC-5。
+  - **Q3 回滚用 `abortRebase` + `reset --mixed <preHead>` + 快照还原目标文件**，明确**禁止
+    `git reset --hard`**（会连带摧毁同仓库内他人未提交的改动，对要给组员用的机器不可接受）。
+    已知限制：假设目标文件在保存前是干净的。
 
 ### design review 第 1 轮（reviewer：`meta/muse-spark-1.3-contributor`，创建方式：宿主 subagent）
 
