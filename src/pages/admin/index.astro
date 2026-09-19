@@ -44,12 +44,16 @@ const users = readUsers(DATA_DIR);
 
   <section class="stack">
     <h2>Content</h2>
-    <p class="meta">{entries.length} entries in the library. Editing arrives in the next sub-item.</p>
+    <p class="meta">{entries.length} entries in the library.</p>
+    <p>
+      <a class="btn btn--primary" href="/admin/new">New entry</a>
+    </p>
     <ul class="plain">
       {
         entries.map((entry) => (
           <li class="meta">
-            {entry.kind} · {entry.slug} · {entry.title}
+            {entry.kind} · {entry.title} ·{' '}
+            <a href={`/admin/edit/${entry.kind}/${entry.slug}`}>edit</a>
           </li>
         ))
       }

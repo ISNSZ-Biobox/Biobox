@@ -1,0 +1,268 @@
+---
+import { BODY_BLOCKS, type Kind } from '../../content-engine/types.ts';
+import { FIELD_SCHEMA, type FieldOptions, type FieldSpec } from '../../admin/fields.ts';
+
+interface Props {
+  kind: Kind;
+  intent: 'create' | 'update';
+  action: string;
+  csrf: string;
+  values: Record<string, unknown>;
+  errors: Record<string, string>;
+  blocks: Record<string, string>;
+  options: FieldOptions;
+  currentImage: string | null;
+}
+
+const { kind, intent, action, csrf, values, errors, blocks, options, currentImage } = Astro.props;
+
+const labelClass = 'block text-sm font-medium text-zinc-900 dark:text-zinc-100';
+const hintClass = 'text-xs text-zinc-500 dark:text-zinc-400';
+const errorClass = 'text-xs font-medium text-red-700 dark:text-red-400';
+const inputClass =
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50';
+const groupClass = 'flex flex-wrap gap-x-5 gap-y-2';
+const choiceClass = 'flex items-center gap-2 text-sm text-zinc-900 dark:text-zinc-100';
+
+const asText = (value: unknown): string =>
+  typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+
+const fieldText = (name: string): string => asText(values[name]);
+
+const fieldArray = (name: string): string[] => {
+  const value = values[name];
+  return Array.isArray(value) ? value.map(asText) : [];
+};
+
+const isChosen = (name: string, option: string): boolean => fieldArray(name).includes(option);
+
+const errorOf = (name: string): string => errors[name] ?? '';
+
+const sourceLines = (): string => {
+  const value = values.sources;
+  if (!Array.isArray(value)) return '';
+  return value
+    .map((item) => {
+      const source = item as { label?: unknown; url?: unknown };
+      const label = asText(source.label);
+      const url = asText(source.url);
+      return url === '' ? label : `${label} | ${url}`;
+    })
+    .filter((line) => line !== '')
+    .join('\n');
+};
+
+const examplePart = (part: 'question' | 'answer'): string => {
+  const value = values.exampleQ;
+  if (typeof value !== 'object' || value === null) return '';
+  return asText((value as Record<string, unknown>)[part]);
+};
+
+const optionsFor = (spec: FieldSpec): readonly string[] => {
+  switch (spec.optionsFrom) {
+    case 'units':
+      return options.units;
+    case 'tags':
+      return options.tags;
+    case 'functions':
+      return options.functions;
+    case 'moleculeTypes':
+      return options.moleculeTypes;
+    case 'subtypes':
+      return options.subtypes;
+    case 'conceptCategories':
+      return options.conceptCategories;
+    case 'levels':
+      return options.levels;
+    case 'resourceKinds':
+      return options.resourceKinds;
+    default:
+      return [];
+  }
+};
+
+const isVisible = (spec: FieldSpec): boolean =>
+  spec.name === 'subtype' ? options.subtypes.length > 0 : true;
+
+const blockNames = BODY_BLOCKS[kind];
+const fields = FIELD_SCHEMA[kind].filter(isVisible);
+---
+
+<form method="post" action={action} enctype="multipart/form-data" class="space-y-8">
+  <input type="hidden" name="_csrf" value={csrf} />
+  <input type="hidden" name="intent" value={intent} />
+
+  {
+    errors.form !== undefined && (
+      <p class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+        {errors.form}
+      </p>
+    )
+  }
+
+  {
+    fields.map((spec) => (
+      <>
+        {spec.control === 'hidden' && <input type="hidden" name={spec.name} value={fieldText(spec.name)} />}
+
+        {spec.control !== 'hidden' && (
+          <div class="space-y-2">
+            <label class={labelClass} for={spec.name}>
+              {spec.label}
+              {spec.required && <span class="text-zinc-500"> *</span>}
+            </label>
+
+            {(spec.control === 'text' || spec.control === 'readonly') && (
+              <input
+                class={inputClass}
+                id={spec.name}
+                type="text"
+                name={spec.name}
+                value={fieldText(spec.name)}
+                maxlength={spec.maxLength}
+                readonly={spec.control === 'readonly' || (spec.lockedOnEdit === true && intent === 'update')}
+              />
+            )}
+
+            {spec.lockedOnEdit === true && intent === 'update' && (
+              <p class={hintClass}>The slug cannot be changed once an entry exists.</p>
+            )}
+
+            {spec.control === 'number' && (
+              <input
+                class={inputClass}
+                id={spec.name}
+                type="number"
+                name={spec.name}
+                min="0"
+                step="1"
+                value={fieldText(spec.name)}
+              />
+            )}
+
+            {spec.control === 'select' && (
+              <select class={inputClass} id={spec.name} name={spec.name}>
+                <option value="">(choose)</option>
+                {optionsFor(spec).map((option) => (
+                  <option value={option} selected={fieldText(spec.name) === option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {spec.control === 'radio' && (
+              <div class={groupClass}>
+                {optionsFor(spec).map((option) => (
+                  <label class={choiceClass}>
+                    <input
+                      type="radio"
+                      name={spec.name}
+                      value={option}
+                      checked={fieldText(spec.name) === option}
+                    />
+                    {option}
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {spec.control === 'checkboxGroup' && (
+              <div class={groupClass}>
+                {optionsFor(spec).map((option) => (
+                  <label class={choiceClass}>
+                    <input type="checkbox" name={spec.name} value={option} checked={isChosen(spec.name, option)} />
+                    {option}
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {spec.control === 'sources' && (
+              <textarea class={inputClass} id={spec.name} name={spec.name} rows="4">{sourceLines()}</textarea>
+            )}
+
+            {spec.control === 'sources' && (
+              <p class={hintClass}>One source per line: label | url (the url is optional).</p>
+            )}
+
+            {spec.control === 'exampleQ' && (
+              <div class="space-y-2">
+                <input
+                  class={inputClass}
+                  id={spec.name}
+                  type="text"
+                  name="exampleQ.question"
+                  value={examplePart('question')}
+                  placeholder="Question"
+                />
+                <input
+                  class={inputClass}
+                  type="text"
+                  name="exampleQ.answer"
+                  value={examplePart('answer')}
+                  placeholder="Answer"
+                />
+              </div>
+            )}
+
+            {spec.control === 'file' && (
+              <div class="space-y-2">
+                <input class={inputClass} id={spec.name} type="file" name={`${spec.name}File`} />
+                <input type="hidden" name={spec.name} value={currentImage ?? ''} />
+                {currentImage !== null && (
+                  <p class={hintClass}>
+                    Current image: <a class="underline" href={`/images/${currentImage}`}>{currentImage}</a>
+                  </p>
+                )}
+                {currentImage !== null && (
+                  <label class={choiceClass}>
+                    <input type="checkbox" name="removeImage" value="on" />
+                    Remove the current image
+                  </label>
+                )}
+              </div>
+            )}
+
+            {spec.control === 'textarea' && (
+              <textarea class={inputClass} id={spec.name} name={spec.name} rows="4">{fieldText(spec.name)}</textarea>
+            )}
+
+            {spec.name === 'imageAlt' && (
+              <p class={hintClass}>Required when an image is set. Leave empty when there is no image.</p>
+            )}
+
+            {errorOf(spec.name) !== '' && <p class={errorClass}>{errorOf(spec.name)}</p>}
+          </div>
+        )}
+      </>
+    ))
+  }
+
+  <div class="space-y-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+    <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Body</h2>
+    {
+      blockNames.map((name) => (
+        <div class="space-y-2">
+          <label class={labelClass} for={`block-${name}`}>
+            {name}
+          </label>
+          <textarea class={inputClass} id={`block-${name}`} name={name} rows="4">
+            {blocks[name] ?? ''}
+          </textarea>
+          {errorOf('body') !== '' && <p class={errorClass}>{errorOf('body')}</p>}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="flex items-center gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+    <button
+      class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+      type="submit"
+    >
+      {intent === 'create' ? 'Create entry' : 'Save changes'}
+    </button>
+    <a class="text-sm text-zinc-600 underline dark:text-zinc-400" href="/admin">Back to admin</a>
+  </div>
+</form>

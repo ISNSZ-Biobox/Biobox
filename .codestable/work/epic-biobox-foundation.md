@@ -2,8 +2,8 @@
 epic: ../epics/biobox-foundation.md
 phase: executing
 approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
-current_item: ITEM-6
-next_action: ITEM-6（admin-edit-loop）需要自己的设计；同时 ITEM-5 的改动评审仍未做（待补评审清单）
+current_item: ITEM-8
+next_action: ITEM-8（filter-molecule-concept）设计 + 实现；之后 UI 收尾；全部写完再统一评审、最后提交
 blocked_by: null
 item_progression: per-item
 milestone_commit: authorized
@@ -16,7 +16,7 @@ remote_publish: manual
 - [x] ITEM-3 menu-shell-rendering（里程碑 commit `642b8fb`）
 - [x] ITEM-4 admin-accounts
 - [x] ITEM-5 content-git-writeback（实施完成，检查清单 5 步 / 36 checks 全 done；**变更未提交、改动评审未做**）
-- [ ] ITEM-6 admin-edit-loop
+- [x] ITEM-6 admin-edit-loop（实施完成，清单 5 步 / 36 checks 全 done；**设计仍为 draft、未经 owner 签字；评审未做、未提交**）
 - [x] ITEM-7 search-fuzzy-suggest（里程碑 commit `6bb7cdf`，与 UI 改造同批提交）
 - [ ] ITEM-8 filter-molecule-concept
 - [ ] ITEM-9 deploy-vps
@@ -354,3 +354,17 @@ remote_publish: manual
 **不受本清单影响的部分**：涉及**信任边界、持久化数据 / schema / 迁移、并发与顺序一致性、
 不可恢复的代码外副作用**的变更，一律照原纪律走独立评审——本 Epic 中对应
 **ITEM-5**（并发临界区 + git push 副作用）与 **ITEM-9**（安全边界 + 部署不可逆）。
+
+### 2026-09-18 规则变更：先写完全部代码，再评审，最后提交
+
+- owner 指示：「先把所有代码写完再开始 review，然后再提交。到 review 的时候告诉我」。
+  自本条起：**不再有中间提交**；剩余代码写完 → 汇总评审 → 才提交。
+- **已存在的两个 ITEM-5 中间提交予以保留**（`db08cb3` 第 1-2 步、`364b7da` 第 3-5 步）。
+  二者是 owner 上一轮「提交然后继续开发」指示下创建的；**不改写历史**（改写已存在的提交属破坏性操作）。
+  它们同时充当 ITEM-5 的冻结评审对象，范围 `6bb7cdf..364b7da`。
+- **ITEM-5 change review 第 1 轮：无终态报告**。reviewer（`meta/muse-spark-1.3-contributor`，
+  创建方式：宿主 subagent）已跑到验证阶段（自测 176 通过、正准备核验 typecheck 与回滚路径）时被中断。
+  按 `cs-feat` 审查协议「终止无报告 → 本轮失败且不计轮次」，**该轮不计入 3 轮上限**，
+  于 review 阶段重新发起 fresh reviewer。
+- 待评审范围随之扩大为：ITEM-1 + ITEM-5 + ITEM-6 + ITEM-8 + UI 改造（含 UI 阶段 7 清理）。
+  具体分批由 owner 在 review 阶段决定。

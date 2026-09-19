@@ -1,0 +1,129 @@
+feature: 2026-09-18-admin-edit-loop
+created: 2026-09-18
+
+steps:
+  - action: "字段规格与解析层：新增 src/admin/fields.ts（FIELD_SCHEMA，按 kind）与 src/admin/parseForm.ts（FormData → fields/blocks/image 纯函数）"
+    exit_signal: "字段规格与 ALLOWED_FIELDS 逐 kind 同集合的机械断言通过；控件→值的映射单测全绿"
+    status: done
+  - action: "表单渲染：新增 src/components/admin/EntryForm.astro，按 FIELD_SCHEMA 生成控件，支持回填值与字段级错误"
+    exit_signal: "5 类各渲染一次成功；carb 分子的表单无 subtype 控件、lipid 有"
+    status: done
+  - action: "GET 路由：/admin/new（类型选择）、/admin/new/[kind]（新增表单）、/admin/edit/[kind]/[slug]（编辑表单，slug 不存在 404 + 提示）"
+    exit_signal: "三条路由均可打开；不存在的 slug 返回 404 且正文含找不到的提示"
+    status: done
+  - action: "保存端点：新增 src/pages/admin/save.ts，会话 → _csrf 字段 → submitSave → saveEntry；成功 303，失败 303 回表单页并带一次性 token"
+    exit_signal: "失败路径实测：错误挂在字段上、组员已填的值全部保留、真实仓库零改动"
+    status: done
+  - action: "/admin 加新增与编辑链接；浏览器实测闭环；跑全量测试 + typecheck + build"
+    exit_signal: "浏览器里能完成 新增 → 保存 → 前台可见 → 可被搜索；三项检查全绿"
+    status: done
+
+checks:
+  - item: "FIELD_SCHEMA 的字段名集合与 ALLOWED_FIELDS 逐 kind 相同（加上服务端字段 author/updatedAt/sample），由测试机械断言"
+    source: 防漂移
+    status: done
+  - item: "FIELD_SCHEMA 不出现 DEC-2 之外的字段名；每个 name 都能在 DEC-2 字段表里找到"
+    source: 防漂移
+    status: done
+  - item: "parseSaveForm 是纯函数：不读磁盘、不写磁盘、不调 git"
+    source: 名词契约
+    status: done
+  - item: "parseSaveForm 的输出形状与 ITEM-5 的 SaveDraft 一致（kind / intent / fields / blocks / image）"
+    source: 名词契约
+    status: done
+  - item: "sources 解析：一行一条、按第一个 | 切分、url 可省略、空行忽略"
+    source: 名词契约
+    status: done
+  - item: "提交键名白名单在边界上拒绝：出现 FIELD_SCHEMA / 正文块 / 表单级键之外的键即拒绝（DEC-2 第 114 行），不静默丢弃"
+    source: 名词契约
+    status: done
+  - item: "未上传新文件时保留隐藏字段里的现有图片名（否则编辑会清掉图片）"
+    source: 名词契约
+    status: done
+  - item: "sources 的 label 含 | 会被截断——记为已知限制（设计 §2.5）"
+    source: 已知限制
+    status: done
+  - item: "单位选项显示 slug 而非标题——记为已知限制（设计 §2.5）"
+    source: 已知限制
+    status: done
+  - item: "subtype 选项切换需重新提交页面——记为已知限制（设计 §2.5）"
+    source: 已知限制
+    status: done
+  - item: "saveEntry 仍是唯一写入通路：端点与表单都不自行碰文件、git 或校验"
+    source: 流程级约束
+    status: done
+  - item: "保存失败时重渲染的表单保留组员已填的每个值（除图片文件，见已知限制）"
+    source: 流程级约束
+    status: done
+  - item: "前端不做校验：唯一校验权威仍是 validateEntry；表单只负责显示、收集、挂错误"
+    source: 流程级约束
+    status: done
+  - item: "无客户端 JS：所有路由为普通 GET，唯一写操作是普通表单 POST"
+    source: 流程级约束
+    status: done
+  - item: "错误码到页面文案的映射只有一处（saveSubmit 的 REASONS），来源是 saveEntry 的 code"
+    source: 流程级约束
+    status: done
+  - item: "POST /admin/save 同样强制会话校验与 _csrf 校验（与 API 端点一样不放行无凭据写请求）"
+    source: 流程级约束
+    status: done
+  - item: "图片表单带 enctype=multipart/form-data（否则文件静默丢失）"
+    source: 流程级约束
+    status: done
+  - item: "未修改 src/server/writeback.ts 与 src/pages/admin/api/save.ts（ITEM-5 评审对象保持有效）"
+    source: 范围守护
+    status: done
+  - item: "未新增运行时依赖"
+    source: 范围守护
+    status: done
+  - item: "未实现删除、改名、批量、草稿、多图、所见即所得、改分类表"
+    source: 范围守护
+    status: done
+  - item: "未改 tokens.css 语义、设计语言、search.ts 排序语义"
+    source: 范围守护
+    status: done
+  - item: "未改动 src/content-engine/reference.ts（结论更正：levels/resourceKinds 用 types.ts 常量，见设计 §4.5）"
+    source: 范围守护
+    status: done
+  - item: "场景 1：5 种类型各改一条并成功保存（新增入口）"
+    source: 验收场景
+    status: done
+  - item: "场景 2：新增入口能创建新 sample-*，提交信息含 create"
+    source: 验收场景
+    status: done
+  - item: "场景 3：slug 已占用时报错且不覆盖"
+    source: 验收场景
+    status: done
+  - item: "场景 4：编辑入口传不存在的 slug → 404 且提示找不到（HTTP 实测）"
+    source: 验收场景
+    status: done
+  - item: "场景 5：保存后能被前台读取路径解析出正确形状与链接"
+    source: 验收场景
+    status: done
+  - item: "场景 6：保存后同一进程内立即可被搜索命中（真实索引链路）"
+    source: 验收场景
+    status: done
+  - item: "场景 7：carb 类分子的表单不显示 subtype 输入，lipid 显示（HTTP 实测）"
+    source: 验收场景
+    status: done
+  - item: "场景 8：非法值保存被拒且不落盘，错误信息指出字段（HTTP 实测）"
+    source: 验收场景
+    status: done
+  - item: "场景 9：author 与 updatedAt 由服务端写入，客户端传值被忽略（沿用 ITEM-5 的 writeback 测试）"
+    source: 验收场景
+    status: done
+  - item: "场景 10：字段规格与校验白名单同集合"
+    source: 验收场景
+    status: done
+  - item: "场景 11：保存失败时表单保留组员已填的值（HTTP 实测：slug/正文块/出处/例题/单选全部保留）"
+    source: 验收场景
+    status: done
+  - item: "场景 12：无 JS 可完成全流程（实现方式保证：纯 GET 页面 + 普通表单 POST）"
+    source: 验收场景
+    status: done
+  - item: "场景 13：路径与越权输入仍被拒（../evil slug、越权字段）"
+    source: 验收场景
+    status: done
+  - item: "【已定】后台新表单样式：Tailwind 工具类 + 原生 HTML 控件（不用 shadcn 交互组件，否则引入客户端 JS）"
+    source: 已定决策
+    status: done

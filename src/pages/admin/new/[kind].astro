@@ -1,0 +1,43 @@
+---
+import EntryForm from '../../../components/admin/EntryForm.astro';
+import Base from '../../../layouts/Base.astro';
+import { buildOptions } from '../../../admin/fields.ts';
+import { takeFlash } from '../../../admin/flash.ts';
+import { KINDS, type Kind } from '../../../content-engine/types.ts';
+import { loadTaxonomy } from '../../../content-engine/reference.ts';
+import { CSRF_VALUE, currentSession } from '../../../server/session.ts';
+
+const session = currentSession(Astro.cookies);
+if (session === null) {
+  return new Response(null, {
+    status: 302,
+    headers: { location: '/admin/login', 'cache-control': 'no-store' },
+  });
+}
+
+const requested = Astro.params.kind ?? '';
+if (!KINDS.includes(requested as Kind)) {
+  return new Response('Unknown kind', { status: 404 });
+}
+const kind = requested as Kind;
+
+const failure = takeFlash(Astro.url.searchParams.get('resume'));
+const options = buildOptions(loadTaxonomy('content'), null);
+---
+
+<Base title={`New ${kind}`} eyebrow="Admin">
+  <section class="mx-auto max-w-2xl space-y-6">
+    <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">New {kind}</h1>
+    <EntryForm
+      kind={kind}
+      intent="create"
+      action="/admin/save"
+      csrf={CSRF_VALUE}
+      values={failure?.values ?? {}}
+      errors={failure?.errors ?? {}}
+      blocks={failure?.blocks ?? {}}
+      options={options}
+      currentImage={null}
+    />
+  </section>
+</Base>
