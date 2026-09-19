@@ -1,10 +1,10 @@
 ---
 epic: ../epics/biobox-foundation.md
 phase: executing
-approved_revision: 9ea8a28ec5eda111ae3a1b9403c930b629eff37786a398cea04230d60f6b1e67
-current_item: ITEM-8
-next_action: 按「本地推进顺序」第 1 阶段第 1 步开始——UI 收尾的 guidelines 缺陷清理
-blocked_by: null
+approved_revision: 8af21eee6c4e3dd11c13f30a426ef8f08f05e39b5eeab3b6bb27ed35fa77f5b2
+current_item: ITEM-9
+next_action: 准备 ITEM-9 部署设计；先确认 VPS、域名和可写 Git 远端已就绪
+blocked_by: ITEM-9 前置资源（VPS、域名、可写 Git 远端）尚未确认
 item_progression: per-item
 milestone_commit: authorized
 remote_publish: manual
@@ -18,8 +18,102 @@ remote_publish: manual
 - [x] ITEM-5 content-git-writeback（实施完成，检查清单 5 步 / 36 checks 全 done；**变更未提交、改动评审未做**）
 - [x] ITEM-6 admin-edit-loop（实施完成，清单 5 步 / 36 checks 全 done；**设计仍为 draft、未经 owner 签字；评审未做**；检查点提交 `7f7f778`）
 - [x] ITEM-7 search-fuzzy-suggest（里程碑 commit `6bb7cdf`，与 UI 改造同批提交）
-- [ ] ITEM-8 filter-molecule-concept
+- [x] ITEM-8 filter-molecule-concept（验收报告已完成；自动验证与真实 HTTP SSR 验证通过；浏览器截图遗留项已接受）
 - [ ] ITEM-9 deploy-vps
+
+## 阶段 0 · 路线校准（2026-09-19）
+
+状态：完成。当前永久 Epic 文档的 SHA-256 已与 `approved_revision` 对齐；未修改永久 Epic，避免在 active 阶段绕过契约变更流程。
+
+### 已核对事实
+
+- UI redesign checklist 的全部步骤与检查项均为 `done`；原先“UI 收尾唯一 pending 步骤”的执行记录已过时。
+- 搜索相近推荐已有编辑距离排序与回归测试；不再把它作为待修复问题重复处理。
+- 搜索 checklist 仍有两个未完成项：手机端 `/search` 没有可见输入框、联想下拉使用 `shadow-lg`。
+- 登录页的 `hasUsers` 仍为固定值 `true`，导致“还没有账号”分支永远不可达。
+- `ITEM-8` 仍是下一个未完成 Epic 子项；上述稳定性问题作为进入筛选器实现前的前置修复，不改变子项契约。
+
+### 稳定版前置验收口径
+
+- 手机宽度下 `/search` 必须存在可见、可提交的搜索输入框。
+- 搜索联想下拉使用边框分层，不依赖设计语言明确限制的卡片阴影。
+- 登录页根据 `data/users.json` 的实际账号数量显示状态，不保留死分支。
+- 搜索相近推荐继续以编辑距离排序，并由现有测试保护。
+
+### 稳定版最小验收集
+
+- 自动检查：`npm ci`、`npm test`、`npm run typecheck`、`npm run build`、`npm run check:samples`。
+- 核心手动流程：首页、内容列表、搜索与联想、手机端搜索、筛选、详情页、后台登录、新增与编辑、图片上传、保存后前台与搜索即时更新。
+- 安全边界：未登录后台受保护，`data/` 不入 Git 且不可通过站点路由读取。
+
+### 阶段 0 结论
+
+路线已清晰，当前唯一下一步是修复稳定版前置问题；完成后进入 `ITEM-8` 的 design → implementation → acceptance 流程。VPS、域名和远端发布继续留到 `ITEM-9`，不阻塞本地稳定版。
+
+## 阶段 1 · 稳定版前置修复（2026-09-19）
+
+状态：代码修复完成，自动验证通过；浏览器手动验证受当前环境限制，暂不宣称阶段完全验收。
+
+### 已完成
+
+- `src/pages/admin/login.astro` 改为读取 `data/users.json` 的真实账号数量；无账号时的提示分支重新可达。
+- `src/pages/search.astro` 增加仅在手机断点显示的原生搜索表单；不依赖客户端 JavaScript，仍可提交查询。
+- `src/components/SearchBox.tsx` 移除联想下拉的 `shadow-lg`，改用边框分层。
+- 现有搜索相近推荐排序保持不变，由 `tests/server/search.test.ts` 的编辑距离测试保护。
+
+### 自动证据
+
+- `npm test`：250 passed / 14 test files。
+- `npm run typecheck`：通过。
+- `npm run build`：通过。
+- `npm run check:samples`：通过，5 条样例内容全部合法。
+- `git diff --check`：通过。
+- 构建 SSR chunk 含 `id="mobile-search"` 与真实 `readUsers(DATA_DIR)` 调用；业务源码不再含 `shadow-lg`。
+
+### 尚未完成
+
+- 当前沙箱禁止浏览器桥接与本地监听端口，无法完成真实浏览器的手机宽度、联想交互和登录空账号页面检查；待可用浏览器环境补做。
+
+## ITEM-8 · 筛选器设计阶段（2026-09-19）
+
+状态：设计草案已落盘，等待 owner 确认后再生成 checklist 和实现。
+
+- 设计文档：`.codestable/features/2026-09-19-filter-molecule-concept/filter-molecule-concept-design.md`
+- 方案：服务端 SSR + 普通 GET 表单；Molecules 支持 `type/subtype/unit/function`，Concepts 支持 `unit/category`；所有选项来自 taxonomy；不引入客户端脚本。
+- 已发现的路线级歧义：Epic ITEM-8 同时写有“非法参数忽略”和“回退空态”。草案暂按“忽略非法值、保留其他合法筛选；无合法筛选时显示默认列表”起草，但必须由 owner 确认。
+
+## ITEM-8 · 筛选器实现阶段（2026-09-19）
+
+状态：验收报告已完成，等待 owner 最终确认；未创建正式里程碑 commit。
+
+### 交付物
+
+- `src/server/filters.ts`：统一解析合法筛选值并执行 AND 过滤。
+- `src/components/FilterBar.astro`：共用的无 JavaScript GET 筛选表单。
+- `src/pages/molecules.astro`：接入 `type/subtype/unit/function` 与动态 Further。
+- `src/pages/concepts.astro`：接入 `unit/category`。
+- `tests/server/filters.test.ts`：7 条筛选解析与组合过滤测试。
+- `.codestable/features/2026-09-19-filter-molecule-concept/`：approved design 与 checklist。
+
+### 自动证据
+
+- `npm test`：257 passed / 15 test files。
+- `npm run typecheck`：通过。
+- `npm run build`：通过。
+- `npm run check:samples`：通过，5 条样例内容合法。
+- checklist YAML 校验通过；`git diff --check` 通过。
+- 构建产物含 Molecules/Concepts 筛选页面和 GET 表单；筛选页面源码未新增客户端脚本。
+
+### 验收结果
+
+- 验收报告：`.codestable/features/2026-09-19-filter-molecule-concept/filter-molecule-concept-acceptance.md`
+- 自动测试、构建、类型检查、样例检查和真实 HTTP SSR 场景均通过。
+- 浏览器肉眼截图因当前环境无可用浏览器桥接而保留为遗留项；不影响 SSR 结构、URL 解析和无脚本表单的已验证行为。
+- owner 确认后把 `ITEM-8` 标记完成，并按现有 `milestone_commit: authorized` 策略创建语义原子提交。
+
+### 下一步
+
+解除手动验证环境限制后，先完成本阶段三项浏览器检查；随后进入 `ITEM-8` 的 design → implementation → acceptance，不再重复 UI 收尾。
 
 ## 临时决策与证据
 
@@ -464,8 +558,10 @@ remote_publish: manual
 
   ```
   圆角  8px —— 按钮与容器（卡片、图）同值；徽标与 chip 走 pill
-        【与设计决策 5 的偏差，见下】决策原文写"小控件 6px / 容器 8px"，
-        实测按钮计算值为 8px，即实际只有一档 8px
+        （2026-09-19 owner 确认：此处按**实测事实**写 8px，未改代码。
+         设计决策 5 原写"小控件 6px / 容器 8px"，但实测按钮计算值为 8px，
+         即实际只有一档。owner 选择保持代码现状、契约记录事实——按钮与卡片
+         同值本身即"一套圆角"，且避免为 2px 改动重跑视觉验证。）
   边框  卡片、分隔、表格一律 1px；**卡片与内容块不用阴影**，阴影只给可点元素
   分层  页宽竖线（容器 rails，仅桌面）+ 区块 1px 细线 + 有边框的网格
   间距  4 / 8 / 12 / 16 / 24 / 32 / 48 / 64
@@ -506,16 +602,34 @@ remote_publish: manual
   焦点态、空态、双模均已有截图或实测证据。
 - **仍待调查**：无。
 
-### 待 owner 确认的三点
+### owner 已确认（2026-09-19）→ 本草案**已冻结**
 
-1. **DESIGN 决策 5 与实现的偏差**：决策写"小控件 6px"，实测按钮是 8px。本草案**按事实写 8px**。
-   要不要改代码回到 6px？（改则属 UI 收尾之后的视觉改动，需重跑相关截图验证。）
-2. **两处反转**确认无异议：删展示衬线、加双模。
-3. 确认后按流程**冻结版本并记录 SHA**，同时把旧 DEC-7 正文从 Epic 中替换掉
-   （Epic 在 `active` 期间冻结，故与契约变更 #1-#4 一样先记本游标，Epic 重开边界确认时并入）。
+1. **按钮圆角**：按**实测事实**写 8px，不改代码（理由见上）。
+2. **两处反转**（删展示衬线、加双模）：确认无异议。
+3. **检查点**：本批审计修复已提交为 `f7c23b4`（22 文件，250 测试绿）。
 
-**评审状态**：**未经独立评审**。按「恢复记录」，UI 改造需一次 change review（异构 reviewer）；
-本草案应随该次评审一并受审。
+**版本状态**：**已冻结**，冻结指纹见本节末尾。
+旧 DEC-7 正文待 Epic 重开边界确认时替换（Epic 在 `active` 期间冻结，
+故与契约变更 #1-#4 一样先记本游标）。
+
+**评审状态**：**尚未经独立评审**。按「恢复记录」，UI 改造需一次 change review（异构 reviewer）；
+本已冻结草案应随该次评审一并受审——冻结的是**内容**，不是评审结论。
+
+**冻结指纹**（`### 新 DEC-7 正文（草案）` 节，94 行，不含本行）：
+
+```
+sha256 = 9134d47c1d59aabf5cd60e70f738dd26199333d2376694efa195cce928768183
+```
+
+复算方式（指纹行刻意放在哈希区间之外，避免自我引用）：
+
+```sh
+awk '/^### 新 DEC-7/{f=1} /^### 影响面$/{f=0} f' \
+  .codestable/work/epic-biobox-foundation.md | shasum -a 256
+```
+
+**起始锚点必须带 `^###`（行首）**：若只写 `/新 DEC-7/`，下面那行「冻结指纹（`### 新 DEC-7 正文（草案）` 节…）」
+也会命中，使 awk 在该处**重新开始**匹配，抽出 341 行而非 94 行，得到的是假指纹。
 
 ---
 

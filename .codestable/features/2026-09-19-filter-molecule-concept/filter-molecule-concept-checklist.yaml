@@ -1,0 +1,57 @@
+feature: 2026-09-19-filter-molecule-concept
+created: 2026-09-19
+
+steps:
+  - action: "筛选纯函数（测试先行）：新增 src/server/filters.ts 与 tests/server/filters.test.ts，完成 URL 参数归一化与 Molecules/Concepts AND 过滤"
+    exit_signal: "测试覆盖合法值、未知值、重复参数、subtype 级联与多条件过滤，并全部通过"
+    status: passed
+  - action: "共用筛选表单：新增 src/components/FilterBar.astro，渲染当前值、合法选项、提交按钮与无 JavaScript GET 表单"
+    exit_signal: "组件可被两类页面复用；Molecules 的 subtype 选项只在合法 type 且有子类时出现"
+    status: passed
+  - action: "Molecules 接入：读取 URL、taxonomy 与内容，接入 type/subtype/unit/function 过滤并保留现有 EntryList"
+    exit_signal: "lipid 级联、carb/protein 无 Further、筛选计数与 URL 刷新场景成立"
+    status: passed
+  - action: "Concepts 接入：接入 unit/category 过滤并复用 FilterBar"
+    exit_signal: "组合筛选、非法参数忽略与默认列表场景成立"
+    status: passed
+  - action: "回归核验：运行测试、typecheck、build、check:samples 并检查筛选页面 SSR 输出"
+    exit_signal: "四项命令全绿；页面输出包含筛选表单且未新增客户端脚本"
+    status: passed
+
+checks:
+  - item: "筛选算法只存在于 src/server/filters.ts，页面不复制过滤规则"
+    source: 挂载点
+    status: passed
+  - item: "所有筛选选项来自 ReferenceBundle，不硬编码 taxonomy 值"
+    source: 名词契约
+    status: passed
+  - item: "未知值被忽略，剩余合法条件继续生效；无合法条件时显示默认列表"
+    source: owner 确认
+    status: passed
+  - item: "subtype 只有在合法 type 对应的 subtype 列表中时才生效"
+    source: 名词契约
+    status: passed
+  - item: "carb 与 protein 没有 subtype 时不渲染 Further"
+    source: 验收场景
+    status: passed
+  - item: "筛选条件使用 AND 关系，不产生重复结果"
+    source: 名词契约
+    status: passed
+  - item: "普通 GET 表单可在无 JavaScript 时提交"
+    source: 流程级约束
+    status: passed
+  - item: "Molecules 支持 type/subtype/unit/function 参数"
+    source: 验收场景
+    status: passed
+  - item: "Concepts 支持 unit/category 参数"
+    source: 验收场景
+    status: passed
+  - item: "未知参数名不回显、不影响合法筛选"
+    source: 边界场景
+    status: passed
+  - item: "刷新或复制 URL 后筛选状态一致"
+    source: 验收场景
+    status: passed
+  - item: "未新增 React island 或其他客户端脚本"
+    source: 明确不做
+    status: passed

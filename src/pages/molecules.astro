@@ -1,12 +1,46 @@
 ---
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
-import { entriesOfKind } from '../server/content.ts';
+import FilterBar from '../components/FilterBar.astro';
+import { loadRepository } from '../content-engine/load.ts';
+import { filterMolecules, parseMoleculeFilters } from '../server/filters.ts';
 
-const entries = entriesOfKind('molecule');
+const repository = loadRepository('content');
+const state = parseMoleculeFilters(Astro.url, repository.reference);
+const entries = filterMolecules(
+  repository.entries.filter((entry) => entry.kind === 'molecule'),
+  state,
+);
+const subtypeOptions = state.type === null ? [] : (repository.reference.moleculeTypeSubtypes.get(state.type) ?? []);
 ---
 
 <Base title="Molecules" eyebrow="Content">
+  <FilterBar
+    action="/molecules"
+    fields={[
+      {
+        name: 'type',
+        label: 'Type',
+        value: state.type,
+        options: [...repository.reference.moleculeTypeSubtypes.keys()].map((value) => ({ value })),
+      },
+      ...(subtypeOptions.length > 0
+        ? [{ name: 'subtype', label: 'Further', value: state.subtype, options: subtypeOptions.map((value) => ({ value })) }]
+        : []),
+      {
+        name: 'unit',
+        label: 'Unit',
+        value: state.unit,
+        options: [...repository.reference.units].map((value) => ({ value })),
+      },
+      {
+        name: 'function',
+        label: 'Function',
+        value: state.function,
+        options: [...repository.reference.functions].map((value) => ({ value })),
+      },
+    ]}
+  />
   <EntryList
     entries={entries}
     title="Molecules"

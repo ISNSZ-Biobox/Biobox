@@ -1,12 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
-import { entriesOfKind } from '../server/content.ts';
+import FilterBar from '../components/FilterBar.astro';
+import { loadRepository } from '../content-engine/load.ts';
+import { filterConcepts, parseConceptFilters } from '../server/filters.ts';
 
-const entries = entriesOfKind('concept');
+const repository = loadRepository('content');
+const state = parseConceptFilters(Astro.url, repository.reference);
+const entries = filterConcepts(
+  repository.entries.filter((entry) => entry.kind === 'concept'),
+  state,
+);
 ---
 
 <Base title="Concepts" eyebrow="Content">
+  <FilterBar
+    action="/concepts"
+    fields={[
+      {
+        name: 'unit',
+        label: 'Unit',
+        value: state.unit,
+        options: [...repository.reference.units].map((value) => ({ value })),
+      },
+      {
+        name: 'category',
+        label: 'Category',
+        value: state.category,
+        options: [...repository.reference.conceptCategories].map((value) => ({ value })),
+      },
+    ]}
+  />
   <EntryList
     entries={entries}
     title="Concepts"

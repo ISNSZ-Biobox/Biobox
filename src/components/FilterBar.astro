@@ -1,0 +1,45 @@
+---
+interface FilterOption {
+  value: string;
+  label?: string;
+}
+
+interface FilterField {
+  name: string;
+  label: string;
+  value: string | null;
+  options: FilterOption[];
+}
+
+interface Props {
+  action: string;
+  fields: FilterField[];
+}
+
+const { action, fields } = Astro.props;
+
+const selectClass =
+  'h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40';
+---
+
+<form action={action} method="get" class="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end">
+  {fields.map((field) => (
+    <label class="flex min-w-0 flex-1 flex-col gap-2 sm:min-w-[160px]" for={`filter-${field.name}`}>
+      <span class="font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground">{field.label}</span>
+      <select id={`filter-${field.name}`} class={selectClass} name={field.name}>
+        <option value="">All</option>
+        {field.options.map((option) => (
+          <option value={option.value} selected={field.value === option.value}>
+            {option.label ?? option.value}
+          </option>
+        ))}
+      </select>
+    </label>
+  ))}
+  <button
+    class="h-11 rounded-md border border-primary bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    type="submit"
+  >
+    Apply filters
+  </button>
+</form>
