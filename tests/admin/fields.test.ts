@@ -228,7 +228,26 @@ describe('parseSaveForm：图片', () => {
     expect(parsed.fields.image).toBeUndefined();
   });
 
-  it('勾选移除图片时，图片与 image/imageAlt/caption 一并被丢弃', () => {
+  it('remove-only：勾选移除且没选文件 → 删除语义（不写 image/imageAlt/caption）', () => {
+    const parsed = parseSaveForm(
+      form([
+        ['kind', 'case'],
+        ['intent', 'update'],
+        ['removeImage', 'on'],
+        ['image', 'sample-old.png'],
+        ['imageAlt', 'old alt'],
+        ['caption', 'old caption'],
+      ]),
+    );
+
+    if ('error' in parsed) throw new Error('remove-only 应解析成功');
+    expect(parsed.image).toBeNull();
+    expect(parsed.fields.image).toBeUndefined();
+    expect(parsed.fields.imageAlt).toBeUndefined();
+    expect(parsed.fields.caption).toBeUndefined();
+  });
+
+  it('remove + 合法上传 → 可区分的 image_combination 失败（上传不能被静默丢弃）', () => {
     const data = form([
       ['kind', 'case'],
       ['intent', 'update'],
@@ -236,15 +255,47 @@ describe('parseSaveForm：图片', () => {
       ['image', 'sample-old.png'],
       ['imageAlt', 'old alt'],
       ['caption', 'old caption'],
+      ['title', 'Kept title'],
+      ['Definition', 'D'],
     ]);
     data.append('imageFile', new File([new Uint8Array([1])], 'photo.png', { type: 'image/png' }));
 
     const parsed = parseSaveForm(data);
+    if (!('error' in parsed)) throw new Error('remove + 上传必须失败');
+    expect(parsed.error).toBe('image_combination');
+    expect(parsed.kind).toBe('case');
+    expect(parsed.intent).toBe('update');
+    // 已解析的输入原样退回：用户不用重填，调用方能给出可操作错误
+    expect(parsed.fields?.title).toBe('Kept title');
+    expect(parsed.blocks?.Definition).toBe('D');
+    // 删除语义没有被执行，旧图的隐藏字段一个都没进 fields
+    expect(parsed.fields?.image).toBeUndefined();
+    expect(parsed.fields?.imageAlt).toBeUndefined();
+    expect(parsed.fields?.caption).toBeUndefined();
+  });
+
+  it('remove + 0 字节空文件（有文件名）→ 同样 image_combination，不能当成没选文件', () => {
+    const data = form([
+      ['kind', 'case'],
+      ['intent', 'update'],
+      ['removeImage', 'on'],
+      ['image', 'sample-old.png'],
+      ['imageAlt', 'old alt'],
+    ]);
+    data.append('imageFile', new File([new Uint8Array(0)], 'empty.png', { type: 'image/png' }));
+
+    const parsed = parseSaveForm(data);
+    if (!('error' in parsed)) throw new Error('remove + 空文件不能静默成功');
+    expect(parsed.error).toBe('image_combination');
+  });
+
+  it('未勾选移除时，命名的 0 字节文件仍解析为图片（交给 saveEntry 的 bad_image，不用 size 预筛）', () => {
+    const data = form([['kind', 'case'], ['intent', 'create']]);
+    data.append('imageFile', new File([new Uint8Array(0)], 'empty.png', { type: 'image/png' }));
+
+    const parsed = parseSaveForm(data);
     if ('error' in parsed) throw new Error('should parse');
-    expect(parsed.image).toBeNull();
-    expect(parsed.fields.image).toBeUndefined();
-    expect(parsed.fields.imageAlt).toBeUndefined();
-    expect(parsed.fields.caption).toBeUndefined();
+    expect(parsed.image?.name).toBe('empty.png');
   });
 
   it('未勾选移除时，imageAlt 与 caption 正常保留', () => {
@@ -260,6 +311,91 @@ describe('parseSaveForm：图片', () => {
     if ('error' in parsed) throw new Error('should parse');
     expect(parsed.fields.imageAlt).toBe('alt');
     expect(parsed.fields.caption).toBe('caption');
+  });
+});
+
+describe('parseSaveForm：辅助键只按当前 kind 放行（ITEM-6 评审 S1 回归）', () => {
+  function rejected(kind: Kind, entries: [string, string][]): { error: string; unknownFields?: string[] } {
+    const parsed = parseSaveForm(form([['kind', kind], ['intent', 'create'], ...entries]));
+    if (!('error' in parsed)) {
+      throw new Error(`${kind} 带 ${entries.map(([key]) => key).join(' / ')} 不应解析成功`);
+    }
+    return parsed;
+  }
+
+  it.each([
+    ['resource', 'imageFile'],
+    ['help', 'imageFile'],
+    ['resource', 'removeImage'],
+    ['help', 'removeImage'],
+    ['resource', 'exampleQ.question'],
+    ['help', 'exampleQ.answer'],
+  ] as [Kind, string][])('%s 带不适用键 %s → 拒绝并指出键名', (kind, key) => {
+    expect(rejected(kind, [[key, 'x']])).toEqual({ error: 'field', unknownFields: [key] });
+  });
+
+  it('一次提交里的多个不适用键都被列出，一个都不丢', () => {
+    expect(
+      rejected('resource', [
+        ['imageFile', 'x'],
+        ['exampleQ.question', 'Q?'],
+        ['removeImage', 'on'],
+      ]),
+    ).toEqual({
+      error: 'field',
+      unknownFields: ['imageFile', 'exampleQ.question', 'removeImage'],
+    });
+
+    // 重复键名只列一次，顺序仍按提交顺序
+    expect(
+      rejected('resource', [
+        ['exampleQ.answer', 'A.'],
+        ['exampleQ.answer', 'B.'],
+        ['imageFile', 'x'],
+      ]).unknownFields,
+    ).toEqual(['exampleQ.answer', 'imageFile']);
+  });
+
+  it('其他 kind 的字段也同样拒绝（辅助键不放宽普通字段的白名单）', () => {
+    expect(rejected('resource', [['level', 'BOTH'], ['units', 'x'], ['image', 'a.png']])).toEqual({
+      error: 'field',
+      unknownFields: ['level', 'units', 'image'],
+    });
+  });
+
+  it('辅助键在适用它的 kind 上照常放行（修复不能变成一律拒绝）', () => {
+    const parsed = parseSaveForm(
+      form([
+        ['kind', 'case'],
+        ['intent', 'update'],
+        ['_csrf', 'session-token'],
+        ['exampleQ.question', 'Q?'],
+        ['exampleQ.answer', 'A.'],
+        ['removeImage', 'on'],
+      ]),
+    );
+    if ('error' in parsed) throw new Error('case 的 exampleQ / removeImage 应被放行');
+    expect(parsed.fields.exampleQ).toEqual({ question: 'Q?', answer: 'A.' });
+
+    const uploaded = form([['kind', 'case'], ['intent', 'update']]);
+    uploaded.append('imageFile', new File([], '', { type: 'application/octet-stream' }));
+    const withFile = parseSaveForm(uploaded);
+    if ('error' in withFile) throw new Error('case 的 imageFile 应被放行');
+    expect(withFile.image).toBeNull();
+  });
+
+  it('author / updatedAt / sample 等服务端字段不得进入 fields（因此到不了 saveEntry）', () => {
+    expect(
+      rejected('case', [
+        ['title', 'T'],
+        ['author', 'mallory'],
+        ['updatedAt', '2026-01-01'],
+        ['sample', 'false'],
+      ]),
+    ).toEqual({
+      error: 'field',
+      unknownFields: ['author', 'updatedAt', 'sample'],
+    });
   });
 });
 

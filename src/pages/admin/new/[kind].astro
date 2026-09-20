@@ -1,10 +1,12 @@
 ---
 import EntryForm from '../../../components/admin/EntryForm.astro';
+import ErrorPanel from '../../../components/ErrorPanel.astro';
+import TaxonomyRequiredNotice from '../../../components/admin/TaxonomyRequiredNotice.astro';
 import Base from '../../../layouts/Base.astro';
 import { buildOptions } from '../../../admin/fields.ts';
 import { takeFlash } from '../../../admin/flash.ts';
-import { KINDS, type Kind } from '../../../content-engine/types.ts';
-import { loadTaxonomy } from '../../../content-engine/reference.ts';
+import { KINDS, TERM_KINDS, type Kind } from '../../../content-engine/types.ts';
+import { isReferenceEmpty, loadTaxonomy } from '../../../content-engine/reference.ts';
 import { currentSession } from '../../../server/session.ts';
 
 const session = currentSession(Astro.cookies);
@@ -15,29 +17,65 @@ if (session === null) {
   });
 }
 
+// F-20：未知 kind 不再返回裸文本 `Unknown kind`，而是渲染可返回新建列表的 HTML 404 页。
 const requested = Astro.params.kind ?? '';
-if (!KINDS.includes(requested as Kind)) {
-  return new Response('Unknown kind', { status: 404 });
-}
-const kind = requested as Kind;
+const kind = KINDS.includes(requested as Kind) ? (requested as Kind) : null;
 
-const failure = takeFlash(Astro.url.searchParams.get('resume'));
-const options = buildOptions(loadTaxonomy('content'), null);
+if (kind === null) Astro.response.status = 404;
+
+const failure = kind === null ? null : takeFlash(Astro.url.searchParams.get('resume'));
+const values = failure?.values ?? {};
+// 级联选择在无客户端 JS 时靠服务端渲染闭合：失败回填的 type 决定 subtype 选项。
+// 若仍写死 null，选过 lipid 的表单回显后 subtype 控件和它的错误都会消失，用户无法改对。
+const selectedType = typeof values.type === 'string' ? values.type : null;
+
+const reference = kind === null ? null : loadTaxonomy('content');
+// F-05 / F-07：缺失 taxonomy.json 时 loadTaxonomy 返回空 bundle；分类表存在但八个数组全空时，
+// 编辑端消费的五个集合（units / moleculeTypes / functions / conceptCategories / tags）也全空
+// （levels / resourceKinds 来自固定常量，classes 没有编辑端消费方）。term 的 units / tags /
+// type / functions / category 都是必填却没有选项，渲染出来只是看似可提交的空表单。
+// resource / help 的选项不依赖这些分类值，不受此判断影响。
+const termTaxonomyMissing =
+  kind !== null &&
+  reference !== null &&
+  TERM_KINDS.includes(kind) &&
+  isReferenceEmpty(reference);
+const options = reference === null ? null : buildOptions(reference, selectedType);
 ---
 
-<Base title={`New ${kind}`} eyebrow="Admin">
+<Base title={kind === null ? 'Unknown kind' : `New ${kind}`} eyebrow="Admin">
   <section class="mx-auto max-w-2xl space-y-6">
-    <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">New {kind}</h1>
-    <EntryForm
-      kind={kind}
-      intent="create"
-      action="/admin/save"
-      csrf={session.csrfToken ?? ''}
-      values={failure?.values ?? {}}
-      errors={failure?.errors ?? {}}
-      blocks={failure?.blocks ?? {}}
-      options={options}
-      currentImage={null}
-    />
+    {
+      kind === null ? (
+        <ErrorPanel
+          heading={`Unknown entry kind “${requested}”`}
+          detail="Pick a kind from the list, or"
+          backHref="/admin/new"
+          backLabel="go back to new entry"
+        />
+      ) : termTaxonomyMissing ? (
+        <>
+          <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">New {kind}</h1>
+          <TaxonomyRequiredNotice kind={kind} />
+        </>
+      ) : (
+        <>
+          <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">New {kind}</h1>
+          {options !== null && (
+            <EntryForm
+              kind={kind}
+              intent="create"
+              action="/admin/save"
+              csrf={session.csrfToken ?? ''}
+              values={values}
+              errors={failure?.errors ?? {}}
+              blocks={failure?.blocks ?? {}}
+              options={options}
+              currentImage={null}
+            />
+          )}
+        </>
+      )
+    }
   </section>
 </Base>

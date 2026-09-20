@@ -1,0 +1,34 @@
+---
+/**
+ * F-05 / F-07：缺失 taxonomy.json 或分类表为空时，term kind（molecule/concept/case）的编辑端
+ * 没有任何可选的必填项，渲染表单只会让用户提交必然失败的「空表单」。
+ *
+ * 这里给出明确的「先配置分类表」提示与返回后台的入口，替代表单；纯 SSR，无客户端 JS，
+ * 不做 taxonomy 管理，也不改变内容协议校验。
+ */
+import type { Kind } from '../../content-engine/types.ts';
+
+interface Props {
+  kind: Kind;
+}
+
+const { kind } = Astro.props;
+
+const panelClass =
+  'space-y-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 dark:border-amber-900 dark:bg-amber-950';
+const headingClass = 'text-lg font-semibold text-amber-900 dark:text-amber-100';
+const bodyClass = 'text-sm leading-relaxed text-amber-900 dark:text-amber-100';
+const linkClass = 'text-sm text-zinc-700 underline dark:text-zinc-300';
+---
+
+<section class={panelClass} data-taxonomy-required>
+  <h2 class={headingClass}>Configure the taxonomy first</h2>
+  <p class={bodyClass}>
+    The taxonomy table is not configured yet. {kind} entries need their units, tags, levels and
+    kind-specific values from <code>content/taxonomy.json</code>. Ask the Owner to fill in{' '}
+    <code>content/taxonomy.json</code> first — until then this page has no submittable form.
+  </p>
+  <p>
+    <a class={linkClass} href="/admin">Back to admin</a>
+  </p>
+</section>

@@ -10,6 +10,7 @@ const options = buildOptions(reference(), null);
 async function renderForm(
   kind: Kind,
   values: Record<string, unknown> = {},
+  overrides: Record<string, unknown> = {},
 ): Promise<string> {
   const container = await AstroContainer.create();
   return container.renderToString(EntryForm, {
@@ -23,8 +24,14 @@ async function renderForm(
       blocks: {},
       options,
       currentImage: null,
+      ...overrides,
     },
   });
+}
+
+/** 取出 removeImage 复选框的完整标签，用于断言 checked 是否渲染。 */
+function removeImageTag(html: string): string {
+  return html.match(/<input[^>]*name="removeImage"[^>]*>/)?.[0] ?? '';
 }
 
 /** 从渲染出的 HTML 里取出 kind 隐藏字段的值。 */
@@ -59,5 +66,30 @@ describe('新增表单的 kind 隐藏字段（真实 Astro 渲染）', () => {
     const html = await renderForm('help', { title: '回填的标题', order: 3 });
     expect(kindValue(html)).toBe('help');
     expect(html, '其它回填值应照常渲染').toContain('回填的标题');
+  });
+});
+
+// I1 后续：remove-only + 其它字段错误经 PRG + flash 回到编辑页时，复选框必须保持勾选，
+// 否则用户改完错误再提交会静默保留图片。默认（没有失败回填）仍不勾选，正常编辑行为不变。
+describe('失败回填：移除图片意图（I1 后续）', () => {
+  it('removeImage=true 且有当前图片 → 复选框渲染为 checked', async () => {
+    const html = await renderForm(
+      'case',
+      {},
+      { currentImage: 'sample-photo.png', removeImage: true },
+    );
+
+    const tag = removeImageTag(html);
+    expect(tag).toContain('name="removeImage"');
+    expect(tag).toContain('checked');
+    expect(html).toContain('sample-photo.png');
+  });
+
+  it('默认没有失败回填 → 复选框渲染但不带 checked', async () => {
+    const html = await renderForm('case', {}, { currentImage: 'sample-photo.png' });
+
+    const tag = removeImageTag(html);
+    expect(tag).toContain('name="removeImage"');
+    expect(tag).not.toContain('checked');
   });
 });

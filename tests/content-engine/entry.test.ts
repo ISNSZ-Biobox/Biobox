@@ -206,6 +206,34 @@ describe('来源 sources', () => {
       field,
     );
   });
+
+  it('url 显式 null → 报 sources（null 不是「未提供」，不能静默当缺失）', () => {
+    expectField(
+      () =>
+        validateEntry(
+          rawEntry({
+            kind: 'case',
+            frontmatter: { sources: [{ label: 'Oxford IB Biology 2023, p.311', url: null }] },
+          }),
+          reference(),
+        ),
+      'sources',
+    );
+  });
+
+  it('url 为合法链接仍通过（正向守卫）', () => {
+    expect(() =>
+      validateEntry(
+        rawEntry({
+          kind: 'case',
+          frontmatter: {
+            sources: [{ label: 'Oxford IB Biology 2023, p.311', url: 'https://example.com/x' }],
+          },
+        }),
+        reference(),
+      ),
+    ).not.toThrow();
+  });
 });
 
 describe('例题 exampleQ', () => {
@@ -252,11 +280,28 @@ describe('图片与替代文字（DEC-2）', () => {
     );
   });
 
+  it('裸文件名 {slug}.{ext} 通过（正向守卫）', () => {
+    expect(() =>
+      validateEntry(
+        rawEntry({
+          kind: 'case',
+          frontmatter: { image: 'sample-term.png', imageAlt: 'alt text' },
+        }),
+        reference(),
+      ),
+    ).not.toThrow();
+  });
+
   it.each([
     ['svg 被拒', 'sample-term.svg'],
     ['大写扩展名被拒', 'sample-term.PNG'],
     ['双后缀被拒', 'sample-term.png.jpg'],
     ['文件名与 slug 不符', 'other-name.png'],
+    ['相对路径前缀被拒', '../../sample-term.png'],
+    ['带目录的相对路径前缀被拒', '../other/sample-term.png'],
+    ['绝对路径前缀被拒', '/sample-term.png'],
+    ['多级路径前缀被拒', 'foo/bar/sample-term.png'],
+    ['路径穿越后缀被拒', 'sample-term.png/../sample-term.png'],
   ])('%s → 报 image', (_name, image) => {
     expectField(
       () =>
@@ -269,6 +314,31 @@ describe('图片与替代文字（DEC-2）', () => {
         ),
       'image',
     );
+  });
+
+  // B1：YAML 显式 null（`image:` / `image: null`）不是「字段未提供」，必须 fail loud。
+  it.each([
+    ['image 显式 null', { image: null }, 'image'],
+    ['imageAlt 显式 null（有 image）', { image: 'sample-term.png', imageAlt: null }, 'imageAlt'],
+    ['imageAlt 显式 null（无 image）', { imageAlt: null }, 'imageAlt'],
+    ['caption 显式 null', { caption: null }, 'caption'],
+  ])('%s → 报 %s', (_name, override, field) => {
+    expectField(
+      () => validateEntry(rawEntry({ kind: 'case', frontmatter: override }), reference()),
+      field,
+    );
+  });
+
+  it('image + imageAlt 都是合法字符串仍通过（正向守卫）', () => {
+    expect(() =>
+      validateEntry(
+        rawEntry({
+          kind: 'case',
+          frontmatter: { image: 'sample-term.png', imageAlt: 'alt text', caption: 'Caption' },
+        }),
+        reference(),
+      ),
+    ).not.toThrow();
   });
 });
 
@@ -364,6 +434,18 @@ describe('molecule subtype 条件必填（NB1 修复）', () => {
     const entry = rawEntry({ kind: 'molecule', frontmatter: { type: 'carb' } });
     entry.frontmatter = without(entry.frontmatter, 'subtype');
     expect(() => validateEntry(entry, reference())).not.toThrow();
+  });
+
+  // B1：carb 没有细分值，旧实现把 subtype: null 当成「未提供」而放行；null 是坏值，必须报 subtype。
+  it('subtype 显式 null → 报 subtype（不能当作未提供绕过「必须不出现」）', () => {
+    expectField(
+      () =>
+        validateEntry(
+          rawEntry({ kind: 'molecule', frontmatter: { type: 'carb', subtype: null } }),
+          reference(),
+        ),
+      'subtype',
+    );
   });
 });
 

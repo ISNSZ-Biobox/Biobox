@@ -1,15 +1,37 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { loadRepository } from '../../src/content-engine/load.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { splitEntryFile } from '../../src/content-engine/frontmatter.ts';
+import { loadRepository } from '../../src/content-engine/load.ts';
 import { renderBody, serializeEntry } from '../../src/content-engine/serialize.ts';
 import type { Entry } from '../../src/content-engine/types.ts';
+import {
+  FIXTURE_CASE_SLUG,
+  FIXTURE_TAXONOMY,
+  fixtureFiles,
+  makeFixtureWorld,
+} from '../fixtures/content.ts';
 
-const TAXONOMY = readFileSync('content/taxonomy.json', 'utf8');
-const { entries } = loadRepository('content');
-const term = entries.find((entry) => entry.kind === 'case') as Entry;
+// F-06：往返一致性读 tests/fixtures/ 的临时仓库，不再读真实 content/ 的 5 条样例。
+const CASE_IMAGE = `${FIXTURE_CASE_SLUG}.png`;
+
+let entries: Entry[];
+let term: Entry;
+
+beforeAll(() => {
+  const world = makeFixtureWorld(
+    fixtureFiles({
+      case: { title: 'Eutrophication', image: CASE_IMAGE, imageAlt: 'A labelled diagram' },
+    }),
+  );
+  writeFileSync(join(world.imagesRoot, CASE_IMAGE), new Uint8Array([1, 2, 3]));
+
+  entries = loadRepository(world.contentDir).entries;
+  const found = entries.find((entry) => entry.kind === 'case');
+  if (found === undefined) throw new Error('fixture 缺少 case 条目');
+  term = found;
+});
 
 const withoutPath = (entry: Entry): Omit<Entry, 'path'> => {
   const copy: Partial<Entry> = { ...entry };
@@ -18,10 +40,15 @@ const withoutPath = (entry: Entry): Omit<Entry, 'path'> => {
 };
 
 function roundTrip(entry: Entry): Entry {
-  const directory = mkdtempSync(join(tmpdir(), 'biobox-serialize-'));
+  const root = mkdtempSync(join(tmpdir(), 'biobox-serialize-'));
+  // DEC-9 拓扑：content/ 与 public/images/ 同级；被引用的图片必须真实存在，读取路径才会放行。
+  const directory = join(root, 'content');
+  const imagesRoot = join(root, 'public', 'images');
   mkdirSync(join(directory, entry.kind), { recursive: true });
-  writeFileSync(join(directory, 'taxonomy.json'), TAXONOMY, 'utf8');
+  mkdirSync(imagesRoot, { recursive: true });
+  writeFileSync(join(directory, 'taxonomy.json'), FIXTURE_TAXONOMY, 'utf8');
   writeFileSync(join(directory, entry.kind, `${entry.slug}.md`), serializeEntry(entry), 'utf8');
+  if (entry.image !== null) writeFileSync(join(imagesRoot, entry.image), new Uint8Array([1, 2, 3]));
 
   const reloaded = loadRepository(directory).bySlug.get(entry.slug);
   if (reloaded === undefined) throw new Error(`往返后找不到 ${entry.slug}`);
@@ -29,7 +56,7 @@ function roundTrip(entry: Entry): Entry {
 }
 
 describe('serializeEntry 往返一致', () => {
-  it('5 类真实 sample-* 各往返一次，除 path 外全字段相等', () => {
+  it('五个 kind 的 fixture 各往返一次，除 path 外全字段相等', () => {
     expect(entries).toHaveLength(5);
     for (const entry of entries) {
       expect(withoutPath(roundTrip(entry)), `${entry.kind}/${entry.slug}`).toEqual(withoutPath(entry));
@@ -77,7 +104,7 @@ describe('serializeEntry 字段取舍', () => {
 });
 
 describe('格式稳定性', () => {
-  it('既有样例再序列化不丢字段也不多字段（字段顺序可能被重排）', () => {
+  it('fixture 再序列化不丢字段也不多字段（字段顺序可能被重排）', () => {
     for (const entry of entries) {
       const before = splitEntryFile(readFileSync(entry.path, 'utf8'), entry.path).frontmatter;
       const after = splitEntryFile(serializeEntry(entry), entry.path).frontmatter;

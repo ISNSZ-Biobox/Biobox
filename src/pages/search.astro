@@ -50,9 +50,17 @@ const eyebrow =
       <div class={emptyBox}>
         <p class={eyebrow}>No match</p>
         <p class="text-[17px] leading-[1.35] font-medium">Nothing found for “{query}”.</p>
-        <p class="text-sm leading-[1.5] text-muted-foreground">
-          Closest terms: {closest.map((entry) => entry.title).join(' · ')}
-        </p>
+        {
+          closest.length > 0 ? (
+            <p class="text-sm leading-[1.5] text-muted-foreground">
+              Closest terms: {closest.map((entry) => entry.title).join(' · ')}
+            </p>
+          ) : (
+            <p class="text-sm leading-[1.5] text-muted-foreground">
+              No terms to recommend yet. Try a different word, or request the term you need.
+            </p>
+          )
+        }
         <div class="flex flex-wrap gap-3">
           <Button asChild variant="outline">
             <a href="/search">Clear</a>

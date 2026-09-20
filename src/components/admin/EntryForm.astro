@@ -12,13 +12,17 @@ interface Props {
   blocks: Record<string, string>;
   options: FieldOptions;
   currentImage: string | null;
+  /** I1 后续：失败回填时保留用户已勾选的「移除当前图片」意图；默认 false，正常编辑行为不变。 */
+  removeImage?: boolean;
 }
 
-const { kind, intent, action, csrf, values, errors, blocks, options, currentImage } = Astro.props;
+const { kind, intent, action, csrf, values, errors, blocks, options, currentImage, removeImage = false } = Astro.props;
 
 const labelClass = 'block text-sm font-medium text-zinc-900 dark:text-zinc-100';
 const hintClass = 'text-xs text-zinc-500 dark:text-zinc-400';
 const errorClass = 'text-xs font-medium text-red-700 dark:text-red-400';
+const formErrorClass =
+  'rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200';
 const inputClass =
   'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50';
 const groupClass = 'flex flex-wrap gap-x-5 gap-y-2';
@@ -86,6 +90,17 @@ const isVisible = (spec: FieldSpec): boolean =>
 
 const blockNames = BODY_BLOCKS[kind];
 const fields = FIELD_SCHEMA[kind].filter(isVisible);
+const renderedFields = new Set(fields.map((spec) => spec.name));
+/**
+ * 被 isVisible 过滤掉的字段（典型是没选 type、或 type 没有子类时的 subtype）在表单里没有自己的
+ * 字段块，服务端为它返回的错误不能跟着一起消失。没有正文块的 kind（resource）同理。
+ * 这类错误改在表单顶层显示，用户至少知道要改什么，而不是看到「保存失败」却找不到原因。
+ */
+const orphanedErrors = Object.entries(errors).filter(([name, message]) => {
+  if (message === '' || name === 'form') return false;
+  if (name === 'body') return blockNames.length === 0;
+  return !renderedFields.has(name);
+});
 ---
 
 <form method="post" action={action} enctype="multipart/form-data" class="space-y-8">
@@ -93,11 +108,15 @@ const fields = FIELD_SCHEMA[kind].filter(isVisible);
   <input type="hidden" name="intent" value={intent} />
 
   {
-    errors.form !== undefined && (
-      <p class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-        {errors.form}
+    errors.form !== undefined && <p class={formErrorClass}>{errors.form}</p>
+  }
+
+  {
+    orphanedErrors.map(([, message]) => (
+      <p class={formErrorClass} data-orphaned-error>
+        {message}
       </p>
-    )
+    ))
   }
 
   {
@@ -217,7 +236,7 @@ const fields = FIELD_SCHEMA[kind].filter(isVisible);
                 )}
                 {currentImage !== null && (
                   <label class={choiceClass}>
-                    <input type="checkbox" name="removeImage" value="on" />
+                    <input type="checkbox" name="removeImage" value="on" checked={removeImage} />
                     Remove the current image
                   </label>
                 )}

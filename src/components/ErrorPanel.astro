@@ -1,0 +1,28 @@
+---
+/**
+ * F-20：公开详情页与后台 404 共用的错误面板。
+ *
+ * 只负责页面主体（标题 + 说明 + 返回入口）；HTTP 状态码与文档标题由调用方
+ * 通过 `Astro.response.status` 和 Base 的 `title` 设置。
+ */
+interface Props {
+  heading: string;
+  detail: string;
+  backHref: string;
+  backLabel: string;
+}
+
+const { heading, detail, backHref, backLabel } = Astro.props;
+---
+
+<section class="flex flex-col gap-4">
+  <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance lg:text-[32px]">
+    {heading}
+  </h1>
+  <p class="max-w-[68ch] leading-[1.65] text-muted-foreground">
+    {detail}{' '}
+    <a class="text-foreground underline underline-offset-[3px] hover:text-primary" href={backHref}>
+      {backLabel}
+    </a>.
+  </p>
+</section>

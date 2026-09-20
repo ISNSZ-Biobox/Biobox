@@ -67,7 +67,7 @@ async function main(): Promise<void> {
       const confirm = await promptHidden('再输入一次：');
       if (password !== confirm) throw new AuthError('mismatch', '两次输入不一致');
       await resetPassword(DATA_DIR, username, password);
-      console.log(`已重置 ${username} 的密码。`);
+      console.log(`已重置 ${username} 的密码，并已吊销该账号的全部旧会话。`);
       return;
     }
 

@@ -1,11 +1,13 @@
 ---
 import EntryForm from '../../../../components/admin/EntryForm.astro';
+import DraftRecovery from '../../../../components/admin/DraftRecovery.astro';
+import TaxonomyRequiredNotice from '../../../../components/admin/TaxonomyRequiredNotice.astro';
 import Base from '../../../../layouts/Base.astro';
 import { buildOptions } from '../../../../admin/fields.ts';
 import { entryValues } from '../../../../admin/entryValues.ts';
 import { takeFlash } from '../../../../admin/flash.ts';
-import { KINDS, type Kind } from '../../../../content-engine/types.ts';
-import { loadTaxonomy } from '../../../../content-engine/reference.ts';
+import { KINDS, TERM_KINDS, type Kind } from '../../../../content-engine/types.ts';
+import { isReferenceEmpty, loadTaxonomy } from '../../../../content-engine/reference.ts';
 import { findEntry } from '../../../../server/content.ts';
 import { currentSession } from '../../../../server/session.ts';
 
@@ -28,15 +30,31 @@ const failure = takeFlash(Astro.url.searchParams.get('resume'));
 const prepared = entry === undefined ? null : entryValues(entry);
 const values = failure?.values ?? prepared?.values ?? {};
 const blocks = failure?.blocks ?? prepared?.blocks ?? {};
+const errors = failure?.errors ?? {};
+const recoveryTitle = typeof values.title === 'string' ? values.title : '';
 const selectedType = typeof values.type === 'string' ? values.type : null;
-const options = buildOptions(loadTaxonomy('content'), selectedType);
 const kind = (KINDS.includes(requested as Kind) ? requested : 'case') as Kind;
+const reference = loadTaxonomy('content');
+// F-05 / F-07：缺失 taxonomy.json 或分类表为空时，term 的 units / tags / type / functions /
+// category 没有任何选项，已存在的 term 也不能渲染成看似可提交的空表单。
+// DraftRecovery（条目已不存在但有失败回填）与 Entry not found 两条原有分支保持不变。
+const termTaxonomyMissing =
+  entry !== undefined && TERM_KINDS.includes(kind) && isReferenceEmpty(reference);
+const options = buildOptions(reference, selectedType);
 ---
 
 <Base title={entry === undefined ? 'Entry not found' : `Edit ${entry.slug}`} eyebrow="Admin">
   <section class="mx-auto max-w-2xl space-y-6">
     {
-      entry === undefined ? (
+      entry === undefined && failure !== null ? (
+        <DraftRecovery
+          title={recoveryTitle}
+          slug={slug}
+          errors={errors}
+          values={values}
+          blocks={blocks}
+        />
+      ) : entry === undefined ? (
         <div class="space-y-4">
           <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Entry not found</h1>
           <p class="text-sm text-zinc-600 dark:text-zinc-400">
@@ -47,6 +65,11 @@ const kind = (KINDS.includes(requested as Kind) ? requested : 'case') as Kind;
             <a class="underline" href="/admin">Back to admin</a>
           </p>
         </div>
+      ) : termTaxonomyMissing ? (
+        <>
+          <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Edit {entry.slug}</h1>
+          <TaxonomyRequiredNotice kind={kind} />
+        </>
       ) : (
         <>
           <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Edit {entry.slug}</h1>
@@ -56,10 +79,11 @@ const kind = (KINDS.includes(requested as Kind) ? requested : 'case') as Kind;
             action="/admin/save"
             csrf={session.csrfToken ?? ''}
             values={values}
-            errors={failure?.errors ?? {}}
+            errors={errors}
             blocks={blocks}
             options={options}
             currentImage={failure?.currentImage ?? prepared?.currentImage ?? null}
+            removeImage={failure?.removeImage === true}
           />
         </>
       )

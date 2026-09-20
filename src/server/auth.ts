@@ -205,6 +205,15 @@ export async function addUser(
   return user;
 }
 
+// F-14：重置密码后只吊销该 username 的会话，其他账号的登录态不受影响。
+export function deleteUserSessions(dataDir: string, username: string): number {
+  const sessions = readSessions(dataDir);
+  const kept = sessions.filter((session) => session.username !== username);
+  if (kept.length === sessions.length) return 0;
+  writeSessions(dataDir, kept);
+  return sessions.length - kept.length;
+}
+
 export async function resetPassword(dataDir: string, username: string, password: string): Promise<User> {
   assertPassword(password);
   const users = readUsers(dataDir);
@@ -215,29 +224,78 @@ export async function resetPassword(dataDir: string, username: string, password:
   const next = [...users];
   next[index] = updated;
   writeUsers(dataDir, next);
+  // F-14：密码重置即吊销该账号所有会话，让被复制/遗忘的 cookie 立刻失效。
+  deleteUserSessions(dataDir, username);
   return updated;
 }
+
+export const ATTEMPTS_MAX_ENTRIES = 1000;
 
 interface Attempt {
   failures: number;
   lockedUntil: number;
+  updatedAt: number;
 }
 
 const attempts = new Map<string, Attempt>();
 
+const ATTEMPT_WINDOW_MS = LOCK_MINUTES * 60 * 1000;
+
+// F-15：单进程模型的限流仍按 username 计 5 次 / 15 分钟，但记录必须有生命周期：
+// 窗口过期即淘汰，条目数封顶，未知用户名不能把 Map 撑成无限增长。
+function pruneAttempts(nowMs: number): void {
+  for (const [username, attempt] of attempts) {
+    const lockExpired = attempt.lockedUntil <= nowMs;
+    const windowExpired = nowMs - attempt.updatedAt >= ATTEMPT_WINDOW_MS;
+    if (lockExpired && windowExpired) attempts.delete(username);
+  }
+}
+
+function evictOldestAttempt(): void {
+  let oldest: string | null = null;
+  let oldestAt = Number.POSITIVE_INFINITY;
+  for (const [username, attempt] of attempts) {
+    if (attempt.updatedAt < oldestAt) {
+      oldestAt = attempt.updatedAt;
+      oldest = username;
+    }
+  }
+  if (oldest !== null) attempts.delete(oldest);
+}
+
+export function attemptsCount(): number {
+  return attempts.size;
+}
+
 export function isLocked(username: string, now = new Date()): boolean {
+  const nowMs = now.getTime();
+  pruneAttempts(nowMs);
   const attempt = attempts.get(username);
   if (attempt === undefined) return false;
-  return attempt.lockedUntil > now.getTime();
+  return attempt.lockedUntil > nowMs;
 }
 
 export function registerFailure(username: string, now = new Date()): void {
-  const attempt = attempts.get(username) ?? { failures: 0, lockedUntil: 0 };
+  const nowMs = now.getTime();
+  pruneAttempts(nowMs);
+
+  const existing = attempts.get(username);
+  const expired =
+    existing !== undefined &&
+    nowMs - existing.updatedAt >= ATTEMPT_WINDOW_MS &&
+    existing.lockedUntil <= nowMs;
+  const attempt =
+    expired || existing === undefined
+      ? { failures: 0, lockedUntil: 0, updatedAt: nowMs }
+      : existing;
+
   attempt.failures += 1;
+  attempt.updatedAt = nowMs;
   if (attempt.failures >= MAX_LOGIN_FAILURES) {
-    attempt.lockedUntil = now.getTime() + LOCK_MINUTES * 60 * 1000;
+    attempt.lockedUntil = nowMs + ATTEMPT_WINDOW_MS;
     attempt.failures = 0;
   }
+  if (!attempts.has(username) && attempts.size >= ATTEMPTS_MAX_ENTRIES) evictOldestAttempt();
   attempts.set(username, attempt);
 }
 

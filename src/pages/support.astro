@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { entriesOfKind } from '../server/content.ts';
+import { contactEmail } from '../server/config.ts';
 
 const entries = entriesOfKind('help').sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-const contact = 'hello@example.com';
+// F-19：联系邮箱来自运行时环境变量 CONTACT_EMAIL；未配置时不渲染假地址。
+const contact = contactEmail();
 ---
 
 <Base title="Support" eyebrow="Content">
@@ -39,11 +41,20 @@ const contact = 'hello@example.com';
 
   <section class="flex flex-col gap-4">
     <h2 class="text-[20px] leading-[1.25] font-semibold tracking-[-0.01em] lg:text-[22px]">Contact</h2>
-    <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground">
-      Email <a
-        class="text-foreground underline underline-offset-[3px] hover:text-primary"
-        href={`mailto:${contact}`}>{contact}</a
-      > to report a mistake or request a term.
-    </p>
+    {
+      contact === null ? (
+        <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground">
+          No contact address is configured yet. Mistake reports and term requests cannot be sent by
+          email until an administrator sets the CONTACT_EMAIL environment variable.
+        </p>
+      ) : (
+        <p class="max-w-[68ch] text-base leading-[1.65] text-muted-foreground">
+          Email <a
+            class="text-foreground underline underline-offset-[3px] hover:text-primary"
+            href={`mailto:${contact}`}>{contact}</a
+          > to report a mistake or request a term.
+        </p>
+      )
+    }
   </section>
 </Base>

@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { KINDS } from '../src/content-engine/types.ts';
 import { hashToken } from '../src/server/auth.ts';
 
 const TAXONOMY = readFileSync('content/taxonomy.json', 'utf8');
-const KINDS = ['molecule', 'concept', 'case', 'resource', 'help'];
 
 export const TEST_TOKEN = 'test-session-token';
 

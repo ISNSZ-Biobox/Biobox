@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import EntryDetail from '../../components/EntryDetail.astro';
+import ErrorPanel from '../../components/ErrorPanel.astro';
 import { findEntry } from '../../server/content.ts';
 
 const slug = Astro.params.slug ?? '';
@@ -16,17 +17,12 @@ if (!entry) {
     entry ? (
       <EntryDetail entry={entry} />
     ) : (
-      <section class="flex flex-col gap-4">
-        <h1 class="text-[26px] leading-[1.1] font-semibold tracking-[-0.02em] text-balance lg:text-[32px]">
-          No case study at “{slug}”
-        </h1>
-        <p class="max-w-[68ch] leading-[1.65] text-muted-foreground">
-          Check the address, or{' '}
-          <a class="text-foreground underline underline-offset-[3px] hover:text-primary" href="/all">
-            browse every term
-          </a>.
-        </p>
-      </section>
+      <ErrorPanel
+        heading={`No case study at “${slug}”`}
+        detail="Check the address, or"
+        backHref="/all"
+        backLabel="browse every term"
+      />
     )
   }
 </Base>

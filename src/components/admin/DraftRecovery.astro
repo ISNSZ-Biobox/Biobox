@@ -1,0 +1,159 @@
+---
+import { FIELD_SCHEMA } from '../../admin/fields.ts';
+
+interface Props {
+  title: string;
+  slug: string;
+  errors: Record<string, string>;
+  values: Record<string, unknown>;
+  blocks: Record<string, string>;
+}
+
+const { title, slug, errors, values, blocks } = Astro.props;
+
+// 与 EntryForm.astro 相同的 Tailwind 常量，保证后台观感一致。
+const labelClass = 'block text-sm font-medium text-zinc-900 dark:text-zinc-100';
+const hintClass = 'text-xs text-zinc-500 dark:text-zinc-400';
+const errorClass = 'text-xs font-medium text-red-700 dark:text-red-400';
+const valueClass = 'text-sm break-words whitespace-pre-wrap text-zinc-900 dark:text-zinc-50';
+const cardClass = 'rounded-md border border-zinc-200 px-3 py-2 dark:border-zinc-800';
+const sectionClass = 'text-lg font-semibold text-zinc-900 dark:text-zinc-50';
+const EMPTY_VALUE = '(not provided)';
+
+// 组件不接 kind（入口只有 values），label 从所有 kind 的 schema 里找。
+// shared 字段的 label 跨 kind 一致，找不到时退化成字段名，不抛错。
+const LABELS = new Map<string, string>();
+for (const specs of Object.values(FIELD_SCHEMA)) {
+  for (const spec of specs) {
+    if (!LABELS.has(spec.name)) LABELS.set(spec.name, spec.label);
+  }
+}
+const labelOf = (name: string): string => (name === 'body' ? 'Body' : (LABELS.get(name) ?? name));
+
+const asText = (value: unknown): string =>
+  typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+
+const sourceLines = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      const source = item as { label?: unknown; url?: unknown };
+      const sourceLabel = asText(source.label);
+      const url = asText(source.url);
+      return url === '' ? sourceLabel : `${sourceLabel} | ${url}`;
+    })
+    .filter((line) => line !== '');
+};
+
+const exampleParts = (value: unknown): { question: string; answer: string } => {
+  if (typeof value !== 'object' || value === null) return { question: '', answer: '' };
+  const record = value as Record<string, unknown>;
+  return { question: asText(record.question), answer: asText(record.answer) };
+};
+
+const fieldText = (name: string, value: unknown): string => {
+  if (name === 'sources') return sourceLines(value).join('\n');
+  if (Array.isArray(value)) return value.map(asText).filter((item) => item !== '').join(', ');
+  return asText(value);
+};
+
+const errorOf = (name: string): string => errors[name] ?? '';
+
+const fields = Object.entries(values);
+const exampleQ = exampleParts(values.exampleQ);
+const formError = errors.form ?? '';
+// 没有对应值行的错误（缺失的必填项、正文块等）单独列出，保证错误不因字段被省略而消失。
+const orphanErrors = Object.entries(errors).filter(
+  ([name]) => name !== 'form' && !Object.prototype.hasOwnProperty.call(values, name),
+);
+const blockEntries = Object.entries(blocks);
+---
+
+<div class="space-y-6">
+  <div class="space-y-2">
+    <h1 class="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+      {title === '' ? 'Draft recovery' : title}
+    </h1>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">
+      This entry no longer exists at <code>{slug}</code> — it may have been renamed or deleted. The
+      content you submitted is kept below; copy it and create the entry again.
+    </p>
+  </div>
+
+  {
+    formError !== '' && (
+      <p class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+        {formError}
+      </p>
+    )
+  }
+
+  <div class="space-y-4">
+    <h2 class={sectionClass}>Submitted fields</h2>
+    {
+      fields.length === 0 ? (
+        <p class={hintClass}>No fields were submitted for this entry.</p>
+      ) : (
+        <dl class="space-y-3">
+          {fields.map(([name, value]) => (
+            <div class={`${cardClass} space-y-1`}>
+              <dt class={labelClass}>{labelOf(name)}</dt>
+              {name === 'exampleQ' ? (
+                <>
+                  <dd class={valueClass}>
+                    Question: {exampleQ.question === '' ? EMPTY_VALUE : exampleQ.question}
+                  </dd>
+                  <dd class={valueClass}>
+                    Answer: {exampleQ.answer === '' ? EMPTY_VALUE : exampleQ.answer}
+                  </dd>
+                </>
+              ) : (
+                <dd class={valueClass}>
+                  {fieldText(name, value) === '' ? EMPTY_VALUE : fieldText(name, value)}
+                </dd>
+              )}
+              {errorOf(name) !== '' && <dd class={errorClass}>{errorOf(name)}</dd>}
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </div>
+
+  <div class="space-y-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+    <h2 class={sectionClass}>Body</h2>
+    {
+      blockEntries.length === 0 ? (
+        <p class={hintClass}>No body blocks were submitted for this entry.</p>
+      ) : (
+        blockEntries.map(([name, text]) => (
+          <div class={`${cardClass} space-y-1`}>
+            <p class={labelClass}>{name}</p>
+            <p class={valueClass}>{text === '' ? EMPTY_VALUE : text}</p>
+          </div>
+        ))
+      )
+    }
+  </div>
+
+  {
+    orphanErrors.length > 0 && (
+      <div class="space-y-2">
+        <h2 class={sectionClass}>Problems</h2>
+        {orphanErrors.map(([name, message]) => (
+          <p class={errorClass}>
+            {labelOf(name)}: {message}
+          </p>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+    <a
+      class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+      href="/admin/new">New entry</a
+    >
+    <a class="text-sm text-zinc-600 underline dark:text-zinc-400" href="/admin">Back to admin</a>
+  </div>
+</div>

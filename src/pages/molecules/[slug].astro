@@ -1,16 +1,30 @@
 ---
 import Base from '../../layouts/Base.astro';
 import EntryDetail from '../../components/EntryDetail.astro';
+import ErrorPanel from '../../components/ErrorPanel.astro';
 import { findEntry } from '../../server/content.ts';
 
 const slug = Astro.params.slug ?? '';
 const entry = findEntry('molecule', slug);
 
+// F-20：与 Case 详情页一致——404 也渲染完整 HTML（文档标题、h1、返回 All），
+// 而不是裸文本响应。
 if (!entry) {
-  return new Response('Not found', { status: 404 });
+  Astro.response.status = 404;
 }
 ---
 
-<Base title={entry.title} eyebrow="Molecule">
-  <EntryDetail entry={entry} />
+<Base title={entry ? entry.title : 'Not found'} eyebrow="Molecule">
+  {
+    entry ? (
+      <EntryDetail entry={entry} />
+    ) : (
+      <ErrorPanel
+        heading={`No molecule at “${slug}”`}
+        detail="Check the address, or"
+        backHref="/all"
+        backLabel="browse every term"
+      />
+    )
+  }
 </Base>

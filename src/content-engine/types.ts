@@ -7,7 +7,7 @@ export type Level = (typeof LEVELS)[number];
 export const RESOURCE_KINDS = ['book', 'practice', 'article'] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
-export const FILE_KINDS = ['molecule', 'concept', 'case', 'resource', 'help'] as const;
+export const FILE_KINDS = KINDS;
 
 export const COMMON_FIELDS = ['title', 'slug', 'kind', 'author', 'updatedAt', 'sample'] as const;
 export const TERM_FIELDS = [
@@ -45,6 +45,7 @@ export const TITLE_MAX_LENGTH = 120;
 export const SOURCE_LABEL_MAX_LENGTH = 200;
 export const WHY_MAX_LENGTH = 200;
 export const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif'] as const;
+export const IMAGE_MAX_BYTES = 1024 * 1024;
 export const SAMPLE_SLUG_PREFIX = 'sample-';
 export const SAMPLE_MAX_COUNT = 10;
 export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;

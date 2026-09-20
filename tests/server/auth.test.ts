@@ -3,14 +3,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  ATTEMPTS_MAX_ENTRIES,
   BCRYPT_COST,
-  writeUsers,
+  LOCK_MINUTES,
   MAX_LOGIN_FAILURES,
   SESSION_TTL_DAYS,
   addUser,
+  attemptsCount,
   authenticate,
   createSession,
   deleteSession,
+  deleteUserSessions,
   findSession,
   hashPassword,
   hashToken,
@@ -18,8 +21,10 @@ import {
   purgeExpiredSessions,
   readSessions,
   readUsers,
+  registerFailure,
   resetAttempts,
   resetPassword,
+  writeUsers,
 } from '../../src/server/auth.ts';
 
 const PASSWORD = 'long-enough-password';
@@ -83,6 +88,34 @@ describe('账号文件（DEC-6）', () => {
     expect(await authenticate(dir, 'david', PASSWORD)).toBeNull();
   });
 
+  it('重置密码会吊销该 username 的全部会话，其他账号不受影响（F-14）', async () => {
+    const dir = dataDir();
+    await addUser(dir, 'david', PASSWORD, '');
+    await addUser(dir, 'erin', PASSWORD, '');
+    const davidTokens = [createSession(dir, 'david').token, createSession(dir, 'david').token];
+    const erinToken = createSession(dir, 'erin').token;
+
+    await resetPassword(dir, 'david', 'a-different-password');
+
+    for (const token of davidTokens) expect(findSession(dir, token)).toBeNull();
+    expect(findSession(dir, erinToken)?.username).toBe('erin');
+    expect(await authenticate(dir, 'david', 'a-different-password')).not.toBeNull();
+  });
+
+  it('deleteUserSessions 只删除目标账号的会话', async () => {
+    const dir = dataDir();
+    await addUser(dir, 'david', PASSWORD, '');
+    await addUser(dir, 'erin', PASSWORD, '');
+    const davidTokens = [createSession(dir, 'david').token, createSession(dir, 'david').token];
+    const erinToken = createSession(dir, 'erin').token;
+
+    expect(deleteUserSessions(dir, 'david')).toBe(2);
+    expect(readSessions(dir)).toHaveLength(1);
+    for (const token of davidTokens) expect(findSession(dir, token)).toBeNull();
+    expect(findSession(dir, erinToken)?.username).toBe('erin');
+    expect(deleteUserSessions(dir, 'david')).toBe(0);
+  });
+
   it('users.json 解析失败时明确报错', () => {
     const dir = dataDir();
     writeUsers(dir, []);
@@ -116,6 +149,61 @@ describe('登录校验', () => {
     for (let i = 0; i < MAX_LOGIN_FAILURES; i += 1) await authenticate(dir, 'david', 'nope-nope-nope');
     const later = new Date(Date.now() + 16 * 60 * 1000);
     expect(isLocked('david', later)).toBe(false);
+  });
+});
+
+describe('登录限流：记录过期与容量（F-15）', () => {
+  it('失败窗口过期后计数从头开始，仍保留 5 次 / 15 分钟语义', () => {
+    const t0 = new Date();
+    for (let i = 0; i < MAX_LOGIN_FAILURES - 1; i += 1) registerFailure('david', t0);
+    expect(isLocked('david', t0)).toBe(false);
+
+    const after = new Date(t0.getTime() + (LOCK_MINUTES + 1) * 60 * 1000);
+    registerFailure('david', after);
+    for (let i = 0; i < MAX_LOGIN_FAILURES - 2; i += 1) registerFailure('david', after);
+    expect(isLocked('david', after)).toBe(false);
+
+    registerFailure('david', after);
+    expect(isLocked('david', after)).toBe(true);
+  });
+
+  it('过期记录会被清理，不会在进程里永久累积', () => {
+    registerFailure('david', new Date(0));
+    expect(attemptsCount()).toBe(1);
+
+    expect(isLocked('david', new Date((LOCK_MINUTES + 1) * 60 * 1000))).toBe(false);
+    expect(attemptsCount()).toBe(0);
+  });
+
+  it('attempts 有容量上限，最旧的记录被淘汰', () => {
+    const base = new Date();
+    const victim = 'aa-victim';
+    for (let i = 0; i < MAX_LOGIN_FAILURES - 1; i += 1) {
+      registerFailure(victim, new Date(base.getTime() + i));
+    }
+    for (let i = 0; i < ATTEMPTS_MAX_ENTRIES; i += 1) {
+      registerFailure(`filler-${i}`, new Date(base.getTime() + 1000 + i));
+    }
+    expect(attemptsCount()).toBeLessThanOrEqual(ATTEMPTS_MAX_ENTRIES);
+
+    const later = new Date(base.getTime() + 100_000);
+    registerFailure(victim, later);
+    expect(isLocked(victim, later)).toBe(false);
+  });
+
+  it('成功登录清空计数：之后仍需完整 5 次失败才会锁定', async () => {
+    const dir = dataDir();
+    await addUser(dir, 'david', PASSWORD, '');
+    for (let i = 0; i < MAX_LOGIN_FAILURES - 1; i += 1) {
+      await authenticate(dir, 'david', 'wrong-password-x');
+    }
+    expect(await authenticate(dir, 'david', PASSWORD)).not.toBeNull();
+    expect(isLocked('david')).toBe(false);
+
+    for (let i = 0; i < MAX_LOGIN_FAILURES - 1; i += 1) {
+      await authenticate(dir, 'david', 'wrong-password-x');
+    }
+    expect(isLocked('david')).toBe(false);
   });
 });
 

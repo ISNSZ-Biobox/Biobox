@@ -75,7 +75,9 @@ function optionalString(
   source: string,
 ): string | null {
   const value = frontmatter[field];
-  if (value === undefined || value === null) return null;
+  // B1：只有字段缺席（undefined）才是「未提供」。显式 null（YAML 里写 `image:` 或 `image: null`）
+  // 是写坏了的值，必须 fail loud，不能被当成缺省值静默放过。
+  if (value === undefined) return null;
   if (typeof value !== 'string' || value.trim() === '') {
     fail(field, `字段 ${field} 若出现必须是非空字符串`, source);
   }
@@ -141,7 +143,8 @@ function parseSources(value: unknown, source: string): Source[] {
       fail('sources', `sources[${index}] 含未允许的字段：${extra.join(', ')}`, source);
     }
     const url = item.url;
-    if (url === undefined || url === null) {
+    // B1：url 缺失（undefined）才省略；显式 null 是坏值，必须 fail loud，不能静默当缺失。
+    if (url === undefined) {
       result.push({ label });
       continue;
     }
@@ -281,7 +284,7 @@ export function validateEntry(raw: RawEntry, reference: ReferenceBundle): Entry 
     caption = optionalString(frontmatter, 'caption', path);
 
     if (image !== null) {
-      const match = /^(?:.*\/)?([a-z0-9-]+)\.([a-z0-9]+)$/.exec(image);
+      const match = /^([a-z0-9-]+)\.([a-z0-9]+)$/.exec(image);
       if (match === null) {
         fail('image', `image 必须是 {slug}.{ext} 形式，实际为 "${image}"`, path);
       }

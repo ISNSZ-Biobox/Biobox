@@ -11,8 +11,12 @@ const SEGMENTS: Record<Kind, string | null> = {
   resource: null,
 };
 
+export function kindSegmentOrNull(kind: Kind): string | null {
+  return SEGMENTS[kind];
+}
+
 export function kindSegment(kind: Kind): string {
-  const segment = SEGMENTS[kind];
+  const segment = kindSegmentOrNull(kind);
   if (segment === null) {
     throw new Error(`${kind} 没有站内详情页，请改用 entryHref()`);
   }

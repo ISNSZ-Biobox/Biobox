@@ -7,6 +7,30 @@ export interface ParsedForm {
   fields: Record<string, unknown>;
   blocks: Record<string, string>;
   image: File | null;
+  /** 用户是否勾选了「移除当前图片」：失败回填时编辑页要保留这个意图，避免复选框被重置。 */
+  removeImage: boolean;
+}
+
+/**
+ * parseSaveForm 的失败结果。kind / intent 非法时没有可指认的字段；只有 `field` 带 `unknownFields`。
+ *
+ * `image_combination`（勾选移除图片的同时又实际选了文件）发生在 kind / intent 已合法、字段已解析之后，
+ * 因此额外带上 kind / intent / fields / blocks：调用方才能给出可操作的表单错误，并把用户已填内容退回。
+ */
+export interface ParseFailure {
+  error: 'kind' | 'intent' | 'field' | 'image_combination';
+  /**
+   * 仅 `error === 'field'` 时出现：本次提交里**当前 kind 不允许**的键名（按提交顺序去重）。
+   * 保留键名是为了让调用方能给出可操作的错误，而不是把整份提交折成一句「Bad request」。
+   */
+  unknownFields?: string[];
+  /** 仅 `error === 'image_combination'` 时出现：已完成解析的提交内容，原样退回表单。 */
+  kind?: Kind;
+  intent?: 'create' | 'update';
+  fields?: Record<string, unknown>;
+  blocks?: Record<string, string>;
+  /** 仅 `error === 'image_combination'` 时出现：该组合蕴含 removeImage=true，回填时保持勾选。 */
+  removeImage?: boolean;
 }
 
 function text(form: FormData, name: string): string {
@@ -34,38 +58,62 @@ function parseSources(raw: string): { label: string; url?: string }[] {
     });
 }
 
-const FORM_KEYS = ['_csrf', 'intent', 'kind', 'removeImage', 'imageFile'];
-const EXAMPLE_KEYS = ['exampleQ.question', 'exampleQ.answer'];
+/** 与 kind 无关、任何提交都必须能带的键（CSRF 凭据与两个调度字段）。 */
+const BASE_KEYS = ['_csrf', 'intent', 'kind'];
 
-function permits(form: FormData, kind: Kind): boolean {
-  const allowed = new Set<string>([
-    ...FORM_KEYS,
-    ...EXAMPLE_KEYS,
-    ...FIELD_SCHEMA[kind].map((spec) => spec.name),
-    ...BODY_BLOCKS[kind],
-  ]);
-  for (const key of form.keys()) {
-    if (!allowed.has(key)) return false;
+/**
+ * 当前 kind 允许出现在 FormData 里的全部键。
+ *
+ * 辅助键（文件输入的 `xxxFile` 及其配套的 `removeImage`、复合控件的 `xxx.question` / `xxx.answer`）
+ * **只在当前 kind 真的渲染了对应控件时才放行**。它们不在 FIELD_SCHEMA 的字段名里，若按「全局表单键」
+ * 无条件放行，resource / help 这类没有对应控件的 kind 就能带上它们通过白名单，随后被解析循环静默丢弃、
+ * 却仍然保存成功（ITEM-6 评审 S1）。允不允许必须由当前 kind 的规格算出来，而不是写死。
+ */
+function allowedKeys(kind: Kind): Set<string> {
+  const allowed = new Set<string>(BASE_KEYS);
+  for (const spec of FIELD_SCHEMA[kind]) {
+    allowed.add(spec.name);
+    switch (spec.control) {
+      case 'file':
+        allowed.add(`${spec.name}File`);
+        allowed.add('removeImage');
+        break;
+      case 'exampleQ':
+        allowed.add(`${spec.name}.question`);
+        allowed.add(`${spec.name}.answer`);
+        break;
+    }
   }
-  return true;
+  for (const name of BODY_BLOCKS[kind]) allowed.add(name);
+  return allowed;
 }
 
-export function parseSaveForm(form: FormData): ParsedForm | { error: string } {
+function illegalKeys(form: FormData, kind: Kind): string[] {
+  const allowed = allowedKeys(kind);
+  const illegal = new Set<string>();
+  for (const key of form.keys()) {
+    if (!allowed.has(key)) illegal.add(key);
+  }
+  return [...illegal];
+}
+
+export function parseSaveForm(form: FormData): ParsedForm | ParseFailure {
   const kind = text(form, 'kind');
   const intent = text(form, 'intent');
   if (!KINDS.includes(kind as Kind)) return { error: 'kind' };
   if (intent !== 'create' && intent !== 'update') return { error: 'intent' };
 
   const typed = kind as Kind;
-  if (!permits(form, typed)) return { error: 'field' };
+  const unknownFields = illegalKeys(form, typed);
+  if (unknownFields.length > 0) return { error: 'field', unknownFields };
   const removeImage = text(form, 'removeImage') !== '';
   const fields: Record<string, unknown> = {};
   let image: File | null = null;
 
   for (const spec of FIELD_SCHEMA[typed]) {
-    if (removeImage && (spec.name === 'image' || spec.name === 'imageAlt' || spec.name === 'caption')) {
-      continue;
-    }
+    // 勾选移除时 imageAlt / caption 一律不参与（删除语义）；image 的文件输入不能一起跳过：
+    // 「删除 + 上传」是歧义组合，必须在解析阶段就被看见，由循环后的检查明确报错，而不是静默丢文件。
+    if (removeImage && (spec.name === 'imageAlt' || spec.name === 'caption')) continue;
 
     switch (spec.control) {
       case 'hidden': {
@@ -110,7 +158,10 @@ export function parseSaveForm(form: FormData): ParsedForm | { error: string } {
         // 于是下游整条校验链都够不着，变成一个既不报错也不改图的静默保存。
         if (upload !== null && typeof upload !== 'string' && upload.name !== '') {
           image = upload;
-        } else {
+          break;
+        }
+        // 没选文件：勾选移除时就是不回填隐藏字段里的旧图片名（删除语义）；未勾选时保留现有图片名。
+        if (!removeImage) {
           const existing = optionalText(form, spec.name);
           if (existing !== null) fields[spec.name] = existing;
         }
@@ -124,5 +175,12 @@ export function parseSaveForm(form: FormData): ParsedForm | { error: string } {
   const blocks: Record<string, string> = {};
   for (const name of BODY_BLOCKS[typed]) blocks[name] = text(form, name);
 
-  return { kind: typed, intent, fields, blocks, image };
+  // I1：勾选删除的同时又实际选了文件（包括 0 字节空文件）——两种意图互相矛盾。不能像旧实现那样
+  // 静默丢掉上传（用户以为换了图，实际只删了旧图），也不能把它折叠成「没选文件」（空文件会绕过
+  // bad_image）。这里返回可区分的失败，由调用方转成表单错误并保留已填内容。
+  if (removeImage && image !== null) {
+    return { error: 'image_combination', kind: typed, intent, fields, blocks, removeImage: true };
+  }
+
+  return { kind: typed, intent, fields, blocks, image, removeImage };
 }

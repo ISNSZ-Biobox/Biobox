@@ -1,6 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { closestEntries, rebuildIndex, searchEntries, suggest } from '../../src/server/search.ts';
 import type { Entry, Kind } from '../../src/content-engine/types.ts';
+import {
+  FIXTURE_SLUGS,
+  fixtureFiles,
+  makeEmptyKindDirs,
+  makeFixtureWorld,
+} from '../fixtures/content.ts';
 
 function entry(slug: string, title: string, overrides: Partial<Entry> = {}): Entry {
   return {
@@ -37,11 +43,24 @@ const withEntries = (entries: Entry[]): void => {
   rebuildIndex(() => entries);
 };
 
-describe('searchEntries 匹配与排序', () => {
-  it('eutroph 命中真实内容里的 sample-eutrophication', () => {
+// F-06：默认装配（rebuildIndex() → allEntries() → loadRepository('content')）改在
+// fixture 世界里验证，不再读真实 content/ 的 sample-eutrophication。
+const world = makeFixtureWorld(fixtureFiles({ case: { title: 'Eutrophication' } }));
+const originalCwd = process.cwd();
+
+beforeAll(() => {
+  process.chdir(world.root);
+});
+
+afterAll(() => {
+  process.chdir(originalCwd);
+});
+
+describe('默认索引装配（fixture content/）', () => {
+  it('rebuildIndex() 的默认 loader 能读到 content/ 里的 fixture 条目', () => {
     rebuildIndex();
     const slugs = searchEntries('eutroph').map((item) => item.slug);
-    expect(slugs).toContain('sample-eutrophication');
+    expect(slugs).toContain(FIXTURE_SLUGS.case);
   });
 
   it('大小写不敏感', () => {
@@ -51,6 +70,21 @@ describe('searchEntries 匹配与排序', () => {
     );
   });
 
+  it('空内容仓库（五个 kind 目录为空）→ 默认装配不抛错且搜索为空', () => {
+    const empty = makeEmptyKindDirs();
+    process.chdir(empty);
+    try {
+      rebuildIndex();
+      expect(searchEntries('eutroph')).toEqual([]);
+      expect(suggest('eutroph')).toEqual([]);
+      expect(closestEntries('eutroph')).toEqual([]);
+    } finally {
+      process.chdir(world.root);
+    }
+  });
+});
+
+describe('searchEntries 匹配与排序', () => {
   it('三级排序：完全匹配 > 前缀 > 子串', () => {
     withEntries([
       entry('sample-substring', 'The trophic levels'),

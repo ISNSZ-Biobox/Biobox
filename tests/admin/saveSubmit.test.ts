@@ -108,11 +108,43 @@ describe('submitSave：被拒路径（保留输入）', () => {
       expect(result.kind).toBe('rejected');
       if (result.kind !== 'rejected') return;
       expect(result.failure.errors.title).toBe('Title is required.');
+      expect(result.failure.removeImage).toBe(false);
       expect(result.failure.values.slug).toBe('sample-x');
       expect(result.failure.blocks.Definition).toBe('D');
       expect(result.failure.values.sources).toEqual([
         { label: 'Oxford', url: 'https://example.com/x' },
       ]);
+    });
+  });
+
+  // I1 后续：remove-only + 其它字段错误时，失败必须带上「移除图片」意图。否则 PRG 回填编辑页
+  // 后复选框被重置，用户改完必填字段再次提交会静默保留旧图。
+  it('remove-only 但缺必填字段 → 拒绝并保留 removeImage 意图，图片未被删除', async () => {
+    await inWorld(async (world) => {
+      const image = new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' });
+      await submitSave(
+        submit(validCaseWithImage('sample-remove-kept', 'create'), image),
+        'alice',
+        null,
+      );
+      const imagePath = join(world.imagesRoot, 'sample-remove-kept.png');
+      const before = [...readFileSync(imagePath)];
+
+      const entries = validCase('sample-remove-kept', 'update').filter(([key]) => key !== 'title');
+      const result = await submitSave(
+        submit(entries, undefined, true),
+        'alice',
+        'sample-remove-kept.png',
+      );
+
+      expect(result.kind).toBe('rejected');
+      if (result.kind !== 'rejected') return;
+      expect(result.failure.errors.title).toBe('Title is required.');
+      // 复选框回填依据：意图仍为移除，且编辑页仍能显示当前图片。
+      expect(result.failure.removeImage).toBe(true);
+      expect(result.failure.currentImage).toBe('sample-remove-kept.png');
+      // 校验失败发生在写入之前：图片一字未动。
+      expect([...readFileSync(imagePath)]).toEqual(before);
     });
   });
 
@@ -153,6 +185,28 @@ describe('submitSave：被拒路径（保留输入）', () => {
       expect(result).toEqual({ kind: 'unreadable' });
       expect(world.dirty()).toBe('');
       expect(world.commits()).toBe(before);
+    });
+  });
+
+  it('resource 夹带 imageFile（本 kind 不适用的辅助键）→ 整份拒绝且不落盘，不再静默丢弃', async () => {
+    await inWorld(async (world) => {
+      const before = world.commits();
+      const entries: [string, string][] = [
+        ['intent', 'create'],
+        ['kind', 'resource'],
+        ['slug', 'sample-res-extra'],
+        ['title', 'Resource title'],
+        ['resourceKind', 'book'],
+        ['url', 'https://example.com/book'],
+        ['why', 'Why.'],
+        ['imageFile', 'stray'],
+      ];
+      const result = await submitSave(submit(entries), 'alice', null);
+
+      expect(result).toEqual({ kind: 'unreadable' });
+      expect(existsSync(join(world.contentRoot, 'resource', 'sample-res-extra.md'))).toBe(false);
+      expect(world.commits()).toBe(before);
+      expect(world.dirty()).toBe('');
     });
   });
 
@@ -309,6 +363,75 @@ describe('submitSave：图片的引用与清理（DEC-12 无孤儿图片）', ()
       expect(existsSync(join(world.imagesRoot, 'sample-ext.jpg'))).toBe(true);
       expect(loadRepository(world.contentRoot).bySlug.get('sample-ext')?.image).toBe('sample-ext.jpg');
       expect(world.dirty()).toBe('');
+    });
+  });
+});
+
+// I1：removeImage 与 imageFile 同时提交是歧义组合。旧实现先按 removeImage 跳过 image 字段，
+// 又把上传静默丢弃——用户以为换了图，实际只删了旧图。修复后必须明确拒绝且不动任何文件。
+describe('submitSave：删除与上传同时提交必须明确拒绝（I1）', () => {
+  const png = (): File => new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' });
+  const emptyPng = (): File => new File([new Uint8Array(0)], 'empty.png', { type: 'image/png' });
+
+  const createWithImage = (slug: string) =>
+    submitSave(submit(validCaseWithImage(slug, 'create'), png()), 'alice', null);
+
+  it('remove + 合法上传 → rejected：错误挂在 image 上，values/blocks 保留，旧图与内容一字未动', async () => {
+    await inWorld(async (world) => {
+      await createWithImage('sample-combo');
+      const commits = world.commits();
+      const entryBefore = readFileSync(join(world.contentRoot, 'case', 'sample-combo.md'), 'utf8');
+      const imageBefore = [...readFileSync(join(world.imagesRoot, 'sample-combo.png'))];
+
+      const result = await submitSave(
+        submit(validCase('sample-combo', 'update'), png(), true),
+        'alice',
+        'sample-combo.png',
+      );
+
+      expect(result.kind).toBe('rejected');
+      if (result.kind !== 'rejected') return;
+      expect(result.failure.errors.image).toContain('not both');
+      expect(result.failure.errors.image).toContain('Nothing was saved');
+      expect(result.redirectTo).toBe('/admin/edit/case/sample-combo');
+      // 不会把用户提交的字段/正文折成空表单
+      expect(result.failure.values.title).toBe('Case title');
+      expect(result.failure.blocks.Definition).toBe('D');
+      // 没有副作用：没有新提交，内容与图片都没动
+      expect(world.commits()).toBe(commits);
+      expect(world.dirty()).toBe('');
+      expect(readFileSync(join(world.contentRoot, 'case', 'sample-combo.md'), 'utf8')).toBe(entryBefore);
+      expect([...readFileSync(join(world.imagesRoot, 'sample-combo.png'))]).toEqual(imageBefore);
+    });
+  });
+
+  it('remove + 0 字节空文件 → 明确组合错误，不能静默成功，也不产生提交', async () => {
+    await inWorld(async (world) => {
+      await createWithImage('sample-combo-empty');
+      const commits = world.commits();
+      const entryBefore = readFileSync(
+        join(world.contentRoot, 'case', 'sample-combo-empty.md'),
+        'utf8',
+      );
+
+      const result = await submitSave(
+        submit(validCase('sample-combo-empty', 'update'), emptyPng(), true),
+        'alice',
+        'sample-combo-empty.png',
+      );
+
+      expect(result.kind).toBe('rejected');
+      if (result.kind !== 'rejected') return;
+      // 空文件必须被明确处理：要么组合错误，要么 bad_image；唯独不能既不报错也不改图
+      expect(result.failure.errors.image ?? result.failure.errors.form).toMatch(
+        /not both|not empty/,
+      );
+      expect(world.commits()).toBe(commits);
+      expect(world.dirty()).toBe('');
+      expect(readFileSync(join(world.contentRoot, 'case', 'sample-combo-empty.md'), 'utf8')).toBe(
+        entryBefore,
+      );
+      expect(existsSync(join(world.imagesRoot, 'sample-combo-empty.png'))).toBe(true);
     });
   });
 });
