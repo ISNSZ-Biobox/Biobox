@@ -1,64 +1,60 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Site</title>
-  <meta name="description" content="A short description of the site for search results.">
-  <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="assets/css/main.css">
-  <script src="assets/js/site-config.js" defer></script>
-  <script src="assets/js/layout.js" defer></script>
+  <title>Home</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body data-base="">
-  <a class="skip-link" href="#main">Skip to content</a>
+<body>
 
-  <!-- Menu: rendered from assets/js/site-config.js -->
-  <header class="site-header" id="site-header">
-    <noscript><div class="container header-inner"><a class="brand" href="index.html">Home</a></div></noscript>
+  <header class="site-header">
+    <div class="menu-bar">
+
+      <!-- Logo placeholder: links to the home page -->
+      <a class="logo" href="index.html" aria-label="Home">Logo</a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="All.html">All</a>
+        <a href="Molecules.html">Molecules</a>
+        <a href="Concepts.html">Concepts</a>
+        <a href="CaseStudies.html">Case Studies</a>
+        <button class="support-toggle" type="button"
+                aria-expanded="false" aria-controls="support-menu">
+          Support
+          <svg viewBox="0 0 12 12" aria-hidden="true" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4l4 4 4-4"/>
+          </svg>
+        </button>
+
+        <form class="search" role="search" action="#search">
+          <label class="visually-hidden" for="site-search">Search</label>
+          <input id="site-search" type="search" name="q" placeholder="Search">
+          <button type="submit" aria-label="Submit search">
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="8.5" cy="8.5" r="5.5"/>
+              <path d="M13 13l4.5 4.5"/>
+            </svg>
+          </button>
+        </form>
+      </nav>
+    </div>
+
+    <!-- Support dropdown: appears below the menu bar -->
+    <div class="dropdown" id="support-menu" hidden>
+      <a href="#team">Team</a>
+      <a href="#resources">Resources</a>
+      <a href="#help">Help</a>
+    </div>
   </header>
 
-  <main id="main">
-    <section class="hero">
-      <div class="container">
-        <h1>Headline that says what you do</h1>
-        <p class="lede">One or two sentences that explain who this is for and what they can do here.</p>
-        <div class="btn-row">
-          <a class="btn" href="services.html">See services</a>
-          <a class="btn btn-secondary" href="about.html">About us</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt">
-      <div class="container">
-        <h2 class="section-title">What you can do here</h2>
-        <div class="grid-3">
-          <div class="feature">
-            <h3>First thing</h3>
-            <p>Describe the first benefit or offering in a sentence or two.</p>
-          </div>
-          <div class="feature">
-            <h3>Second thing</h3>
-            <p>Describe the second benefit or offering in a sentence or two.</p>
-          </div>
-          <div class="feature">
-            <h3>Third thing</h3>
-            <p>Describe the third benefit or offering in a sentence or two.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta-band">
-      <div class="container">
-        <h2>Ready to start?</h2>
-        <a class="btn" href="contact.html">Get in touch</a>
-      </div>
-    </section>
+  <main>
+    <h1>Home</h1>
+    <p>Content for the Home page goes here.</p>
   </main>
 
-  <!-- Footer: rendered from assets/js/site-config.js -->
-  <footer class="site-footer" id="site-footer"></footer>
+  <script src="menu.js"></script>
 </body>
 </html>

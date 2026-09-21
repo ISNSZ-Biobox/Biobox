@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu bar</title>
+  <style>
+    :root {
+      --menu-bg: #062402;
+      --menu-text: #ffffff;
+      --dropdown-bg: #90B800;
+      --dropdown-text: #062402; /* dark text: white on #90B800 is only ~2.3:1 contrast */
+      --menu-height: 120px;
+      --page-padding: 40px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+
+    /* ---------- Menu bar ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .menu-bar {
+      height: var(--menu-height);
+      padding: 0 var(--page-padding);
+      display: flex;
+      align-items: center;
+      background: var(--menu-bg);
+      color: var(--menu-text);
+    }
+
+    /* Logo placeholder (left) */
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 180px;
+      height: 64px;
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      color: var(--menu-text);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    /* Nav (right) */
+    .main-nav {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-nav a,
+    .support-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font: inherit;
+      color: var(--menu-text);
+      text-decoration: none;
+      background: none;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .main-nav a:hover,
+    .support-toggle:hover,
+    .support-toggle[aria-expanded="true"] {
+      border-bottom-color: var(--dropdown-bg);
+    }
+
+    .support-toggle svg {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.15s ease;
+    }
+    .support-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+    /* Search bar */
+    .search {
+      display: flex;
+      align-items: center;
+      margin-left: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .search:focus-within { border-color: var(--dropdown-bg); }
+
+    .search input {
+      width: 200px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--menu-text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+    }
+    .search input::placeholder { color: rgba(255, 255, 255, 0.7); }
+
+    .search button {
+      display: flex;
+      padding: 10px 12px;
+      color: var(--menu-text);
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .search button svg { width: 18px; height: 18px; }
+
+    /* Keyboard focus */
+    .logo:focus-visible,
+    .main-nav a:focus-visible,
+    .support-toggle:focus-visible,
+    .search button:focus-visible {
+      outline: 2px solid var(--dropdown-bg);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Support dropdown ---------- */
+    .dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 20px var(--page-padding);
+      background: var(--dropdown-bg);
+      color: var(--dropdown-text);
+    }
+    .dropdown[hidden] { display: none; }
+
+    .dropdown a {
+      padding: 10px 16px;
+      color: var(--dropdown-text);
+      text-decoration: none;
+      border-bottom: 3px solid transparent;
+    }
+    .dropdown a:hover { border-bottom-color: var(--dropdown-text); }
+    .dropdown a:focus-visible {
+      outline: 2px solid var(--dropdown-text);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .support-toggle svg { transition: none; }
+    }
+
+    /* Demo content so you can see the bar stick and the dropdown overlay */
+    main { padding: 40px var(--page-padding); min-height: 200vh; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="menu-bar">
+
+      <!-- Logo placeholder: links to the home page -->
+      <a class="logo" href="/" aria-label="Home">Logo</a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="#all">All</a>
+        <a href="#molecules">Molecules</a>
+        <a href="#concepts">Concepts</a>
+        <a href="#case-studies">Case Studies</a>
+
+        <button class="support-toggle" type="button"
+                aria-expanded="false" aria-controls="support-menu">
+          Support
+          <svg viewBox="0 0 12 12" aria-hidden="true" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4l4 4 4-4"/>
+          </svg>
+        </button>
+
+        <form class="search" role="search" action="#search">
+          <label class="visually-hidden" for="site-search">Search</label>
+          <input id="site-search" type="search" name="q" placeholder="Search">
+          <button type="submit" aria-label="Submit search">
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="8.5" cy="8.5" r="5.5"/>
+              <path d="M13 13l4.5 4.5"/>
+            </svg>
+          </button>
+        </form>
+      </nav>
+    </div>
+
+    <!-- Support dropdown: appears below the menu bar -->
+    <div class="dropdown" id="support-menu" hidden>
+      <a href="#team">Team</a>
+      <a href="#resources">Resources</a>
+      <a href="#help">Help</a>
+    </div>
+  </header>
+
+  <main>
+    <p>Page content goes here.</p>
+  </main>
+
+  <script>
+    (function () {
+      var header = document.querySelector('.site-header');
+      var toggle = header.querySelector('.support-toggle');
+      var panel  = document.getElementById('support-menu');
+
+      function setOpen(open) {
+        toggle.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      }
+
+      toggle.addEventListener('click', function () {
+        setOpen(panel.hidden);
+      });
+
+      // Close on Escape (and return focus to the button)
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      // Close when clicking outside the header
+      document.addEventListener('click', function (e) {
+        if (!header.contains(e.target)) setOpen(false);
+      });
+
+      // Close when keyboard focus leaves the header
+      header.addEventListener('focusout', function (e) {
+        if (e.relatedTarget && !header.contains(e.relatedTarget)) setOpen(false);
+      });
+    })();
+
+    (function () {
+        var header = document.querySelector('.site-header');
+        var toggle = header.querySelector('.support-toggle');
+        var panel  = document.getElementById('support-menu');
+
+        function setOpen(open) {
+            toggle.setAttribute('aria-expanded', String(open));
+            panel.hidden = !open;
+        }
+
+        toggle.addEventListener('click', function () {
+            setOpen(panel.hidden);
+        });
+
+        // Close on Escape (and return focus to the button)
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !panel.hidden) {
+            setOpen(false);
+            toggle.focus();
+            }
+        });
+
+        // Close when clicking outside the header
+        document.addEventListener('click', function (e) {
+            if (!header.contains(e.target)) setOpen(false);
+        });
+
+        // Close when keyboard focus leaves the header
+        header.addEventListener('focusout', function (e) {
+            if (e.relatedTarget && !header.contains(e.relatedTarget)) setOpen(false);
+        });
+    })();
+  </script>
+</body>
+</html>
