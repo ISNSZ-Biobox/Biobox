@@ -179,13 +179,13 @@
     <div class="menu-bar">
 
       <!-- Logo placeholder: links to the home page -->
-      <a class="logo" href="/" aria-label="Home">Logo</a>
+      <a class="logo" href="index.html" aria-label="Home">Logo</a>
 
       <nav class="main-nav" aria-label="Main">
-        <a href="#all">All</a>
-        <a href="#molecules">Molecules</a>
-        <a href="#concepts">Concepts</a>
-        <a href="#case-studies">Case Studies</a>
+        <a href="pages/All.html">All</a>
+        <a href="pages/Molecules.html">Molecules</a>
+        <a href="pages/Concepts.html">Concepts</a>
+        <a href="pages/CaseStudies.html">Case Studies</a>
 
         <button class="support-toggle" type="button"
                 aria-expanded="false" aria-controls="support-menu">
@@ -254,39 +254,6 @@
       header.addEventListener('focusout', function (e) {
         if (e.relatedTarget && !header.contains(e.relatedTarget)) setOpen(false);
       });
-    })();
-
-    (function () {
-        var header = document.querySelector('.site-header');
-        var toggle = header.querySelector('.support-toggle');
-        var panel  = document.getElementById('support-menu');
-
-        function setOpen(open) {
-            toggle.setAttribute('aria-expanded', String(open));
-            panel.hidden = !open;
-        }
-
-        toggle.addEventListener('click', function () {
-            setOpen(panel.hidden);
-        });
-
-        // Close on Escape (and return focus to the button)
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !panel.hidden) {
-            setOpen(false);
-            toggle.focus();
-            }
-        });
-
-        // Close when clicking outside the header
-        document.addEventListener('click', function (e) {
-            if (!header.contains(e.target)) setOpen(false);
-        });
-
-        // Close when keyboard focus leaves the header
-        header.addEventListener('focusout', function (e) {
-            if (e.relatedTarget && !header.contains(e.relatedTarget)) setOpen(false);
-        });
     })();
   </script>
 </body>
