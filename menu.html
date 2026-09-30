@@ -1,259 +1,290 @@
-<style>
-  /* ---------- Menu bar ---------- */
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu bar</title>
+  <style>
+    :root {
+      --menu-bg: #062402;
+      --menu-text: #ffffff;
+      --dropdown-bg: #90B800;
+      --dropdown-text: #062402; /* dark text: white on #90B800 is only ~2.3:1 contrast */
+      --menu-height: 80px;
+      --page-padding: 40px;
+    }
 
-  .menu-bar {
-    height: var(--menu-height);
-    padding: 0 var(--page-padding);
-    display: flex;
-    align-items: center;
-    background: var(--menu-bg);
-    color: var(--menu-text);
-  }
+    *, *::before, *::after { box-sizing: border-box; }
 
-  /* Logo placeholder (left) */
-  .logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 180px;
-    height: 64px;
-    border: 2px dashed rgba(255, 255, 255, 0.5);
-    color: var(--menu-text);
-    text-decoration: none;
-    flex-shrink: 0;
-  }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 17px;
+      line-height: 1.4;
+    }
 
-  /* Nav (right) */
-  .main-nav {
-    height: 100%;
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+    /* ---------- Menu bar ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
 
-  .main-nav a,
-  .support-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    font: inherit;
-    color: var(--menu-text);
-    text-decoration: none;
-    background: none;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    cursor: pointer;
-  }
+    .menu-bar {
+      height: var(--menu-height);
+      padding: 0 var(--page-padding);
+      display: flex;
+      align-items: center;
+      background: var(--menu-bg);
+      color: var(--menu-text);
+    }
 
-  .main-nav a:hover {
-    border-bottom-color: var(--dropdown-bg);
-  }
+    /* Logo placeholder (left) */
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 180px;
+      height: 64px;
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      color: var(--menu-text);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
 
-  .main-nav a[aria-current="page"] {
-    border-bottom-color: var(--dropdown-bg);
-  }
+    /* Nav (right) */
+    .main-nav {
+      height: 100%;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  .support-toggle svg {
-    width: 12px;
-    height: 12px;
-    transition: transform 0.15s ease;
-  }
-  .support-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .main-nav a,
+    .support-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font: inherit;
+      color: var(--menu-text);
+      text-decoration: none;
+      background: none;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
 
-  /* Search bar */
-  .search {
-    display: flex;
-    align-items: center;
-    margin-left: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .search:focus-within { border-color: var(--dropdown-bg); }
+    .main-nav a:hover {
+      border-bottom-color: var(--dropdown-bg);
+    }
 
-  .search input {
-    width: 200px;
-    padding: 10px 12px;
-    font: inherit;
-    color: var(--menu-text);
-    background: transparent;
-    border: 0;
-    outline: 0;
-  }
-  .search input::placeholder { color: rgba(255, 255, 255, 0.7); }
+    .support-toggle svg {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.15s ease;
+    }
+    .support-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 
-  .search button {
-    display: flex;
-    padding: 10px 12px;
-    color: var(--menu-text);
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  .search button svg { width: 18px; height: 18px; }
+    /* Search bar */
+    .search {
+      display: flex;
+      align-items: center;
+      margin-left: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .search:focus-within { border-color: var(--dropdown-bg); }
 
-  /* Keyboard focus */
-  .logo:focus-visible,
-  .main-nav a:focus-visible,
-  .support-toggle:focus-visible,
-  .search button:focus-visible {
-    outline: 2px solid var(--dropdown-bg);
-    outline-offset: 2px;
-  }
+    .search input {
+      width: 200px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--menu-text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+    }
+    .search input::placeholder { color: rgba(255, 255, 255, 0.7); }
 
-  /* ---------- Support dropdown ---------- */
-  /* .support wraps the button + dropdown so the panel is positioned
-     under the Support button, at the full bar height, so it starts
-     right where the bar ends with no gap and no overlap */
-  .support {
-    position: relative;
-    height: 100%;
-    display: flex;
-    align-items: center;
-  }
+    .search button {
+      display: flex;
+      padding: 10px 12px;
+      color: var(--menu-text);
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .search button svg { width: 18px; height: 18px; }
 
-  .dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    min-width: 160px;
-    padding: 8px;
-    background: var(--dropdown-bg);
-    color: var(--dropdown-text);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-  }
-  .dropdown[hidden] { display: none; }
+    /* Keyboard focus */
+    .logo:focus-visible,
+    .main-nav a:focus-visible,
+    .support-toggle:focus-visible,
+    .search button:focus-visible {
+      outline: 2px solid var(--dropdown-bg);
+      outline-offset: 2px;
+    }
 
-  .dropdown a {
-    padding: 10px 12px;
-    color: var(--dropdown-text);
-    text-decoration: none;
-    border-radius: 4px;
-  }
-  .dropdown a:hover { background: rgba(6, 36, 2, 0.12); }
-  .dropdown a:focus-visible {
-    outline: 2px solid var(--dropdown-text);
-    outline-offset: -2px;
-  }
+    /* ---------- Support dropdown ---------- */
+    /* .support wraps the button + dropdown so the panel is positioned
+       under the Support button, at the full bar height, so it starts
+       right where the bar ends with no gap and no overlap */
+    .support {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
 
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
+    .dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      min-width: 160px;
+      padding: 8px;
+      background: var(--dropdown-bg);
+      color: var(--dropdown-text);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+    .dropdown[hidden] { display: none; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .support-toggle svg { transition: none; }
-  }
-</style>
+    .dropdown a {
+      padding: 10px 12px;
+      color: var(--dropdown-text);
+      text-decoration: none;
+      border-radius: 4px;
+    }
+    .dropdown a:hover { background: rgba(6, 36, 2, 0.12); }
+    .dropdown a:focus-visible {
+      outline: 2px solid var(--dropdown-text);
+      outline-offset: -2px;
+    }
 
-<header class="site-header">
-  <div class="menu-bar">
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
 
-    <!-- Logo placeholder: links to the home page -->
-    <a class="logo" href="{{ '/' | relative_url }}" aria-label="Home">Logo</a>
+    @media (prefers-reduced-motion: reduce) {
+      .support-toggle svg { transition: none; }
+    }
 
-    <nav class="main-nav" aria-label="Main">
-      <a href="{{ '/pages/All.html' | relative_url }}"{% if page.url == '/pages/All.html' %} aria-current="page"{% endif %}>All</a>
-      <a href="{{ '/pages/Molecules.html' | relative_url }}"{% if page.url == '/pages/Molecules.html' %} aria-current="page"{% endif %}>Molecules</a>
-      <a href="{{ '/pages/Concepts.html' | relative_url }}"{% if page.url == '/pages/Concepts.html' %} aria-current="page"{% endif %}>Concepts</a>
-      <a href="{{ '/pages/CaseStudies.html' | relative_url }}"{% if page.url == '/pages/CaseStudies.html' %} aria-current="page"{% endif %}>Case Studies</a>
+    /* Demo content so you can see the bar stick and the dropdown overlay */
+    main { padding: 40px var(--page-padding); min-height: 200vh; }
+  </style>
+</head>
+<body>
 
-      <div class="support">
-        <button class="support-toggle" type="button"
-                aria-expanded="false" aria-controls="support-menu">
-          Support
-          <svg viewBox="0 0 12 12" aria-hidden="true" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 4l4 4 4-4"/>
-          </svg>
-        </button>
+  <header class="site-header">
+    <div class="menu-bar">
 
-        <!-- Support dropdown: appears under this button only -->
-        <div class="dropdown" id="support-menu" hidden>
-          <a href="#team">Team</a>
-          <a href="{{ '/pages/Resources.html' | relative_url }}"{% if page.url == '/pages/Resources.html' %} aria-current="page"{% endif %}>Resources</a>
-          <a href="#help">Help</a>
+      <!-- Logo placeholder: links to the home page -->
+      <a class="logo" href="index.html" aria-label="Home">Logo</a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="pages/All.html">All</a>
+        <a href="pages/Molecules.html">Molecules</a>
+        <a href="pages/Concepts.html">Concepts</a>
+        <a href="pages/CaseStudies.html">Case Studies</a>
+
+        <div class="support">
+          <button class="support-toggle" type="button"
+                  aria-expanded="false" aria-controls="support-menu">
+            Support
+            <svg viewBox="0 0 12 12" aria-hidden="true" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 4l4 4 4-4"/>
+            </svg>
+          </button>
+
+          <!-- Support dropdown: appears under this button only -->
+          <div class="dropdown" id="support-menu" hidden>
+            <a href="#team">Team</a>
+            <a href="pages/Resources.html">Resources</a>
+            <a href="#help">Help</a>
+          </div>
         </div>
-      </div>
 
-      <form class="search" role="search" action="#search">
-        <label class="visually-hidden" for="site-search">Search</label>
-        <input id="site-search" type="search" name="q" placeholder="Search">
-        <button type="submit" aria-label="Submit search">
-          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="8.5" cy="8.5" r="5.5"/>
-            <path d="M13 13l4.5 4.5"/>
-          </svg>
-        </button>
-      </form>
-    </nav>
-  </div>
-</header>
+        <form class="search" role="search" action="#search">
+          <label class="visually-hidden" for="site-search">Search</label>
+          <input id="site-search" type="search" name="q" placeholder="Search">
+          <button type="submit" aria-label="Submit search">
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="8.5" cy="8.5" r="5.5"/>
+              <path d="M13 13l4.5 4.5"/>
+            </svg>
+          </button>
+        </form>
+      </nav>
+    </div>
+  </header>
 
-<script>
-  (function () {
-    var support = document.querySelector('.support');
-    var toggle  = support.querySelector('.support-toggle');
-    var panel   = document.getElementById('support-menu');
-    var closeTimer;
+  <main>
+    <p>Page content goes here.</p>
+  </main>
 
-    function open() {
-      clearTimeout(closeTimer);
-      toggle.setAttribute('aria-expanded', 'true');
-      panel.hidden = false;
-    }
+  <script>
+    (function () {
+      var support = document.querySelector('.support');
+      var toggle  = support.querySelector('.support-toggle');
+      var panel   = document.getElementById('support-menu');
+      var closeTimer;
 
-    function close() {
-      toggle.setAttribute('aria-expanded', 'false');
-      panel.hidden = true;
-    }
-
-    // Small delay on close so moving the mouse from the button to the
-    // dropdown doesn't close it in between.
-    function scheduleClose() {
-      closeTimer = setTimeout(close, 150);
-    }
-
-    support.addEventListener('mouseenter', open);
-    support.addEventListener('mouseleave', scheduleClose);
-
-    // Click still works too, for touch screens (no hover) and anyone
-    // who prefers clicking.
-    toggle.addEventListener('click', function () {
-      if (panel.hidden) open(); else close();
-    });
-
-    // Close on Escape and return focus to the button.
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !panel.hidden) {
-        close();
-        toggle.focus();
+      function open() {
+        clearTimeout(closeTimer);
+        toggle.setAttribute('aria-expanded', 'true');
+        panel.hidden = false;
       }
-    });
 
-    // Close when clicking outside the Support button/dropdown.
-    document.addEventListener('click', function (e) {
-      if (!support.contains(e.target)) close();
-    });
+      function close() {
+        toggle.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+      }
 
-    // Close when keyboard focus (Tab) leaves the Support button/dropdown.
-    support.addEventListener('focusout', function (e) {
-      if (!support.contains(e.relatedTarget)) close();
-    });
-  })();
-</script>
+      // Small delay on close so moving the mouse from the button to the
+      // dropdown doesn't close it in between.
+      function scheduleClose() {
+        closeTimer = setTimeout(close, 150);
+      }
+
+      support.addEventListener('mouseenter', open);
+      support.addEventListener('mouseleave', scheduleClose);
+
+      // Click still works too, for touch screens (no hover) and anyone
+      // who prefers clicking.
+      toggle.addEventListener('click', function () {
+        if (panel.hidden) open(); else close();
+      });
+
+      // Close on Escape and return focus to the button.
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.hidden) {
+          close();
+          toggle.focus();
+        }
+      });
+
+      // Close when clicking outside the Support button/dropdown.
+      document.addEventListener('click', function (e) {
+        if (!support.contains(e.target)) close();
+      });
+
+      // Close when keyboard focus (Tab) leaves the Support button/dropdown.
+      support.addEventListener('focusout', function (e) {
+        if (!support.contains(e.relatedTarget)) close();
+      });
+    })();
+  </script>
+</body>
+</html>

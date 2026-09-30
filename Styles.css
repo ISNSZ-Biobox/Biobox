@@ -4,7 +4,7 @@
   --dropdown-bg: #90B800;
   --dropdown-text: #062402; /* dark text: white on #90B800 is only ~2.3:1 contrast */
   --page-bg: #040e3f;
-  --body-text: #f4f4f4; /* light text: #1a1a1a on #040e3f was near-unreadable */
+  --body-text: #f4f4f4; /* light text: dark text was near-unreadable on --page-bg */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
