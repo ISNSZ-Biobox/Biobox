@@ -1,0 +1,8 @@
+:root {
+  --menu-height: 80px;
+  --page-padding: 40px;
+}
+
+main {
+  padding: 40px var(--page-padding);
+}

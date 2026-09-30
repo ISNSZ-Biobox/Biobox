@@ -11,6 +11,12 @@
     --page-padding: 40px;
   }
 
+  /* Fallback reset: without this, a page missing styles.css keeps the
+     browser's default body margin, which shows up as a gap above the bar
+     and the bar not reaching the edges of the screen. */
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+
   /* ---------- Menu bar ---------- */
   .site-header {
     position: sticky;
@@ -81,6 +87,8 @@
 
   /* Search bar */
   .search {
+    align-self: center;
+    height: 36px;
     display: flex;
     align-items: center;
     margin-left: 16px;
@@ -91,9 +99,11 @@
   .search:focus-within { border-color: var(--dropdown-bg); }
 
   .search input {
-    width: 200px;
-    padding: 10px 12px;
+    width: 140px;
+    height: 100%;
+    padding: 0 10px;
     font: inherit;
+    font-size: 0.9em;
     color: var(--menu-text);
     background: transparent;
     border: 0;
@@ -103,13 +113,16 @@
 
   .search button {
     display: flex;
-    padding: 10px 12px;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 8px;
     color: var(--menu-text);
     background: none;
     border: 0;
     cursor: pointer;
   }
-  .search button svg { width: 18px; height: 18px; }
+  .search button svg { width: 15px; height: 15px; }
 
   /* Keyboard focus */
   .logo:focus-visible,
