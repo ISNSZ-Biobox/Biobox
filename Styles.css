@@ -3,7 +3,8 @@
   --menu-text: #ffffff;
   --dropdown-bg: #90B800;
   --dropdown-text: #062402; /* dark text: white on #90B800 is only ~2.3:1 contrast */
-  --body-text: #1a1a1a;
+  --page-bg: #040e3f;
+  --body-text: #f4f4f4; /* light text: #1a1a1a on #040e3f was near-unreadable */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -13,6 +14,7 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 17px;
   line-height: 1.4;
+  background: var(--page-bg);
   color: var(--body-text);
 }
 
