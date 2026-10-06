@@ -29,7 +29,7 @@ export default function ContactPage() {
         <li>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40"
+            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
           >
             <Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0 flex-1">
@@ -41,7 +41,7 @@ export default function ContactPage() {
         <li>
           <Link
             href="/support/faq/"
-            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40"
+            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
           >
             <CircleHelp className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0 flex-1">

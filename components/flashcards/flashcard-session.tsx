@@ -220,7 +220,7 @@ function Deck({ deck, bookmarkedOnly }: { deck: Flashcard[]; bookmarkedOnly: boo
             <span className="tabular" aria-live="polite">
               Card {position + 1} of {queue.length} · {remaining} left
             </span>
-            <button type="button" onClick={restart} className="inline-flex items-center gap-1 hover:text-foreground">
+            <button type="button" onClick={restart} className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none">
               <RotateCcw className="size-3.5" aria-hidden />
               Restart
             </button>
@@ -272,7 +272,7 @@ function Deck({ deck, bookmarkedOnly }: { deck: Flashcard[]; bookmarkedOnly: boo
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href={card.openHref}
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"
+              className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
             >
               Open “{card.title}”
               <ArrowUpRight className="size-3.5" aria-hidden />

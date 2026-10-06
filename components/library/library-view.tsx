@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, Shuffle, SlidersHorizontal, X } from "lucide-react";
+import { Search, Shuffle, SlidersHorizontal, Sprout, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -486,8 +486,9 @@ export function LibraryView({
         <div className="mt-4">
           {empty ? (
             <EmptyState
+              icon={Sprout}
               title="Nothing here yet"
-              message="This library is empty — entries appear as soon as content is added."
+              message="No entries in this view yet. Try the full library, or start with flashcards."
             />
           ) : visible.length === 0 ? (
             <EmptyState

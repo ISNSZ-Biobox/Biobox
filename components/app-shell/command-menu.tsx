@@ -40,7 +40,9 @@ export function CommandMenu({ items }: { items: SearchDoc[] }) {
         setOpen((previous) => !previous);
         return;
       }
-      // Bare "/" is a familiar shortcut, but not while typing somewhere else.
+      // Bare "/" is a familiar shortcut. It opens the palette — the same panel as ⌘K — rather
+      // than focusing a search box, because not every page has one (the home page does, /units/
+      // does not), and a shortcut whose meaning changes per route is worse than a consistent one.
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }

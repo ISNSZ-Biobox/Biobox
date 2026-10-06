@@ -106,7 +106,7 @@ export default function HomePage() {
             </h2>
             <Link
               href="/units/"
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
             >
               All units
               <ArrowRight className="size-3.5" aria-hidden />
@@ -119,7 +119,7 @@ export default function HomePage() {
               <li key={unit.id}>
                 <Link
                   href={unit.href}
-                  className="flex h-full flex-col rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-accent/40"
+                  className="flex h-full flex-col rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
                 >
                   <span className="font-medium">{unit.label}</span>
                   <span className="tabular text-xs text-muted-foreground">

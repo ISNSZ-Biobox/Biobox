@@ -85,7 +85,7 @@ export function WorksheetLink({ id }: { id: string }) {
   return (
     <Link
       href={`/resources/practice/?worksheet=${worksheet.id}`}
-      className="my-4 flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm no-underline transition-colors hover:border-primary/40 hover:bg-accent"
+      className="my-4 flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm no-underline transition-colors hover:border-primary/40 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
     >
       <FileText className="size-4 shrink-0 text-primary" aria-hidden />
       <span className="min-w-0 flex-1">

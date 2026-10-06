@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { NotebookPen } from "lucide-react";
+import { PageHeader } from "@/components/app-shell/page-header";
+import { EmptyState } from "@/components/library/empty-state";
 import { PracticeBrowser } from "@/components/worksheets/practice-browser";
 import { WorksheetCard } from "@/components/worksheets/worksheet-card";
 import { getWorksheets } from "@/lib/content/load";
-import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Practice",
@@ -30,10 +32,16 @@ export default function PracticePage() {
         </h2>
 
         {worksheets.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No worksheets are listed yet. Add a PDF to public/worksheets and
-            describe it in content/worksheets.json.
-          </p>
+          /*
+            Student-facing: say what is happening, not how to author content. The authoring
+            instructions (drop a PDF in `public/worksheets` and describe it in
+            `content/worksheets.json`) live in CONTRIBUTING.md, where the writer is.
+          */
+          <EmptyState
+            icon={NotebookPen}
+            title="No worksheets yet"
+            message="Printable sets are on their way. In the meantime, review an entry or run through some flashcards."
+          />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {worksheets.map((worksheet) => (

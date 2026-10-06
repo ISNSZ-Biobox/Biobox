@@ -116,7 +116,7 @@ export function EntryCard({
           ) : null}
         </div>
 
-        <h2 className="mt-3">
+        <h2 className="mt-3 text-pretty">
           {opensDialog ? (
             <button type="button" onClick={() => onOpen(entry.slug)} className={TITLE_CLASS}>
               {entry.title}

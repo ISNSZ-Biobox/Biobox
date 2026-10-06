@@ -116,8 +116,15 @@ export function BookmarksList({ entries }: { entries: EntrySummary[] }) {
                   {entry.formula ? <FormulaBadge formula={entry.formula} /> : null}
                   {entry.category ? <TagChip label={entry.category} /> : null}
                 </div>
-                <CardTitle className="font-heading text-base leading-snug font-medium">
-                  <Link href={entry.href}>{entry.title}</Link>
+                <CardTitle className="font-heading text-base leading-snug font-medium text-pretty">
+                  {/* Card title with the same hover/focus treatment as the library cards; the
+                      whole title is the only affordance on a bookmarked card. */}
+                  <Link
+                    href={entry.href}
+                    className="rounded-sm transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                  >
+                    {entry.title}
+                  </Link>
                 </CardTitle>
                 <CardDescription className="line-clamp-2">
                   {entry.summary}

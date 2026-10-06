@@ -39,7 +39,7 @@ export default async function UnitPage({ params }: { params: Promise<{ unit: str
     <div className="space-y-6 pb-6">
       <Link
         href="/units/"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
         All units
