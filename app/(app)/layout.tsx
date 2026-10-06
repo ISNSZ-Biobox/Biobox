@@ -13,7 +13,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <AppSidebar />
       <SidebarInset>
         <SiteHeader searchItems={searchItems} />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        {/*
+          The gutter is `--page-px` (1rem / 1.5rem / 2rem across the breakpoints) rather than a
+          `px-4 sm:px-6 lg:px-8` triple, because full-bleed sticky children need to mirror it
+          exactly: `library-view.tsx` cancels it with `margin-inline: calc(var(--page-px) * -1)`.
+          Keeping the gutter in one variable is what stops those two files drifting apart.
+        */}
+        <main className="flex-1 px-[var(--page-px)] py-6">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </SidebarInset>

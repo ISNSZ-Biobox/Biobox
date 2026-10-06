@@ -283,7 +283,9 @@ export function EntryDetail({
 
         {headings.length ? (
           <aside className="hidden xl:block xl:w-56 xl:shrink-0">
-            <nav aria-label="On this page" className="sticky top-24">
+            {/* Offset from the sticky header, not from a hard-coded 24: header height plus
+                2.5rem of breathing room. */}
+            <nav aria-label="On this page" className="sticky top-[calc(var(--header-h)+2.5rem)]">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 On this page
               </p>

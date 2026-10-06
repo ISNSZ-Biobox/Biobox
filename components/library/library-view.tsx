@@ -313,8 +313,13 @@ export function LibraryView({
 
   return (
     <>
-      <div className="sticky top-14 z-20 -mx-4 border-b border-border bg-background/85 backdrop-blur sm:-mx-6 lg:-mx-8">
-        <div className="flex flex-col gap-2.5 px-4 py-3 sm:px-6 lg:px-8">
+      {/*
+        Full-bleed sticky bar. Both the `top` offset and the horizontal bleed derive from the
+        layout's variables — `--header-h` for the header height, `--page-px` for the gutter it
+        has to cancel — so neither can drift out of step with `app/(app)/layout.tsx`.
+      */}
+      <div className="sticky top-[var(--header-h)] z-20 -mx-[var(--page-px)] border-b border-border bg-background/85 backdrop-blur">
+        <div className="flex flex-col gap-2.5 px-[var(--page-px)] py-3">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
             <div className="relative min-w-0 flex-1">
               <Search
