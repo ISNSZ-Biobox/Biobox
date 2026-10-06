@@ -74,11 +74,39 @@ export function FormulaBadge({
 }
 
 /**
- * The formula written out as a labelled line for an entry's introduction, instead of
- * the compact chip: on a single-entry view the formula is read once, in full, right
- * under the name, so it gets a label and real type rather than a muted micro-chip.
- * Grid cards keep `FormulaBadge` — there the formula has to be scannable at a glance
- * across many cards, which a sentence cannot do.
+ * Render a plain molecular formula with its stoichiometric numbers as real subscripts:
+ * `C10H16N5O13P3` → C₁₀H₁₆N₅O₁₃P₃, and `CuSO4·5H2O` → CuSO₄·5H₂O.
+ *
+ * A digit run is a subscript only when it follows an atom or a closing bracket, which is
+ * what keeps a leading coefficient (`5H2O`) on the baseline. Charges, isotopes and
+ * state symbols are not modelled — content writes plain formulas such as the above.
+ */
+function FormulaValue({ formula }: { formula: string }) {
+  const runs = formula.match(/\d+|\D+/g) ?? [];
+
+  return (
+    <>
+      {runs.map((run, index) =>
+        /^\d+$/.test(run) && /[A-Za-z)\]]$/.test(runs[index - 1] ?? "") ? (
+          // Tailwind's preflight gives `sub` `line-height: 0`, so a subscript cannot
+          // stretch the row it sits in.
+          <sub key={index}>{run}</sub>
+        ) : (
+          <span key={index}>{run}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * The formula for a single-entry view, set out the way a student expects to find it in a
+ * reference table: a "Chemical formula" label in one cell, the formula in the next.
+ *
+ * It replaces the compact chip on these views because the formula is read once, in full,
+ * and needs real chemical notation (subscripts) to be read correctly. Grid cards keep
+ * `FormulaBadge` — across many cards the formula has to be scannable at a glance, and
+ * subscripts at 11px are not.
  */
 export function FormulaStatement({
   formula,
@@ -88,12 +116,19 @@ export function FormulaStatement({
   className?: string;
 }) {
   return (
-    <p className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
-      <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Formula
+    <div
+      className={cn(
+        "flex items-stretch overflow-hidden rounded-md border border-border text-sm",
+        className,
+      )}
+    >
+      <span className="flex shrink-0 items-center bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
+        Chemical formula
       </span>
-      <span className="font-mono text-sm font-medium text-foreground">{formula}</span>
-    </p>
+      <span className="flex min-w-0 flex-1 items-center border-l border-border px-3 py-1.5 font-mono font-medium text-foreground">
+        <FormulaValue formula={formula} />
+      </span>
+    </div>
   );
 }
 
