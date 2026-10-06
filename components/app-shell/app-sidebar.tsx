@@ -15,7 +15,7 @@ import {
   Shapes,
   Sparkles,
 } from "lucide-react";
-import { BrandMark, SITE_NAME } from "@/components/app-shell/brand";
+import { BrandLogo, BrandMark, SITE_NAME } from "@/components/app-shell/brand";
 import { SidebarNavLink } from "@/components/app-shell/sidebar-nav-link";
 import {
   Collapsible,
@@ -53,11 +53,10 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg" tooltip={SITE_NAME}>
               <Link href="/" aria-label={`${SITE_NAME} home`}>
-                <BrandMark />
+                {/* Collapsed rail shows the square mark; expanded shows the wordmark. */}
+                <BrandMark className="hidden group-data-[collapsible=icon]:flex" />
                 <span className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-                  <span className="truncate font-heading text-base font-semibold tracking-tight">
-                    {SITE_NAME}
-                  </span>
+                  <BrandLogo />
                   <span className="truncate text-xs text-sidebar-foreground/60">
                     Biology review library
                   </span>
