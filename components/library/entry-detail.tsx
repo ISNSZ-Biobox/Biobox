@@ -287,6 +287,34 @@ export function EntryDetail({
           </div>
         </div>
 
+        {/*
+          P1-4 — the sidebar table of contents below is `xl`-only, so 1024px laptops and every
+          phone had no section navigation at all, which is exactly when a long entry needs it
+          ("jump me to Key terms"). This native `<details>` supplies the same links below `xl`:
+          no JavaScript, no dependency, and collapsed by default so it does not push the prose
+          down the page.
+        */}
+        {headings.length ? (
+          <details className="mt-6 rounded-lg border border-border bg-card px-4 py-3 xl:hidden">
+            <summary className="cursor-pointer text-sm font-medium">On this page</summary>
+            <ul className="mt-2 space-y-0.5">
+              {headings.map((heading) => (
+                <li key={heading.id}>
+                  <a
+                    href={`#${heading.id}`}
+                    className={cn(
+                      "block rounded-sm py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
+                      heading.depth === 3 && "pl-4",
+                    )}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+
         {headings.length ? (
           <aside className="hidden xl:block xl:w-56 xl:shrink-0">
             {/* Offset from the sticky header, not from a hard-coded 24: header height plus

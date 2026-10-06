@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/app-shell/app-sidebar";
+import { MobileNav } from "@/components/app-shell/mobile-nav";
 import { SiteHeader } from "@/components/app-shell/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { getSearchIndex } from "@/lib/content/load";
@@ -13,9 +14,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <AppSidebar />
       <SidebarInset>
         {/*
-          Skip link (A1). It is the first focusable thing in the shell and is visually hidden
-          until focused, so a keyboard user can jump past the sidebar and header straight to the
-          page content. `#main` is the target — nothing in the repo pointed at one before.
+          A1 — skip link: the first focusable thing in the shell, visually hidden until focused,
+          so a keyboard user can jump past the sidebar and header straight to the page content.
+          `#main` is its target; nothing in the repo pointed at one before.
         */}
         <a
           href="#main"
@@ -33,6 +34,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <main id="main" className="flex-1 px-[var(--page-px)] py-6">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
+        {/*
+          P1-7 — persistent review entry for narrow screens. Sticky rather than fixed, so it
+          occupies real space at the end of the column and cannot cover the last line of a page.
+        */}
+        <MobileNav />
       </SidebarInset>
     </SidebarProvider>
   );

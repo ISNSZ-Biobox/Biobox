@@ -212,10 +212,10 @@ export function WorksheetViewer({ worksheet }: { worksheet: Worksheet }) {
           </a>
         </div>
       </div>
-
+      {/* P0-14 — the single scroll container: fills the remaining dialog height and scrolls. */}
       <div
         ref={scrollRef}
-        className="max-h-[70vh] min-h-[45vh] overflow-auto rounded-lg border border-border bg-muted/30 p-2"
+        className="min-h-0 flex-1 overflow-auto rounded-lg border border-border bg-muted/30 p-2"
       >
         {error ? (
           <LoadFailure file={file} message={error} />
