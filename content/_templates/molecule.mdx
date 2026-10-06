@@ -1,0 +1,82 @@
+---
+# ── Required fields ────────────────────────────────────────────────────────────
+# `title`: 1–80 characters. The card title and the dialog heading.
+title: "TODO title"
+# `summary`: 1–180 characters, one sentence. Clamped to two lines on a card.
+summary: "TODO summary."
+# `unit`: required, exactly one. Topic group.
+# See content/taxonomy.ts → UNITS:
+#   ecology | cell-biology | molecular-biology | genetics | physiology | evolution
+unit: molecular-biology
+# `moleculeType`: required. See content/taxonomy.ts → MOLECULE_TYPES:
+#   carbohydrate | protein | lipid | nucleic-acid | nucleotide | pigment | inorganic
+moleculeType: protein
+
+# ── Optional fields ────────────────────────────────────────────────────────────
+# `subtype`: finer grouping. See content/taxonomy.ts → SUBTYPES:
+#   enzyme | hormone | receptor | cytokine | transport-protein | phospholipid | monosaccharide | polysaccharide
+subtype: enzyme
+# `formula`: molecular formula, rendered in a monospace chip. Molecules only.
+# formula: C6H12O6
+# `category`: field of biology. See content/taxonomy.ts → CATEGORIES:
+#   biochemistry | cell-biology | ecology | physiology | genetics | evolution | conservation
+category: biochemistry
+# `functions`: biological roles, zero or more. See content/taxonomy.ts → FUNCTIONS:
+#   energy | signaling | transport | structure | movement | metabolism | immune | information | regulation
+functions:
+  - metabolism
+# `image`: hero image; must exist in public/ and start with /images/.
+# image: /images/molecule/<slug>/<file>.png
+# `cards`: optional recall questions. Nothing renders an answer next to its question.
+# cards:
+#   - q: "What is the active site complementary to?"
+#     a: "One-sentence answer."
+# `aliases`: alternative names and spellings, searched but never displayed.
+aliases:
+  - TODO alias
+# `tags`: hidden search keywords only — not a filter axis any more.
+tags:
+  - TODO-keyword
+# `related`: slugs of other entries. Every slug must already exist.
+related:
+  - atp
+# `worksheets`: ids from content/worksheets.json. Every id must exist.
+worksheets:
+  - respiration-practice
+# `featured`: true puts the entry on the dashboard. Default false.
+featured: false
+# `updated`: ISO date. Quoted or unquoted both work. Default: none.
+updated: "2026-01-01"
+---
+
+<Section name="Structure">
+{/* Shape, bonds, functional groups. Put any numeric formula in the frontmatter. */}
+
+TODO: what the molecule is made of and how its parts are bonded together.
+
+<Compare
+  left="TODO form or state A"
+  right="TODO form or state B"
+  rows={[
+    ["Bonds", "TODO", "TODO"],
+    ["Stability", "TODO", "TODO"],
+  ]}
+/>
+</Section>
+
+<Section name="Function">
+{/* What it does in the cell; the `functions` ids above must match this prose. */}
+
+TODO: the biological role, in the order it matters.
+
+<KeyPoint>One sentence a student should be able to recall after reading this page.</KeyPoint>
+</Section>
+
+<Section name="Where found">
+{/* Tissues, organelles, compartments. Qualitative is fine — no invented numbers. */}
+
+TODO: where in the cell or organism this molecule is found, and in what state.
+
+{/* Diagrams: put the file in public/images/ and uncomment. `alt` is required. */}
+{/* <Figure src="/images/molecule/<slug>/diagram.png" alt="Labelled diagram of …" caption="…" credit="Own work" /> */}
+</Section>

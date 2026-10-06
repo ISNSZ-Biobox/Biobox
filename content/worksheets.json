@@ -1,0 +1,27 @@
+[
+  {
+    "id": "cell-structure-practice",
+    "title": "Cell structure — practice questions",
+    "description": "Short-answer and calculation questions on organelles, microscopy and the plasma membrane.",
+    "file": "/worksheets/cell-structure-practice.pdf",
+    "answerKey": "/worksheets/cell-structure-answers.pdf",
+    "tags": ["cell-structure", "microscopy", "membranes"],
+    "source": "Sample placeholder — written for this site"
+  },
+  {
+    "id": "respiration-practice",
+    "title": "Respiration — practice questions",
+    "description": "Short-answer questions on glycolysis, the Krebs cycle, oxidative phosphorylation and ATP yield.",
+    "file": "/worksheets/respiration-practice.pdf",
+    "tags": ["respiration", "metabolism", "atp"],
+    "source": "Sample placeholder — written for this site"
+  },
+  {
+    "id": "enzyme-activity-data",
+    "title": "Enzyme activity — data-based worksheet",
+    "description": "Plot, describe and explain a temperature/rate data set, including denaturation.",
+    "file": "/worksheets/enzyme-activity-data.pdf",
+    "tags": ["enzymes", "data-based", "denaturation"],
+    "source": "Sample placeholder — written for this site"
+  }
+]

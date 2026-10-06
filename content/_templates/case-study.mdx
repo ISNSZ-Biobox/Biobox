@@ -1,0 +1,102 @@
+---
+# ── Required fields ────────────────────────────────────────────────────────────
+# `title`: 1–80 characters. The page heading.
+title: "TODO title"
+# `summary`: 1–180 characters, one sentence. Clamped to two lines on a card.
+summary: "TODO summary."
+# `unit`: required, exactly one. Topic group.
+# See content/taxonomy.ts → UNITS:
+#   ecology | cell-biology | molecular-biology | genetics | physiology | evolution
+unit: ecology
+# `issue`: required. The human-impact issue this case study illustrates.
+# See content/taxonomy.ts → ISSUES:
+#   extinction | invasive-species | pollution | eutrophication | habitat-loss | conservation | keystone-species
+issue: pollution
+
+# ── Optional fields ────────────────────────────────────────────────────────────
+# `location`: where the case is, e.g. "Lake Erie, North America".
+location: "TODO location"
+# `organisms`: the species or groups involved, as plain strings.
+organisms:
+  - TODO group of organisms
+# `category`: field of biology. See content/taxonomy.ts → CATEGORIES:
+#   biochemistry | cell-biology | ecology | physiology | genetics | evolution | conservation
+category: ecology
+# `functions`: biological roles, zero or more. See content/taxonomy.ts → FUNCTIONS:
+#   energy | signaling | transport | structure | movement | metabolism | immune | information | regulation
+functions:
+  - metabolism
+# `image`: hero image; must exist in public/ and start with /images/.
+# image: /images/case-study/<slug>/<file>.png
+# `cards`: optional recall questions. Nothing renders an answer next to its question.
+# cards:
+#   - q: "What happened once B.O.D. exceeded D.O.?"
+#     a: "One-sentence answer."
+# `aliases`: alternative names and spellings, searched but never displayed.
+aliases:
+  - TODO alias
+# `tags`: hidden search keywords only — not a filter axis any more.
+tags:
+  - TODO-keyword
+# `related`: slugs of other entries. Every slug must already exist.
+related:
+  - diffusion
+# `worksheets`: ids from content/worksheets.json. Every id must exist.
+worksheets:
+  - cell-structure-practice
+# `featured`: true puts the entry on the dashboard. Default false.
+featured: false
+# `updated`: ISO date. Quoted or unquoted both work. Default: none.
+updated: "2026-01-01"
+---
+
+<Section name="Background">
+{/* Where and when, in qualitative terms: keep historical specifics to what is certain. */}
+
+TODO: the place, the ecosystem and which organisms live there.
+
+{/* Put the file in public/images/ and uncomment. `alt` is required by the validator. */}
+{/* <Figure src="/images/case-study/<slug>/overview.png" alt="…" caption="…" credit="Own work" /> */}
+</Section>
+
+<Section name="Cause">
+{/* The human activity behind the problem. Use <Steps> when the order matters. */}
+
+<Steps>
+  <Step title="TODO first cause">
+    TODO what people did, and what it released into the ecosystem.
+  </Step>
+  <Step title="TODO second cause">
+    TODO how the ecosystem responded. Add `image="/images/…" alt="…"` for a diagram.
+  </Step>
+</Steps>
+</Section>
+
+<Section name="Effects">
+{/* Who or what is affected, and how. <Compare> suits two linked variables. */}
+
+<Compare
+  left="TODO variable A"
+  right="TODO variable B"
+  rows={[
+    ["Meaning", "TODO", "TODO"],
+    ["What raises it", "TODO", "TODO"],
+    ["What happens when they cross", "TODO", "TODO"],
+  ]}
+/>
+</Section>
+
+<Section name="Outcome">
+{/* What happened next, and what is being done about it. Qualitative is fine. */}
+
+TODO: the result for the ecosystem, and any management or conservation response.
+</Section>
+
+<Section name="Key concepts">
+{/* The biology this case study is really teaching. Link existing entries with slug="…". */}
+
+<KeyTerms>
+  <Term name="TODO term">TODO definition.</Term>
+  <Term name="TODO term" slug="diffusion">TODO definition.</Term>
+</KeyTerms>
+</Section>

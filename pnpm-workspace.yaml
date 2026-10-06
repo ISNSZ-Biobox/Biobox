@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+  # Sharp / unrs-resolver are dev-only transitive deps whose build steps are not needed.

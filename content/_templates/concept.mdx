@@ -1,0 +1,87 @@
+---
+# ── Required fields ────────────────────────────────────────────────────────────
+# `title`: 1–80 characters. The page heading and the card title.
+title: "TODO title"
+# `summary`: 1–180 characters, one sentence. Clamped to two lines on a card.
+summary: "TODO summary."
+# `unit`: required, exactly one. Topic group.
+# See content/taxonomy.ts → UNITS:
+#   ecology | cell-biology | molecular-biology | genetics | physiology | evolution
+unit: cell-biology
+
+# ── Optional fields ────────────────────────────────────────────────────────────
+# `category`: field of biology. See content/taxonomy.ts → CATEGORIES:
+#   biochemistry | cell-biology | ecology | physiology | genetics | evolution | conservation
+category: cell-biology
+# `functions`: biological roles, zero or more. See content/taxonomy.ts → FUNCTIONS:
+#   energy | signaling | transport | structure | movement | metabolism | immune | information | regulation
+functions:
+  - transport
+# `image`: hero image; must exist in public/ and start with /images/.
+# image: /images/concept/<slug>/<file>.png
+# `cards`: optional recall questions. Nothing renders an answer next to its question.
+# cards:
+#   - q: "What does this process require?"
+#     a: "One-sentence answer."
+# `aliases`: alternative names and spellings, searched but never displayed.
+aliases:
+  - TODO alias
+# `tags`: hidden search keywords only — not a filter axis any more.
+tags:
+  - TODO-keyword
+# `related`: slugs of other entries. Every slug must already exist.
+related:
+  - osmosis
+# `worksheets`: ids from content/worksheets.json. Every id must exist.
+worksheets:
+  - cell-structure-practice
+# `featured`: true puts the entry on the dashboard. Default false.
+featured: false
+# `updated`: ISO date. Quoted or unquoted both work. Default: none.
+updated: "2026-01-01"
+---
+
+<Section name="Overview">
+{/* One short paragraph: what the process is, and why it matters. */}
+
+TODO: one paragraph that says what this process is and what it achieves for the cell or organism.
+
+<KeyPoint>One sentence a student should be able to recall after reading this page.</KeyPoint>
+</Section>
+
+<Section name="Key terms">
+{/* Define every term the page relies on. Use <Term slug="…"> to link an existing entry. */}
+
+<KeyTerms>
+  <Term name="TODO term" slug="osmosis">TODO one-line definition.</Term>
+  <Term name="TODO term">TODO one-line definition.</Term>
+</KeyTerms>
+</Section>
+
+<Section name="Process">
+{/* The mechanism, step by step. Use <Steps> only when the order matters. */}
+
+<Steps>
+  <Step title="TODO first step">
+    TODO what happens first, in one or two sentences.
+  </Step>
+  <Step title="TODO second step">
+    TODO what happens next. Add `image="/images/…" alt="…"` to a step for a diagram.
+  </Step>
+</Steps>
+</Section>
+
+<Section name="Diagram">
+{/* Put the file in public/images/ and uncomment. `alt` is required by the validator. */}
+{/* <Figure src="/images/concept/<slug>/diagram.png" alt="Labelled diagram of …" caption="…" credit="Own work" /> */}
+
+TODO: describe or embed the diagram, or delete this line once the figure is in.
+</Section>
+
+<Section name="Exam tip">
+{/* The mistake to avoid, or the wording examiners expect. */}
+
+<Callout variant="tip" title="Exam tip">
+  TODO: the one thing students get wrong here.
+</Callout>
+</Section>
