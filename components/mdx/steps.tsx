@@ -38,16 +38,19 @@ export function Step({ title, image, alt, children, step = 1 }: StepProps) {
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-        <div className="mt-1 text-[0.95rem] leading-7 [&>p]:my-3 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+        <div className="mt-1 text-prose [&>p]:my-3 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
           {children}
         </div>
         {image ? (
           <figure className="mt-3">
+            {/* A6 — 3:2 box, matching how the step diagrams are authored. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
               alt={alt ?? ""}
               loading="lazy"
+              width={1200}
+              height={800}
               className="w-full max-w-xl rounded-lg border border-border bg-card"
             />
           </figure>

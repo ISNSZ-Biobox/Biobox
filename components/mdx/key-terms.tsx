@@ -40,9 +40,10 @@ export function Term({
     <div className="border-t border-border pt-3">
       <dt className="font-medium">
         {target ? (
+          /* A12 — thicken the underline on hover instead of fading the link to 80%. */
           <Link
             href={target}
-            className="rounded-sm text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+            className="rounded-sm text-primary underline underline-offset-4 transition-[text-decoration-thickness] hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
           >
             {name}
           </Link>

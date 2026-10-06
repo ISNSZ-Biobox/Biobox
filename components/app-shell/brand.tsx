@@ -78,11 +78,18 @@ export function BrandLogo({ className }: { className?: string }) {
   const base = "h-6 w-auto shrink-0";
   return (
     <>
+      {/*
+        A7 — the wordmark ships with a real intrinsic size (3018x622, see the SVG's viewBox).
+        `h-6 w-auto` alone told the browser nothing, so the sidebar reflowed once the SVG
+        arrived.
+      */}
       {onLight ? (
         // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer
         <img
           src={onLight}
           alt=""
+          width={3018}
+          height={622}
           className={cn(base, onDark && "dark:hidden", className)}
         />
       ) : null}
@@ -91,6 +98,8 @@ export function BrandLogo({ className }: { className?: string }) {
         <img
           src={onDark}
           alt=""
+          width={3018}
+          height={622}
           className={cn(base, onLight && "hidden dark:block", className)}
         />
       ) : null}

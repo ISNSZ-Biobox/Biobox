@@ -15,9 +15,16 @@ const MAX_RECENT = 5;
 /** Compact one-line entry row, shared by the dashboard's recent and start-here lists. */
 export function EntryRow({ entry }: { entry: EntrySummary }) {
   return (
-    <li className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 transition-colors hover:border-primary/40 hover:bg-accent/40">
+    /*
+      `focus-within` lifts the whole row when the inner link takes focus, so the keyboard
+      highlight matches the hover treatment (the same pattern as `entry-card`).
+    */
+    <li className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5 transition-colors hover:border-primary/40 hover:bg-accent/40 focus-within:border-primary/40 focus-within:bg-accent/40">
       <EntryTypeBadge type={entry.type} />
-      <Link href={entry.href} className="min-w-0 flex-1">
+      <Link
+        href={entry.href}
+        className="min-w-0 flex-1 rounded-sm focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+      >
         <span className="block truncate font-medium">{entry.title}</span>
         <span className="hidden truncate text-sm text-muted-foreground sm:block">
           {entry.summary}

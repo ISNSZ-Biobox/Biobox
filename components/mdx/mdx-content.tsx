@@ -58,7 +58,10 @@ const components = {
     <Link
       href={href ?? "#"}
       className={cn(
-        "font-medium text-primary underline underline-offset-4 hover:text-primary/80",
+        // A12 — hover must raise prominence, not lower it. `hover:text-primary/80` faded the
+        // link exactly when the user pointed at it; thickening the underline reinforces it
+        // instead, and works in both themes without touching colour.
+        "font-medium text-primary underline underline-offset-4 transition-[text-decoration-thickness] hover:decoration-2",
         className,
       )}
       {...props}
@@ -137,7 +140,7 @@ export async function MDXContent({
   className?: string;
 }) {
   return (
-    <div className={cn("measure text-[0.95rem]", className)}>
+    <div className={cn("measure text-prose", className)}>
       <MDXRemote
         source={source}
         components={components}

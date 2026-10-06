@@ -10,6 +10,14 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-geist-sans);
+  /*
+    Type scale. One source for the two sizes that used to be hard-coded in nine places
+    (`text-[0.95rem]`, `text-[11px]`, `text-[10px]`). Add new sizes here, not inline.
+  */
+  --text-micro: 0.6875rem; /* 11px — badges, kbd hints, counts */
+  --text-micro--line-height: 1rem;
+  --text-prose: 1.0625rem; /* 17px — long-form entry prose */
+  --text-prose--line-height: 2rem;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -164,13 +172,52 @@
   }
 }
 
+/*
+  Layout measurements.
+
+  `--header-h` is the only place the sticky header's height is written down; every sticky
+  offset derives from it, so changing the header can no longer silently desynchronise the
+  filter bar or the table of contents.
+
+  `--page-px` is the page gutter. It is also the only thing a full-bleed sticky bar has to
+  mirror, which replaces the `-mx-*` / `px-*` pair that previously had to be kept in
+  lockstep by hand across `library-view.tsx` and `app/(app)/layout.tsx`.
+*/
+:root {
+  --header-h: 3.5rem; /* 56px — matches the previous `h-14` */
+  --page-px: 1rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --page-px: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-px: 2rem;
+  }
+}
+
 /* Long-form biology prose: keep measure readable and numerals aligned. */
 @utility measure {
-  max-width: 72ch;
+  max-width: 68ch;
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+  Horizontal scroll without a visible bar. Used by the browse filter bar on narrow screens,
+  where the controls scroll sideways on one line instead of wrapping into three or four rows.
+*/
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

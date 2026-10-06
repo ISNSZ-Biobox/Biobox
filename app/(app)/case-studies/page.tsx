@@ -4,6 +4,7 @@ import { getAllEntries, getCaseStudies, getWorksheets } from "@/lib/content/load
 import { toLibraryEntries } from "@/components/library/entry-card";
 import { EntryGridSkeleton } from "@/components/library/entry-grid";
 import { LibraryView } from "@/components/library/library-view";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Case studies",
@@ -13,14 +14,11 @@ export const metadata: Metadata = {
 
 export default function CaseStudiesPage() {
   return (
-    <div className="pb-6">
-      <header className="pb-4">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Case studies</h1>
-        <p className="measure mt-1 text-sm text-muted-foreground">
-          Real places and species that show the concepts in action. Each one follows the same
-          outline: background, cause, effects and outcome.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="Case studies"
+        description="Real places and species that show the concepts in action. Each one follows the same outline: background, cause, effects and outcome."
+      />
 
       <Suspense fallback={<EntryGridSkeleton />}>
         <LibraryView

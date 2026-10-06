@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, Shuffle, SlidersHorizontal, X } from "lucide-react";
+import { Search, Shuffle, SlidersHorizontal, Sprout, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -313,8 +313,13 @@ export function LibraryView({
 
   return (
     <>
-      <div className="sticky top-14 z-20 -mx-4 border-b border-border bg-background/85 backdrop-blur sm:-mx-6 lg:-mx-8">
-        <div className="flex flex-col gap-2.5 px-4 py-3 sm:px-6 lg:px-8">
+      {/*
+        Full-bleed sticky bar. Both the `top` offset and the horizontal bleed derive from the
+        layout's variables — `--header-h` for the header height, `--page-px` for the gutter it
+        has to cancel — so neither can drift out of step with `app/(app)/layout.tsx`.
+      */}
+      <div className="sticky top-[var(--header-h)] z-20 -mx-[var(--page-px)] border-b border-border bg-background/85 backdrop-blur">
+        <div className="flex flex-col gap-2.5 px-[var(--page-px)] py-3">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
             <div className="relative min-w-0 flex-1">
               <Search
@@ -332,12 +337,19 @@ export function LibraryView({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {/*
+              P0-15 — below `lg` these controls scroll sideways on one line instead of wrapping.
+              Wrapping produced three or four rows, and the bar is sticky, so on a phone it could
+              eat close to a third of the viewport before any content appeared. A sideways row
+              keeps the sticky area to two lines (search + controls) and keeps every control
+              reachable; from `lg` up there is room, so it wraps normally and does not scroll.
+            */}
+            <div className="no-scrollbar -mx-[var(--page-px)] flex items-center gap-2 overflow-x-auto px-[var(--page-px)] lg:mx-0 lg:flex-wrap lg:overflow-x-visible lg:px-0">
               {showTypeFilter ? (
                 <div
                   role="group"
                   aria-label="Entry type"
-                  className="flex items-center gap-0.5 rounded-lg border border-border p-0.5"
+                  className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border p-0.5"
                 >
                   {TYPE_FILTERS.map((option) => {
                     const active = typeFilter === option.value;
@@ -368,7 +380,7 @@ export function LibraryView({
                       <SlidersHorizontal className="size-3.5" aria-hidden />
                       Filters
                       {activeFacetCount > 0 ? (
-                        <span className="tabular ml-0.5 rounded-full bg-primary px-1.5 text-[11px] leading-4 text-primary-foreground">
+                        <span className="tabular ml-0.5 rounded-full bg-primary px-1.5 text-micro leading-4 text-primary-foreground">
                           {activeFacetCount}
                         </span>
                       ) : null}
@@ -410,7 +422,7 @@ export function LibraryView({
                   })
                 }
               >
-                <SelectTrigger size="sm" aria-label="Sort entries" className="w-[150px]">
+                <SelectTrigger size="sm" aria-label="Sort entries" className="w-[150px] shrink-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -437,14 +449,14 @@ export function LibraryView({
           </div>
 
           {activeChips.length > 0 ? (
-            <ul className="flex flex-wrap items-center gap-1.5" aria-label="Active filters">
+            <ul className="no-scrollbar flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-x-visible" aria-label="Active filters">
               {activeChips.map((chip) => (
                 <li key={`${chip.param}:${chip.id}`}>
                   <button
                     type="button"
                     onClick={() => toggleFacet(chip.param, chip.id)}
                     aria-label={`Remove filter ${chip.label}`}
-                    className="inline-flex h-6 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 pr-1.5 pl-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                    className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 pr-1.5 pl-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
                   >
                     {chip.label}
                     <X className="size-3" aria-hidden />
@@ -455,7 +467,7 @@ export function LibraryView({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="h-6 rounded-full px-2 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                  className="h-6 shrink-0 rounded-full px-2 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
                 >
                   Clear all
                 </button>
@@ -481,8 +493,9 @@ export function LibraryView({
         <div className="mt-4">
           {empty ? (
             <EmptyState
+              icon={Sprout}
               title="Nothing here yet"
-              message="This library is empty — entries appear as soon as content is added."
+              message="No entries in this view yet. Try the full library, or start with flashcards."
             />
           ) : visible.length === 0 ? (
             <EmptyState

@@ -70,7 +70,13 @@ export function PracticeBrowser({ worksheets }: { worksheets: Worksheet[] }) {
         if (!open) close();
       }}
     >
-      <DialogContent className="flex max-h-[92dvh] flex-col gap-3 overflow-y-auto sm:max-w-4xl">
+      {/*
+        P0-14 — one scroll container, not two. The dialog itself no longer scrolls; it is a fixed
+        `92dvh` column, and the PDF pane below is the only thing that scrolls (`flex-1 min-h-0`).
+        Previously the dialog scrolled AND the pane scrolled, so on a phone a drag could hand off
+        from one to the other mid-gesture.
+      */}
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-3 overflow-hidden sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{worksheet.title}</DialogTitle>
           <DialogDescription>{worksheet.description}</DialogDescription>

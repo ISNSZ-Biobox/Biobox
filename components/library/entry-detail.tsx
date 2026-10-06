@@ -114,7 +114,18 @@ export function EntryDetail({
   ].filter((value): value is string => Boolean(value));
 
   return (
-    <div id="top" className="pb-6">
+    /*
+      One reading measure for the whole page. The prose column and the `xl` table of
+      contents share `max-w-4xl`, so at `xl` the prose column fills its side of the flex row
+      (≈62 characters at the prose size, inside the 45–75 target) and sits exactly one
+      `gap-10` from the TOC — previously the column was ~890px while the prose only used
+      ~650px, leaving a ~240px dead band between text and TOC.
+
+      The width lives here rather than on the article row because the `h1`, the badges and
+      the worksheet band sit above the two-column row; constraining only the row would leave
+      them full-width and visibly out of step with the prose.
+    */
+    <div id="top" className="mx-auto max-w-4xl pb-6">
       <Link
         href={back.href}
         className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
@@ -134,7 +145,7 @@ export function EntryDetail({
         ) : null}
       </div>
 
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{entry.title}</h1>
+      <h1 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-pretty sm:text-3xl">{entry.title}</h1>
       <p className="measure mt-2 text-muted-foreground">{entry.summary}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -142,12 +153,18 @@ export function EntryDetail({
       </div>
 
       {entry.image ? (
+        /*
+          A4 — explicit 2:1 box so the hero cannot shift the page as it loads; `h-auto` lets the
+          intrinsic ratio set the height once known.
+        */
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={entry.image}
           alt={entry.title}
           loading="lazy"
-          className="mt-6 w-full max-w-2xl rounded-lg border border-border bg-card"
+          width={1200}
+          height={600}
+          className="mt-6 h-auto w-full max-w-2xl rounded-lg border border-border bg-card"
         />
       ) : null}
 
@@ -159,7 +176,7 @@ export function EntryDetail({
           <FileText className="size-4 shrink-0 text-primary" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-medium tracking-wide text-primary uppercase">
-              Practice worksheet
+              Practice this entry
             </span>
             <span className="block font-medium">{firstWorksheet.title}</span>
           </span>
@@ -251,24 +268,73 @@ export function EntryDetail({
             </div>
           ) : null}
 
-          {/* A note must never be a dead end. */}
+          {/*
+            P1-10 — this block used to say "Practice this topic" and sit below a worksheet link
+            that said "Practice worksheet": two actions on one screen, both starting with
+            "Practice", both pointing at the worksheet area. They now say different things —
+            the link above is a specific sheet, this one is the whole library — and when a
+            worksheet for this entry already exists above, this drops to a secondary text link
+            rather than competing with it for attention.
+          */}
           <div className="mt-10 rounded-lg border border-border bg-card p-5">
-            <h2 className="text-sm font-semibold">Practice this topic</h2>
+            <h2 className="text-sm font-semibold">
+              {firstWorksheet ? "More practice" : "Practice this topic"}
+            </h2>
             <p className="measure mt-1 text-sm text-muted-foreground">
               Work through exam-style questions and worked answer keys on {entry.title}.
             </p>
-            <Button asChild className="mt-3">
-              <Link href="/resources/practice/">
-                Practice this topic
+            {firstWorksheet ? (
+              <Link
+                href="/resources/practice/"
+                className="mt-3 inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary transition-[text-decoration-thickness] hover:underline hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+              >
+                Browse all worksheets
                 <ArrowRight className="size-3.5" aria-hidden />
               </Link>
-            </Button>
+            ) : (
+              <Button asChild className="mt-3">
+                <Link href="/resources/practice/">
+                  Browse all worksheets
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
 
+        {/*
+          P1-4 — the sidebar table of contents below is `xl`-only, so 1024px laptops and every
+          phone had no section navigation at all, which is exactly when a long entry needs it
+          ("jump me to Key terms"). This native `<details>` supplies the same links below `xl`:
+          no JavaScript, no dependency, and collapsed by default so it does not push the prose
+          down the page.
+        */}
+        {headings.length ? (
+          <details className="mt-6 rounded-lg border border-border bg-card px-4 py-3 xl:hidden">
+            <summary className="cursor-pointer text-sm font-medium">On this page</summary>
+            <ul className="mt-2 space-y-0.5">
+              {headings.map((heading) => (
+                <li key={heading.id}>
+                  <a
+                    href={`#${heading.id}`}
+                    className={cn(
+                      "block rounded-sm py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
+                      heading.depth === 3 && "pl-4",
+                    )}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+
         {headings.length ? (
           <aside className="hidden xl:block xl:w-56 xl:shrink-0">
-            <nav aria-label="On this page" className="sticky top-24">
+            {/* Offset from the sticky header, not from a hard-coded 24: header height plus
+                2.5rem of breathing room. */}
+            <nav aria-label="On this page" className="sticky top-[calc(var(--header-h)+2.5rem)]">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 On this page
               </p>

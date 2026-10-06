@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -24,6 +24,18 @@ export const metadata: Metadata = {
   },
   description:
     "A browsable biology reference library of molecules and concepts, with concise explanations, cross-links and printable PDF worksheets for exam review.",
+};
+
+/*
+  A2 — the browser chrome (address bar / status bar) should follow the page surface. Both
+  values match `--background` in `app/globals.css`, so the tint does not shift when the theme
+  flips or while scrolling.
+*/
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#252525" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

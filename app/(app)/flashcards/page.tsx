@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FlashcardSession, type Flashcard } from "@/components/flashcards/flashcard-session";
 import { getAllEntries } from "@/lib/content/load";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Flashcards",
@@ -35,12 +36,11 @@ export default function FlashcardsPage() {
 
   return (
     <div className="space-y-6 pb-6">
-      <header className="mx-auto max-w-2xl space-y-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Flashcards</h1>
-        <p className="text-muted-foreground">
-          Answer in your head first, then reveal. Cards you didn’t know come back at the end.
-        </p>
-      </header>
+      <PageHeader
+        width="narrow"
+        title="Flashcards"
+        description="Answer in your head first, then reveal. Cards you didn’t know come back at the end."
+      />
       <Suspense fallback={null}>
         <FlashcardSession cards={cards} />
       </Suspense>

@@ -16,7 +16,14 @@ export function LegacyPracticeRedirect() {
 
   return (
     <p className="text-sm text-muted-foreground">
-      Practice has moved. <Link href={target} className="text-primary underline">Go to Practice</Link>.
+      Practice has moved.{" "}
+      <Link
+        href={target}
+        className="rounded-sm text-primary underline transition-[text-decoration-thickness] hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+      >
+        Go to Practice
+      </Link>
+      .
     </p>
   );
 }

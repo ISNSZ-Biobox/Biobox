@@ -33,7 +33,7 @@ export function BookmarkButton({
         aria-pressed={bookmarked}
         title={label}
         className={cn(
-          "inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors",
+          "inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
           bookmarked
             ? "border-primary/40 bg-primary/10 text-primary"
             : "border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -54,10 +54,13 @@ export function BookmarkButton({
       aria-label={label}
       title={label}
       className={cn(
-        "flex size-6 items-center justify-center rounded-[5px] transition-colors",
+        "flex size-6 items-center justify-center rounded-[5px] transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
+        // Solid `muted-foreground`, not `/50`: at 50% over `--card` the unset star fell below
+        // the 3:1 non-text contrast floor and was hard to find at size-6 on a card — and it is
+        // the only secondary action on a card, plus the sole entry point to the bookmarks page.
         bookmarked
           ? "text-primary"
-          : "text-muted-foreground/50 hover:bg-accent hover:text-foreground",
+          : "text-muted-foreground hover:bg-accent hover:text-foreground",
         className,
       )}
     >

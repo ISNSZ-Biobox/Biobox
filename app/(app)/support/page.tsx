@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, CircleHelp, Mail } from "lucide-react";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -18,19 +19,17 @@ const HOW_IT_WORKS = [
 
 export default function ContactPage() {
   return (
-    <div className="space-y-10">
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Contact</h1>
-        <p className="measure text-muted-foreground">
-          Found a mistake, or want a topic added? Let the team know.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="Contact"
+        description="Found a mistake, or want a topic added? Let the team know."
+      />
 
       <ul className="grid max-w-3xl gap-4 sm:grid-cols-2">
         <li>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40"
+            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
           >
             <Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0 flex-1">
@@ -42,7 +41,7 @@ export default function ContactPage() {
         <li>
           <Link
             href="/support/faq/"
-            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40"
+            className="flex h-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
           >
             <CircleHelp className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0 flex-1">

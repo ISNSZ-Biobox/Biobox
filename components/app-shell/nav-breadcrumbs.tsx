@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -35,9 +36,44 @@ function humanize(segment: string) {
     .join(" ");
 }
 
-export function NavBreadcrumbs() {
+/**
+ * `default` is the full trail (md and up). `compact` is a single line for the narrow header:
+ * a back link to the parent level plus the current page, which is the only "where am I" cue
+ * available below 768px. Both read the same `SECTION_LABELS` map.
+ */
+export function NavBreadcrumbs({ variant = "default" }: { variant?: "default" | "compact" }) {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
+
+  if (variant === "compact") {
+    if (segments.length === 0) return null;
+
+    const parentSegments = segments.slice(0, -1);
+    const parentHref = parentSegments.length ? `/${parentSegments.join("/")}/` : "/";
+    const parentLabel = parentSegments.length
+      ? (SECTION_LABELS[parentSegments[parentSegments.length - 1]] ??
+        humanize(decodeURIComponent(parentSegments[parentSegments.length - 1])))
+      : "Home";
+    const currentLabel =
+      SECTION_LABELS[segments[segments.length - 1]] ??
+      humanize(decodeURIComponent(segments[segments.length - 1]));
+
+    return (
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+        <Link
+          href={parentHref}
+          className="inline-flex shrink-0 items-center gap-1 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+        >
+          <ChevronLeft className="size-3.5" aria-hidden />
+          {parentLabel}
+        </Link>
+        <span className="text-border" aria-hidden>
+          /
+        </span>
+        <span className="truncate font-medium">{currentLabel}</span>
+      </nav>
+    );
+  }
 
   if (segments.length === 0) {
     return (

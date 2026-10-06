@@ -64,7 +64,7 @@ export function FormulaBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center rounded border border-border bg-muted px-1.5 font-mono text-[11px] text-muted-foreground",
+        "inline-flex h-5 items-center rounded border border-border bg-muted px-1.5 font-mono text-micro text-muted-foreground",
         className,
       )}
     >
@@ -143,7 +143,7 @@ export function TagChip({
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center rounded-4xl border border-border px-2 text-[11px] text-muted-foreground",
+        "inline-flex h-5 items-center rounded-4xl border border-border px-2 text-micro text-muted-foreground",
         className,
       )}
     >

@@ -6,6 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -93,16 +94,11 @@ const FAQ: { question: string; answer: ReactNode }[] = [
 
 export default function FaqPage() {
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-          Frequently asked questions
-        </h1>
-        <p className="measure text-muted-foreground">
-          How this library is put together, and what happens to the data you
-          generate while using it.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="Frequently asked questions"
+        description="How this library is put together, and what happens to the data you generate while using it."
+      />
 
       <div className="rounded-xl border border-border bg-card px-4">
         <Accordion type="single" collapsible className="w-full">
