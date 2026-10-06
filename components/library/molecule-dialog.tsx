@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { EntryTypeBadge, FormulaBadge, TagChip } from "@/components/library/entry-badges";
+import { EntryTypeBadge, FormulaStatement, TagChip } from "@/components/library/entry-badges";
 import { BookmarkButton } from "@/components/progress/bookmark-button";
 import {
   CATEGORIES,
@@ -62,7 +62,6 @@ export function MoleculeDialog({
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2">
             <EntryTypeBadge type={entry.type} />
-            {entry.formula ? <FormulaBadge formula={entry.formula} /> : null}
             {meta.length ? (
               <span className="text-xs text-muted-foreground">{meta.join(" · ")}</span>
             ) : null}
@@ -76,6 +75,14 @@ export function MoleculeDialog({
             Also known as: {entry.aliases.join(", ")}
           </p>
         ) : null}
+
+        {/*
+          The formula sits in the introduction rather than in the badge row above: on a
+          single-entry view it is read once and in full, so it gets a label and its own
+          line. Grid cards keep the compact `FormulaBadge` — there it has to stay
+          scannable across many cards.
+        */}
+        {entry.formula ? <FormulaStatement className="-mt-2" formula={entry.formula} /> : null}
 
         {entry.related.length ? (
           <section>

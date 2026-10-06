@@ -73,6 +73,30 @@ export function FormulaBadge({
   );
 }
 
+/**
+ * The formula written out as a labelled line for an entry's introduction, instead of
+ * the compact chip: on a single-entry view the formula is read once, in full, right
+ * under the name, so it gets a label and real type rather than a muted micro-chip.
+ * Grid cards keep `FormulaBadge` — there the formula has to be scannable at a glance
+ * across many cards, which a sentence cannot do.
+ */
+export function FormulaStatement({
+  formula,
+  className,
+}: {
+  formula: string;
+  className?: string;
+}) {
+  return (
+    <p className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
+      <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        Formula
+      </span>
+      <span className="font-mono text-sm font-medium text-foreground">{formula}</span>
+    </p>
+  );
+}
+
 /** Small outlined tag chip used on cards and filter bars. */
 export function TagChip({
   label,
