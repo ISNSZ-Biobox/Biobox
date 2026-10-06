@@ -33,7 +33,10 @@ export default function HomePage() {
     {
       href: "/all/?sort=shuffle&seed=1",
       icon: Shuffle,
-      title: "Exam sweep",
+      title: "Shuffle the list",
+      // P2-2 — this used to read "Exam sweep", which promised a one-at-a-time pass through the
+      // deck. What it actually does is shuffle the card grid, and there is no sweep mode. The
+      // name now says what happens. (A real sweep would be a new feature, not a relabel.)
       description: `All ${entries.length} entries in a random order.`,
     },
     {

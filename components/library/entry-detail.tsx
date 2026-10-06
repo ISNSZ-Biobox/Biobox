@@ -176,7 +176,7 @@ export function EntryDetail({
           <FileText className="size-4 shrink-0 text-primary" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-medium tracking-wide text-primary uppercase">
-              Practice worksheet
+              Practice this entry
             </span>
             <span className="block font-medium">{firstWorksheet.title}</span>
           </span>
@@ -272,18 +272,37 @@ export function EntryDetail({
             </div>
           ) : null}
 
-          {/* A note must never be a dead end. */}
+          {/*
+            P1-10 — this block used to say "Practice this topic" and sit below a worksheet link
+            that said "Practice worksheet": two actions on one screen, both starting with
+            "Practice", both pointing at the worksheet area. They now say different things —
+            the link above is a specific sheet, this one is the whole library — and when a
+            worksheet for this entry already exists above, this drops to a secondary text link
+            rather than competing with it for attention.
+          */}
           <div className="mt-10 rounded-lg border border-border bg-card p-5">
-            <h2 className="text-sm font-semibold">Practice this topic</h2>
+            <h2 className="text-sm font-semibold">
+              {firstWorksheet ? "More practice" : "Practice this topic"}
+            </h2>
             <p className="measure mt-1 text-sm text-muted-foreground">
               Work through exam-style questions and worked answer keys on {entry.title}.
             </p>
-            <Button asChild className="mt-3">
-              <Link href="/resources/practice/">
-                Practice this topic
+            {firstWorksheet ? (
+              <Link
+                href="/resources/practice/"
+                className="mt-3 inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary transition-[text-decoration-thickness] hover:underline hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+              >
+                Browse all worksheets
                 <ArrowRight className="size-3.5" aria-hidden />
               </Link>
-            </Button>
+            ) : (
+              <Button asChild className="mt-3">
+                <Link href="/resources/practice/">
+                  Browse all worksheets
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
 

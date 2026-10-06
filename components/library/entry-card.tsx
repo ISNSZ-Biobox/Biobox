@@ -123,16 +123,20 @@ export function EntryCard({
           ) : null}
         </div>
 
+        {/*
+          P2-1 — the title was a `<button>` opening a dialog for molecules and a `<Link>` to a
+          page for everything else, while both cards looked identical: the same click gave two
+          different results for no visible reason. The title is now always the page link, and the
+          dialog is an explicit secondary action below, so what a click does is predictable
+          (decision P2-1, option A).
+
+          The `?entry=` deep link still works — `onOpen` still writes it — it is just no longer
+          produced by the default click.
+        */}
         <h2 className="mt-3 text-pretty">
-          {opensDialog ? (
-            <button type="button" onClick={() => onOpen(entry.slug)} className={TITLE_CLASS}>
-              {entry.title}
-            </button>
-          ) : (
-            <Link href={entry.href} className={TITLE_CLASS}>
-              {entry.title}
-            </Link>
-          )}
+          <Link href={entry.href} className={TITLE_CLASS}>
+            {entry.title}
+          </Link>
         </h2>
 
         <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{entry.summary}</p>
@@ -142,7 +146,21 @@ export function EntryCard({
             {entry.formula ? <FormulaBadge formula={entry.formula} /> : null}
             {detail ? <span className="truncate">{detail}</span> : null}
           </span>
-          <span className="relative z-10">
+          <span className="relative z-10 flex items-center gap-1">
+            {/*
+              The dialog is now opt-in (P2-1). `z-10` sits both actions above the title's stretched
+              `::after`, so clicking either does not fall through to the card link.
+            */}
+            {opensDialog ? (
+              <button
+                type="button"
+                onClick={() => onOpen(entry.slug)}
+                aria-label={`Quick look at ${entry.title}`}
+                className="inline-flex h-6 items-center rounded-[5px] px-1.5 text-micro font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+              >
+                Quick look
+              </button>
+            ) : null}
             <BookmarkButton slug={entry.slug} />
           </span>
         </div>
