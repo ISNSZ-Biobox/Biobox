@@ -104,8 +104,10 @@ export function CommandMenu({ items }: { items: SearchDoc[] }) {
         <span className="hidden truncate text-muted-foreground sm:inline">
           Search molecules, concepts, worksheets…
         </span>
-        <kbd className="ml-auto hidden rounded border border-border bg-muted px-1.5 font-sans text-[10px] font-medium text-muted-foreground md:inline-flex">
-          ⌘K
+        {/* Non-breaking space between the two characters of the shortcut: it is one token and
+            must not be split across lines. */}
+        <kbd className="ml-auto hidden rounded border border-border bg-muted px-1.5 font-sans text-micro font-medium text-muted-foreground md:inline-flex">
+          ⌘&nbsp;K
         </kbd>
       </Button>
 

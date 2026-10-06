@@ -62,7 +62,7 @@ export function toLibraryEntries(
 }
 
 const TITLE_CLASS =
-  "inline-block rounded-sm text-left text-[0.95rem] font-semibold leading-snug tracking-tight transition-colors group-hover/card:text-primary focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none after:absolute after:inset-0 after:content-['']";
+  "inline-block rounded-sm text-left text-prose font-semibold leading-snug tracking-tight transition-colors group-hover/card:text-primary focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none after:absolute after:inset-0 after:content-['']";
 
 /**
  * One library card: type badge, one unit label, optional formula/thumbnail,

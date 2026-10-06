@@ -373,7 +373,7 @@ export function LibraryView({
                       <SlidersHorizontal className="size-3.5" aria-hidden />
                       Filters
                       {activeFacetCount > 0 ? (
-                        <span className="tabular ml-0.5 rounded-full bg-primary px-1.5 text-[11px] leading-4 text-primary-foreground">
+                        <span className="tabular ml-0.5 rounded-full bg-primary px-1.5 text-micro leading-4 text-primary-foreground">
                           {activeFacetCount}
                         </span>
                       ) : null}

@@ -226,7 +226,12 @@ function Deck({ deck, bookmarkedOnly }: { deck: Flashcard[]; bookmarkedOnly: boo
             </button>
           </div>
           <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPct}%` }} />
+            {/* `scaleX` rather than `width`: only transform can be composited, so the bar no
+                longer animates a layout property on every card change. */}
+            <div
+              className="h-full origin-left rounded-full bg-primary transition-transform duration-200"
+              style={{ transform: `scaleX(${progressPct / 100})` }}
+            />
           </div>
 
           <button
@@ -247,7 +252,13 @@ function Deck({ deck, bookmarkedOnly }: { deck: Flashcard[]; bookmarkedOnly: boo
                 {card.front}
               </span>
               {flipped ? (
-                <span className="mt-5 border-t border-border pt-5 text-base leading-7 text-foreground/90">
+                /*
+                  A functional transition, not decoration: it marks the state change between
+                  "I thought of my answer" and "here is the answer", which is the core action of
+                  the whole app. It stays a one-shot entrance (no 3D flip). The global
+                  `prefers-reduced-motion` rule collapses its duration, so nothing is lost there.
+                */
+                <span className="mt-5 animate-in border-t border-border pt-5 text-base leading-7 text-foreground/90 fade-in slide-in-from-top-1 duration-200">
                   {card.back}
                 </span>
               ) : null}
@@ -270,12 +281,12 @@ function Deck({ deck, bookmarkedOnly }: { deck: Flashcard[]; bookmarkedOnly: boo
               <Button variant="outline" disabled={!flipped} onClick={() => rate(false)}>
                 <X className="size-4" aria-hidden />
                 Didn’t know
-                <kbd className="ml-1 hidden text-[10px] text-muted-foreground sm:inline">1</kbd>
+                <kbd className="ml-1 hidden text-micro text-muted-foreground sm:inline">1</kbd>
               </Button>
               <Button disabled={!flipped} onClick={() => rate(true)}>
                 <Check className="size-4" aria-hidden />
                 Knew it
-                <kbd className="ml-1 hidden text-[10px] opacity-70 sm:inline">2</kbd>
+                <kbd className="ml-1 hidden text-micro opacity-70 sm:inline">2</kbd>
               </Button>
             </div>
           </div>
