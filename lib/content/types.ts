@@ -41,7 +41,7 @@ export type Entry = {
   href: string;
 };
 
-export type { Card, EntryType, Worksheet };
+export type { EntryType, Worksheet };
 
 export type SearchDoc = {
   id: string;

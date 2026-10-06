@@ -8,7 +8,6 @@ import {
   ISSUES,
   MOLECULE_TYPES,
   UNITS,
-  labelOf,
   type TaxonomyItem,
 } from "../../content/taxonomy";
 import {
@@ -83,9 +82,7 @@ function listMdx(dir: string): string[] {
  * Raw loading
  * ------------------------------------------------------------------ */
 
-type RawEntry = Entry;
-
-function loadEntryFile(dir: string, file: string, type: EntryType): RawEntry {
+function loadEntryFile(dir: string, file: string, type: EntryType): Entry {
   const full = path.join(dir, file);
   const rel = path.relative(process.cwd(), full);
   const slug = file.replace(/\.mdx?$/, "");
@@ -143,7 +140,7 @@ function loadEntryFile(dir: string, file: string, type: EntryType): RawEntry {
   };
 }
 
-function loadEntries(): RawEntry[] {
+function loadEntries(): Entry[] {
   const load = (dir: string, type: EntryType) => {
     const full = path.join(CONTENT_ROOT, dir);
     return listMdx(full).map((f) => loadEntryFile(full, f, type));
@@ -174,16 +171,24 @@ function loadWorksheets(): Worksheet[] {
  * ------------------------------------------------------------------ */
 
 function checkIntegrity(
-  entries: RawEntry[],
+  entries: Entry[],
   worksheets: Worksheet[],
 ): string[] {
   const problems: string[] = [];
   const slugs = new Set(entries.map((e) => e.slug));
   const worksheetIds = new Set(worksheets.map((w) => w.id));
   const seenIds = new Set<string>();
+  const seenSlugs = new Set<string>();
 
   for (const entry of entries) {
     const where = entryFilePath(entry);
+
+    if (seenSlugs.has(entry.slug)) {
+      problems.push(
+        `${where}\n      slug: duplicate slug "${entry.slug}" — another entry already defines it.`,
+      );
+    }
+    seenSlugs.add(entry.slug);
 
     for (const rel of entry.related) {
       if (rel === entry.slug) {
@@ -234,14 +239,29 @@ function checkIntegrity(
  * the filesystem exactly once.
  * ------------------------------------------------------------------ */
 
-let cache: {
+/**
+ * Everything the site derives from the file tree, computed once per process.
+ * Caching the derived views — not just the raw entries — is what stops a static
+ * build from re-sorting and re-scanning the library on every route.
+ *
+ * The arrays are shared: callers must copy before mutating.
+ */
+type ContentCache = {
   entries: Entry[];
+  /** Title-sorted view — backs `getAllEntries()` and every `get*()` reader. */
+  sortedEntries: Entry[];
   bySlug: Map<string, Entry>;
   worksheets: Worksheet[];
   worksheetById: Map<string, Worksheet>;
-} | null = null;
+  units: UnitSummary[];
+  facetOptions: Record<FacetKey, FacetOption[]>;
+  navItems: { units: NavItem[]; moleculeTypes: NavItem[] };
+  searchIndex: SearchDoc[];
+};
 
-function load() {
+let cache: ContentCache | null = null;
+
+function load(): ContentCache {
   if (cache) return cache;
 
   const entries = loadEntries();
@@ -250,26 +270,35 @@ function load() {
   const problems = checkIntegrity(entries, worksheets);
   if (problems.length) throw new ContentError(problems);
 
+  const units = computeUnits(entries);
+  const facetOptions = computeFacetOptions(entries);
+
   cache = {
     entries,
+    sortedEntries: [...entries].sort((a, b) => a.title.localeCompare(b.title)),
     bySlug: new Map(entries.map((e) => [e.slug, e])),
     worksheets,
     worksheetById: new Map(worksheets.map((w) => [w.id, w])),
+    units,
+    facetOptions,
+    navItems: computeNavItems(units, facetOptions),
+    searchIndex: computeSearchIndex(entries, worksheets),
   };
   return cache;
 }
 
-/** Run every check without touching the memoized cache. Used by `pnpm validate:content`. */
+/**
+ * Run every check and warm the module cache. Used by `pnpm validate:content`,
+ * so the script's later reads are cache hits rather than a second full pass
+ * over the filesystem.
+ */
 export function validateContent(): { entries: number; worksheets: number } {
-  const entries = loadEntries();
-  const worksheets = loadWorksheets();
-  const problems = checkIntegrity(entries, worksheets);
-  if (problems.length) throw new ContentError(problems);
+  const { entries, worksheets } = load();
   return { entries: entries.length, worksheets: worksheets.length };
 }
 
 export function getAllEntries(): Entry[] {
-  return [...load().entries].sort((a, b) => a.title.localeCompare(b.title));
+  return load().sortedEntries;
 }
 
 export function getMolecules(): Entry[] {
@@ -297,10 +326,6 @@ export function getEntriesBySlugs(slugs: string[]): Entry[] {
 
 export function getEntriesByUnit(unitId: string): Entry[] {
   return getAllEntries().filter((e) => e.unit === unitId);
-}
-
-export function isMolecule(entry: Entry): boolean {
-  return entry.type === "molecule";
 }
 
 export function getWorksheets(): Worksheet[] {
@@ -343,15 +368,26 @@ export type FacetKey =
   | "functions"
   | "issue";
 
+/** Count entries per unit id in a single pass over the library. */
+function unitCounts(entries: Entry[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const entry of entries) counts.set(entry.unit, (counts.get(entry.unit) ?? 0) + 1);
+  return counts;
+}
+
 /** Every unit in taxonomy order, with the number of entries assigned to it. */
-export function getUnits(): UnitSummary[] {
-  const entries = load().entries;
+function computeUnits(entries: Entry[]): UnitSummary[] {
+  const counts = unitCounts(entries);
   return UNITS.map((unit) => ({
     id: unit.id,
     label: unit.label,
-    count: entries.filter((e) => e.unit === unit.id).length,
+    count: counts.get(unit.id) ?? 0,
     href: `/units/${unit.id}/`,
   }));
+}
+
+export function getUnits(): UnitSummary[] {
+  return load().units;
 }
 
 /** Taxonomy order, but only the values that at least one entry actually uses. */
@@ -376,9 +412,7 @@ function usedFacets(
  * The values worth offering as a filter, per facet. Anything unused is dropped,
  * so a filter bar never shows a dead end.
  */
-export function getFacetOptions(): Record<FacetKey, FacetOption[]> {
-  const entries = load().entries;
-
+function computeFacetOptions(entries: Entry[]): Record<FacetKey, FacetOption[]> {
   return {
     unit: usedFacets(entries, UNITS, (e) => [e.unit]),
     category: usedFacets(entries, CATEGORIES, (e) => (e.category ? [e.category] : [])),
@@ -390,9 +424,21 @@ export function getFacetOptions(): Record<FacetKey, FacetOption[]> {
   };
 }
 
+export function getFacetOptions(): Record<FacetKey, FacetOption[]> {
+  return load().facetOptions;
+}
+
+/** `labelOf` inside a loop is a linear scan; a Map keeps the build O(entries). */
+function labelMap(list: readonly TaxonomyItem[]): Map<string, string> {
+  return new Map(list.map((item) => [item.id, item.label]));
+}
+
 /** Flat search index handed to the client command palette at build time. */
-export function getSearchIndex(): SearchDoc[] {
-  const { entries, worksheets } = load();
+function computeSearchIndex(entries: Entry[], worksheets: Worksheet[]): SearchDoc[] {
+  const units = labelMap(UNITS);
+  const categories = labelMap(CATEGORIES);
+  const moleculeTypes = labelMap(MOLECULE_TYPES);
+  const issues = labelMap(ISSUES);
 
   const entryDocs: SearchDoc[] = entries.map((e) => ({
     id: e.slug,
@@ -403,10 +449,10 @@ export function getSearchIndex(): SearchDoc[] {
       e.title,
       ...e.aliases,
       ...e.tags,
-      labelOf(UNITS, e.unit) ?? "",
-      labelOf(CATEGORIES, e.category) ?? "",
-      labelOf(MOLECULE_TYPES, e.moleculeType) ?? "",
-      labelOf(ISSUES, e.issue) ?? "",
+      units.get(e.unit) ?? e.unit,
+      e.category ? (categories.get(e.category) ?? e.category) : "",
+      e.moleculeType ? (moleculeTypes.get(e.moleculeType) ?? e.moleculeType) : "",
+      e.issue ? (issues.get(e.issue) ?? e.issue) : "",
       e.summary,
     ]
       .join(" ")
@@ -426,6 +472,10 @@ export function getSearchIndex(): SearchDoc[] {
   return [...entryDocs, ...worksheetDocs];
 }
 
+export function getSearchIndex(): SearchDoc[] {
+  return load().searchIndex;
+}
+
 /* ------------------------------------------------------------------ *
  * Sidebar navigation model
  * ------------------------------------------------------------------ */
@@ -439,20 +489,27 @@ export type NavItem = {
 };
 
 /** The sidebar's two browsable axes: topic units, then molecule types. */
-export function getNavItems(): { units: NavItem[]; moleculeTypes: NavItem[] } {
-  const units = getUnits().map((unit) => ({
+function computeNavItems(
+  units: UnitSummary[],
+  facetOptions: Record<FacetKey, FacetOption[]>,
+): { units: NavItem[]; moleculeTypes: NavItem[] } {
+  const navUnits = units.map((unit) => ({
     id: unit.id,
     label: unit.label,
     href: unit.href,
     count: unit.count,
   }));
 
-  const moleculeTypes = getFacetOptions().moleculeType.map((type) => ({
+  const moleculeTypes = facetOptions.moleculeType.map((type) => ({
     id: type.id,
     label: type.label,
     href: `/molecules/?mtype=${encodeURIComponent(type.id)}`,
     count: type.count,
   }));
 
-  return { units, moleculeTypes };
+  return { units: navUnits, moleculeTypes };
+}
+
+export function getNavItems(): { units: NavItem[]; moleculeTypes: NavItem[] } {
+  return load().navItems;
 }

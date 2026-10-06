@@ -34,10 +34,15 @@ const TYPE_LABELS: Record<Entry["type"], string> = {
 const MDX_ELEMENT = /<(Figure|Step)\b([^>]*?)\/?>/g;
 
 /** Read one JSX attribute (`name="…"`, `name='…'`) out of an open-tag match. */
+const ATTR_PATTERNS = new Map<string, RegExp>();
+
 function attr(attributes: string, name: string): string | undefined {
-  const match = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(
-    attributes,
-  );
+  let pattern = ATTR_PATTERNS.get(name);
+  if (!pattern) {
+    pattern = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`);
+    ATTR_PATTERNS.set(name, pattern);
+  }
+  const match = pattern.exec(attributes);
   return match?.[1] ?? match?.[2];
 }
 
@@ -87,6 +92,7 @@ function checkImages(entry: Entry): string[] {
 /** Advisory checks — printed, never fatal. */
 function collectWarnings(entries: Entry[]): string[] {
   const warnings: string[] = [];
+  const linked = new Set<string>();
 
   for (const entry of entries) {
     const where = entryFilePath(entry);
@@ -112,13 +118,11 @@ function collectWarnings(entries: Entry[]): string[] {
     if (!entry.summary.endsWith(".") && entry.summary.length > 60) {
       warnings.push(`${where} — \`summary\` does not end with a full stop.`);
     }
+
+    for (const id of entry.worksheets) linked.add(id);
   }
 
   // Orphan check: a worksheet nothing links to is invisible except on its own page.
-  const linked = new Set<string>();
-  for (const entry of entries) {
-    for (const id of entry.worksheets) linked.add(id);
-  }
   for (const worksheet of getWorksheets()) {
     if (!linked.has(worksheet.id)) {
       warnings.push(
