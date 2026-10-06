@@ -88,12 +88,8 @@ export function WorksheetLink({ id }: { id: string }) {
       className="my-4 flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm no-underline transition-colors hover:border-primary/40 hover:bg-accent"
     >
       <FileText className="size-4 shrink-0 text-primary" aria-hidden />
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium text-foreground">{worksheet.title}</span>
-        <span className="block truncate text-muted-foreground">
-          {worksheet.description}
-        </span>
-      </span>
+      {/* Title only — see the same row in `molecule-dialog.tsx`. */}
+      <span className="min-w-0 flex-1 font-medium text-foreground">{worksheet.title}</span>
       <span className="shrink-0 text-xs font-medium text-primary">Open</span>
     </Link>
   );

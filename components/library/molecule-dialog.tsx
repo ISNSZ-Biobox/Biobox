@@ -110,12 +110,9 @@ export function MoleculeDialog({
                     className="flex items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:border-primary/40 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
                   >
                     <FileText className="size-4 shrink-0 text-primary" aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{worksheet.title}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {worksheet.description}
-                      </span>
-                    </span>
+                    {/* Title only: the description is long enough to widen this row past the
+                        popup, and the worksheet name already says what it is. */}
+                    <span className="min-w-0 flex-1 font-medium">{worksheet.title}</span>
                     <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                   </Link>
                 </li>
