@@ -38,7 +38,7 @@ export function Step({ title, image, alt, children, step = 1 }: StepProps) {
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-        <div className="mt-1 text-[0.95rem] leading-7 [&>p]:my-3 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+        <div className="mt-1 text-prose [&>p]:my-3 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
           {children}
         </div>
         {image ? (

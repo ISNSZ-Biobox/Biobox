@@ -114,7 +114,18 @@ export function EntryDetail({
   ].filter((value): value is string => Boolean(value));
 
   return (
-    <div id="top" className="pb-6">
+    /*
+      One reading measure for the whole page. The prose column and the `xl` table of
+      contents share `max-w-4xl`, so at `xl` the prose column fills its side of the flex row
+      (≈62 characters at the prose size, inside the 45–75 target) and sits exactly one
+      `gap-10` from the TOC — previously the column was ~890px while the prose only used
+      ~650px, leaving a ~240px dead band between text and TOC.
+
+      The width lives here rather than on the article row because the `h1`, the badges and
+      the worksheet band sit above the two-column row; constraining only the row would leave
+      them full-width and visibly out of step with the prose.
+    */
+    <div id="top" className="mx-auto max-w-4xl pb-6">
       <Link
         href={back.href}
         className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"

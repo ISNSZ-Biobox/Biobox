@@ -137,7 +137,7 @@ export async function MDXContent({
   className?: string;
 }) {
   return (
-    <div className={cn("measure text-[0.95rem]", className)}>
+    <div className={cn("measure text-prose", className)}>
       <MDXRemote
         source={source}
         components={components}
