@@ -453,6 +453,9 @@ function computeSearchIndex(entries: Entry[], worksheets: Worksheet[]): SearchDo
       e.category ? (categories.get(e.category) ?? e.category) : "",
       e.moleculeType ? (moleculeTypes.get(e.moleculeType) ?? e.moleculeType) : "",
       e.issue ? (issues.get(e.issue) ?? e.issue) : "",
+      // Same reason as the browse-page haystack in `library-view.tsx`: a formula the
+      // reader can see is a formula they must be able to search for.
+      e.formula ?? "",
       e.summary,
     ]
       .join(" ")

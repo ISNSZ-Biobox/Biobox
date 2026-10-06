@@ -225,6 +225,11 @@ export function LibraryView({
             ...entry.aliases,
             ...entry.tags,
             ...FACETS.flatMap((f) => f.read(entry).map((id) => labelFor(f.param, id))),
+            // The formula is a search target, not just a label: a reader who has just
+            // read `C10H16N5O13P3` should be able to look it up. Matching is substring
+            // and case-insensitive, so `c10h16` hits too. `?? ""` because an absent
+            // optional field would otherwise join as the literal "undefined".
+            entry.formula ?? "",
             entry.summary,
           ]
             .join(" ")

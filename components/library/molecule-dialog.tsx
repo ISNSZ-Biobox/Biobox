@@ -59,11 +59,13 @@ export function MoleculeDialog({
   return (
     <Dialog open onOpenChange={onOpenChange}>
       {/*
-        `90dvh`, not `85`: the popup holds the whole summary, the aliases and the formula
-        row, and at 375x568 the content needs 490px. A lower cap only bites on screens
-        shorter than ~577px — on any taller screen the dialog is content-sized anyway.
+        `95dvh`: the popup holds the whole summary, the aliases and the formula row, and at
+        320x568 (the narrowest, shortest combination still worth supporting) that content
+        needs 529px. 95% of 568 is 540, so it fits without a scrollbar; anything lower left
+        the last line below the fold. The cap only bites on screens shorter than ~557px —
+        on any taller screen the dialog is content-sized anyway.
       */}
-      <DialogContent className="max-h-[90dvh] gap-4 overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[95dvh] gap-4 overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2">
             <EntryTypeBadge type={entry.type} />
