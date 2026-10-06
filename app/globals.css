@@ -209,6 +209,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+  Horizontal scroll without a visible bar. Used by the browse filter bar on narrow screens,
+  where the controls scroll sideways on one line instead of wrapping into three or four rows.
+*/
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
