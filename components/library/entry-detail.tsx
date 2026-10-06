@@ -153,12 +153,18 @@ export function EntryDetail({
       </div>
 
       {entry.image ? (
+        /*
+          A4 — explicit 2:1 box so the hero cannot shift the page as it loads; `h-auto` lets the
+          intrinsic ratio set the height once known.
+        */
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={entry.image}
           alt={entry.title}
           loading="lazy"
-          className="mt-6 w-full max-w-2xl rounded-lg border border-border bg-card"
+          width={1200}
+          height={600}
+          className="mt-6 h-auto w-full max-w-2xl rounded-lg border border-border bg-card"
         />
       ) : null}
 

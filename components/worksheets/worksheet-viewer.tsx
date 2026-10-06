@@ -46,7 +46,7 @@ function LoadFailure({
 }) {
   return (
     <Alert variant="destructive" className="my-4">
-      <AlertTriangle />
+      <AlertTriangle aria-hidden />
       <AlertTitle>This worksheet could not be displayed</AlertTitle>
       <AlertDescription>
         {message ? <p>{message}</p> : null}
@@ -128,7 +128,7 @@ export function WorksheetViewer({ worksheet }: { worksheet: Worksheet }) {
             disabled={page <= 1}
             onClick={() => setPage((current) => Math.max(1, current - 1))}
           >
-            <ChevronLeft />
+            <ChevronLeft aria-hidden />
           </Button>
           <span className="tabular px-1 text-xs text-muted-foreground">
             {page} / {numPages || "…"}
@@ -140,7 +140,7 @@ export function WorksheetViewer({ worksheet }: { worksheet: Worksheet }) {
             disabled={numPages === 0 || page >= numPages}
             onClick={() => setPage((current) => Math.min(numPages, current + 1))}
           >
-            <ChevronRight />
+            <ChevronRight aria-hidden />
           </Button>
         </div>
 
@@ -152,7 +152,7 @@ export function WorksheetViewer({ worksheet }: { worksheet: Worksheet }) {
             disabled={scale <= MIN_SCALE}
             onClick={() => zoomBy(-SCALE_STEP)}
           >
-            <ZoomOut />
+            <ZoomOut aria-hidden />
           </Button>
           <span className="tabular w-11 text-center text-xs text-muted-foreground">
             {Math.round(scale * 100)}%
@@ -164,7 +164,7 @@ export function WorksheetViewer({ worksheet }: { worksheet: Worksheet }) {
             disabled={scale >= MAX_SCALE}
             onClick={() => zoomBy(SCALE_STEP)}
           >
-            <ZoomIn />
+            <ZoomIn aria-hidden />
           </Button>
         </div>
 
@@ -174,7 +174,7 @@ export function WorksheetViewer({ worksheet }: { worksheet: Worksheet }) {
           aria-pressed={fitWidth}
           onClick={() => setFitWidth((current) => !current)}
         >
-          <Maximize2 />
+          <Maximize2 aria-hidden />
           Fit width
         </Button>
 
@@ -185,7 +185,7 @@ export function WorksheetViewer({ worksheet }: { worksheet: Worksheet }) {
             aria-pressed={showAnswers}
             onClick={toggleAnswers}
           >
-            <FileCheck2 />
+            <FileCheck2 aria-hidden />
             {showAnswers ? "Back to questions" : "Answer key"}
           </Button>
         ) : null}

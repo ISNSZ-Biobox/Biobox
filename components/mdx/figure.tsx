@@ -68,10 +68,13 @@ export function Figure({
           <DialogDescription className="text-center">
             {caption ?? alt}
           </DialogDescription>
+          {/* A5 — the dialog copy receives the same intrinsic box as the inline image above. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
             alt={alt}
+            width={width}
+            height={height}
             className="max-h-[70vh] w-full rounded-lg border border-border bg-card object-contain"
           />
           {credit ? (

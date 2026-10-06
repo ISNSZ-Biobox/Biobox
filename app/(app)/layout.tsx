@@ -12,6 +12,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
+        {/*
+          Skip link (A1). It is the first focusable thing in the shell and is visually hidden
+          until focused, so a keyboard user can jump past the sidebar and header straight to the
+          page content. `#main` is the target — nothing in the repo pointed at one before.
+        */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
         <SiteHeader searchItems={searchItems} />
         {/*
           The gutter is `--page-px` (1rem / 1.5rem / 2rem across the breakpoints) rather than a
@@ -19,7 +30,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           exactly: `library-view.tsx` cancels it with `margin-inline: calc(var(--page-px) * -1)`.
           Keeping the gutter in one variable is what stops those two files drifting apart.
         */}
-        <main className="flex-1 px-[var(--page-px)] py-6">
+        <main id="main" className="flex-1 px-[var(--page-px)] py-6">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </SidebarInset>

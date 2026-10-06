@@ -19,7 +19,7 @@ export function LegacyPracticeRedirect() {
       Practice has moved.{" "}
       <Link
         href={target}
-        className="rounded-sm text-primary underline transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+        className="rounded-sm text-primary underline transition-[text-decoration-thickness] hover:decoration-2 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
       >
         Go to Practice
       </Link>

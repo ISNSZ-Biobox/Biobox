@@ -99,11 +99,18 @@ export function EntryCard({
       )}
     >
       {entry.image ? (
+        /*
+          A3 — `width`/`height` give the browser the intrinsic 16:9 box, so the card height is
+          reserved before the bytes arrive. `loading="lazy"` keeps below-fold cards cheap; the
+          image is decorative here (the title sits right below it), hence the empty `alt`.
+        */
         // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer
         <img
           src={entry.image}
           alt=""
           loading="lazy"
+          width={1600}
+          height={900}
           className="aspect-[16/9] w-full border-b border-border object-cover"
         />
       ) : null}

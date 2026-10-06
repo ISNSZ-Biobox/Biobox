@@ -43,11 +43,14 @@ export function Step({ title, image, alt, children, step = 1 }: StepProps) {
         </div>
         {image ? (
           <figure className="mt-3">
+            {/* A6 — 3:2 box, matching how the step diagrams are authored. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
               alt={alt ?? ""}
               loading="lazy"
+              width={1200}
+              height={800}
               className="w-full max-w-xl rounded-lg border border-border bg-card"
             />
           </figure>
