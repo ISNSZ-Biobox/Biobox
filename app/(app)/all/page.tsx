@@ -4,6 +4,7 @@ import { getAllEntries, getWorksheets } from "@/lib/content/load";
 import { toLibraryEntries } from "@/components/library/entry-card";
 import { EntryGridSkeleton } from "@/components/library/entry-grid";
 import { LibraryView } from "@/components/library/library-view";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "All entries",
@@ -16,14 +17,11 @@ export default function AllEntriesPage() {
   const entries = getAllEntries();
 
   return (
-    <div className="pb-6">
-      <header className="pb-4">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">All entries</h1>
-        <p className="measure mt-1 text-sm text-muted-foreground">
-          Every molecule, concept and case study in one list. Search titles, aliases and
-          summaries, or narrow the list by type.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="All entries"
+        description="Every molecule, concept and case study in one list. Search titles, aliases and summaries, or narrow the list by type."
+      />
 
       {/* Suspense is required: the view reads `useSearchParams()` and this export is static. */}
       <Suspense fallback={<EntryGridSkeleton />}>

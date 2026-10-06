@@ -17,10 +17,10 @@ export default function NotFound() {
       <div className="flex size-12 items-center justify-center rounded-4xl bg-muted">
         <Compass className="size-6 text-muted-foreground" aria-hidden />
       </div>
-      <h1 className="font-heading text-2xl font-semibold tracking-tight">
+      <h1 className="font-heading text-2xl font-semibold tracking-tight text-pretty">
         This page does not exist
       </h1>
-      <p className="measure text-sm text-muted-foreground">
+      <p className="measure text-muted-foreground">
         The link may be out of date, or the entry may have been renamed since it
         was bookmarked. Neither is a dead end.
       </p>

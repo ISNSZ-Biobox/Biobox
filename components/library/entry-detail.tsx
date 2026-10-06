@@ -145,7 +145,7 @@ export function EntryDetail({
         ) : null}
       </div>
 
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{entry.title}</h1>
+      <h1 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-pretty sm:text-3xl">{entry.title}</h1>
       <p className="measure mt-2 text-muted-foreground">{entry.summary}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getEntriesByUnit, getUnits } from "@/lib/content/load";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Units",
@@ -12,14 +13,11 @@ export default function UnitsPage() {
   const units = getUnits();
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Units</h1>
-        <p className="measure text-muted-foreground">
-          Pick a unit to see every concept, molecule and case study in it, or to start flashcards
-          for just that unit.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="Units"
+        description="Pick a unit to see every concept, molecule and case study in it, or to start flashcards for just that unit."
+      />
 
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {units.map((unit) => {

@@ -8,6 +8,7 @@ import { getAllEntries, getEntriesByUnit, getUnits, getWorksheets } from "@/lib/
 import { toLibraryEntries } from "@/components/library/entry-card";
 import { EntryGridSkeleton } from "@/components/library/entry-grid";
 import { LibraryView } from "@/components/library/library-view";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const dynamicParams = false;
 
@@ -35,7 +36,7 @@ export default async function UnitPage({ params }: { params: Promise<{ unit: str
   const entries = getEntriesByUnit(found.id);
 
   return (
-    <div className="pb-6">
+    <div className="space-y-6 pb-6">
       <Link
         href="/units/"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -44,22 +45,20 @@ export default async function UnitPage({ params }: { params: Promise<{ unit: str
         All units
       </Link>
 
-      <header className="flex flex-col gap-3 pt-3 pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{found.label}</h1>
-          <p className="measure mt-1 text-sm text-muted-foreground">
-            Everything in this unit. Work through it card by card, or test yourself with flashcards.
-          </p>
-        </div>
-        {entries.length > 0 ? (
-          <Button asChild>
-            <Link href={`/flashcards/?unit=${found.id}`}>
-              <Sparkles className="size-4" aria-hidden />
-              Flashcards for this unit
-            </Link>
-          </Button>
-        ) : null}
-      </header>
+      <PageHeader
+        title={found.label}
+        description="Everything in this unit. Work through it card by card, or test yourself with flashcards."
+        actions={
+          entries.length > 0 ? (
+            <Button asChild>
+              <Link href={`/flashcards/?unit=${found.id}`}>
+                <Sparkles className="size-4" aria-hidden />
+                Flashcards for this unit
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
 
       <Suspense fallback={<EntryGridSkeleton />}>
         <LibraryView

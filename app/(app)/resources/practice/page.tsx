@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PracticeBrowser } from "@/components/worksheets/practice-browser";
 import { WorksheetCard } from "@/components/worksheets/worksheet-card";
 import { getWorksheets } from "@/lib/content/load";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Practice",
@@ -14,16 +15,11 @@ export default function PracticePage() {
   const worksheets = getWorksheets();
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-          Practice
-        </h1>
-        <p className="measure text-muted-foreground">
-          Printable question sets. Open one in the viewer to work through it here,
-          or download the PDF and print it.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="Practice"
+        description="Printable question sets. Open one in the viewer to work through it here, or download the PDF and print it."
+      />
 
       <section aria-labelledby="worksheet-library" className="space-y-3">
         <h2

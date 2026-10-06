@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, CircleHelp, Mail } from "lucide-react";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -18,13 +19,11 @@ const HOW_IT_WORKS = [
 
 export default function ContactPage() {
   return (
-    <div className="space-y-10">
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Contact</h1>
-        <p className="measure text-muted-foreground">
-          Found a mistake, or want a topic added? Let the team know.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="Contact"
+        description="Found a mistake, or want a topic added? Let the team know."
+      />
 
       <ul className="grid max-w-3xl gap-4 sm:grid-cols-2">
         <li>

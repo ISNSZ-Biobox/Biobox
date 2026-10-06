@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ExternalLink, Newspaper, NotebookPen } from "lucide-react";
 import { getWorksheets } from "@/lib/content/load";
+import { PageHeader } from "@/components/app-shell/page-header";
 
 export const metadata: Metadata = {
   title: "Resources",
@@ -59,13 +60,11 @@ export default function ResourcesPage() {
   const worksheetCount = getWorksheets().length;
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">Resources</h1>
-        <p className="measure text-muted-foreground">
-          Material for practising and for exploring beyond the library.
-        </p>
-      </header>
+    <div className="space-y-6 pb-6">
+      <PageHeader
+        title="Resources"
+        description="Material for practising and for exploring beyond the library."
+      />
 
       <section aria-labelledby="res-practice" className="space-y-3">
         <SectionHeading id="res-practice" icon={NotebookPen}>

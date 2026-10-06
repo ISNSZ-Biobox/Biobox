@@ -58,7 +58,7 @@ export default function HomePage() {
     <div className="space-y-12 pb-6">
       <section className="space-y-5 pt-2 sm:pt-6">
         <div className="space-y-2">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-pretty sm:text-4xl">
             What are you reviewing today?
           </h1>
           <p className="measure text-muted-foreground">
@@ -72,7 +72,7 @@ export default function HomePage() {
         <h2 id="home-actions" className="sr-only">
           Ways to review
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {actions.map(({ href, icon: Icon, title, description }) => (
             <li key={href}>
               <Link
@@ -112,14 +112,16 @@ export default function HomePage() {
               <ArrowRight className="size-3.5" aria-hidden />
             </Link>
           </div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {/* Card gap is `gap-4` and the widest step is 4 columns: at 6 columns each cell was
+              ~176px, which truncated the longest unit label ("Molecular Biology"). */}
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {units.map((unit) => (
               <li key={unit.id}>
                 <Link
                   href={unit.href}
                   className="flex h-full flex-col rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40 hover:bg-accent/40"
                 >
-                  <span className="truncate font-medium">{unit.label}</span>
+                  <span className="font-medium">{unit.label}</span>
                   <span className="tabular text-xs text-muted-foreground">
                     {unit.count} {unit.count === 1 ? "entry" : "entries"}
                   </span>
