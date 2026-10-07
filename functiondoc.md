@@ -6,8 +6,7 @@ that way, how it looks, and how to run and maintain it.
 - **Audience:** whoever maintains this project next (most likely you, in six months).
 - **Companion documents:** `README.md` (short getting-started), `CONTRIBUTING.md` (the
   content-writing workflow for non-developers), `content/AI_PROMPT.md` (the ready-to-paste
-  AI drafting prompt), `.pi/plan/bio-review-library-shadcn-ui-static-site-molecules-concepts-pdf-20261006-1200.md`
-  (the original approved design decisions and interview log).
+  AI drafting prompt).
 - **Status:** implemented and verified. Every claim marked *verified* below was checked by
   running it; claims that were not are marked explicitly.
 

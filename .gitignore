@@ -42,3 +42,9 @@ yarn-error.log*
 /public/pdf.worker.min.mjs
 /public/standard_fonts/
 /public/wasm/
+
+# working notes — agent planning logs and one-off audits. Kept on this machine only:
+# they document how the site got here, not how to build or run it.
+/.pi/
+/UI-UX-OPTIMIZATION.md
+/BACKEND-OPTIMIZATION.md

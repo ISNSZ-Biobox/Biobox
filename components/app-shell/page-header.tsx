@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  *   are all base size here, so an intro reads at the same size as the prose it introduces.
  *
  * The header itself carries no bottom margin: the page root's own section gap spaces it from
- * whatever follows (see the spacing rhythm in `UI-UX-OPTIMIZATION.md`, P1-2).
+ * whatever follows.
  */
 export function PageHeader({
   title,
