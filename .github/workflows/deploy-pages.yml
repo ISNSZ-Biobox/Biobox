@@ -1,0 +1,76 @@
+# Publishes the exported site to the organisation's Pages repository.
+#
+# The target is `ISNSZ-Biobox/ISNSZ-Biobox.github.io`, which GitHub Pages serves at the
+# organisation root (`https://isnsz-biobox.github.io/`). The export is pushed there rather
+# than served from this repository, so the site never needs a `basePath` rewrite: it is
+# delivered exactly as it is built and tested locally.
+#
+# Writing to a *different* repository is something `GITHUB_TOKEN` cannot do, so this uses a
+# deploy key: an SSH keypair whose public half is registered on the Pages repository with
+# write access, and whose private half is the `PAGES_DEPLOY_KEY` secret here. Rotate it by
+# replacing both halves.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [biobox-nextjs]
+  workflow_dispatch:
+
+# Read-only on purpose: the push below authenticates with the deploy key, not this token.
+permissions:
+  contents: read
+
+# One publish at a time — a newer push supersedes a build still in flight.
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The pnpm version comes from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The project's own gate: content schema, types, lint, build. A site that fails any of
+      # them is not published, so the live copy is never the broken one.
+      - run: pnpm check
+
+      # Pages serves this branch's root, and the push below replaces the branch wholesale,
+      # so the licence and the Pages README have to travel with the export.
+      - name: Add the licence and the Pages README to the export
+        run: |
+          cp LICENSE out/LICENSE
+          cp LICENSE-CONTENT out/LICENSE-CONTENT
+          cp deploy/pages/README.md out/README.md
+
+      - name: Push the export to ISNSZ-Biobox.github.io
+        env:
+          PAGES_DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$PAGES_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+
+          cd out
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish ${GITHUB_SHA::7} from ${GITHUB_REF_NAME}"
+          git remote add origin git@github.com:ISNSZ-Biobox/ISNSZ-Biobox.github.io.git
+
+          # The branch is generated output, not history. Replacing it keeps the repository
+          # from growing a commit per build, and drops files the build no longer emits.
+          git push --force origin main

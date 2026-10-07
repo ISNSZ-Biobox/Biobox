@@ -286,9 +286,15 @@ scripts/                     validate-content, new-entry, make-sample-pdf, sync-
 `pnpm build` emits a fully static `out/`. Deploy that directory anywhere.
 
 - **Vercel / Netlify** — zero config; the build command is `pnpm build`, output `out`.
-- **GitHub Pages** — works at a user/org root site with no changes. For a *project* page
-  served from `/<repo>/`, set `basePath` and `assetPrefix` in `next.config.ts` and change
-  the pdf.js `workerSrc` to include the prefix.
+- **GitHub Pages, this project's setup** — every push to `biobox-nextjs` publishes the site
+  to [`ISNSZ-Biobox.github.io`](https://github.com/ISNSZ-Biobox/ISNSZ-Biobox.github.io) at
+  <https://isnsz-biobox.github.io/>. `.github/workflows/deploy-pages.yml` builds, runs the
+  full `pnpm check` gate, and pushes the export there; the Pages repository holds generated
+  output only. Authenticating that cross-repository push needs a deploy key — see the
+  workflow's header comment.
+- **Anywhere else static** — `pnpm build`, then upload `out/`. Root-path hosting needs no
+  config change. For a *project* page served from `/<repo>/`, set `basePath` and
+  `assetPrefix` in `next.config.ts` and change the pdf.js `workerSrc` to include the prefix.
 
 ---
 
@@ -296,3 +302,11 @@ scripts/                     validate-content, new-entry, make-sample-pdf, sync-
 
 Nothing in this app verifies biology. The seed entries are written to be correct and are
 intended as scaffolding to replace, but **you own the accuracy of anything you write**.
+
+---
+
+## Licence
+
+- **Code** — MIT (`LICENSE`). Use it, change it, ship it; keep the copyright notice.
+- **Content** — CC BY 4.0 (`LICENSE-CONTENT`): the biology entries, the worksheet PDFs and
+  the prose of the site. Reuse and adapt freely, including commercially, with attribution.
