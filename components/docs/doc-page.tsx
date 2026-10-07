@@ -92,8 +92,7 @@ export function DocPageView({
           ) : null}
         </div>
 
-        {/* Two names: a docs page is long reference prose read section by section. */}
-        {headings.length ? <TableOfContents headings={headings} maxMarked={2} /> : null}
+        {headings.length ? <TableOfContents headings={headings} /> : null}
       </div>
     </div>
   );

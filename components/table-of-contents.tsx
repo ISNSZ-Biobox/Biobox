@@ -20,15 +20,14 @@ import type { Heading } from "@/lib/headings";
   work with JavaScript off; the marking is the only enhancement.
 */
 
-/** A section has to show at least a line of text to count as being on screen. */
-const MIN_VISIBLE_PX = 24;
-
 /**
- * The ids of the sections to mark: the section the reader is on, plus at most one neighbour —
- * never more than `maxMarked`. Three names nothing. The rail answers one question, "where am
- * I?", and a rail that answers with three sections has stopped separating the one being read
- * from the ones merely passing through; on a window tall enough to show half the page it lights
- * up end to end.
+ * The id of the section to mark: where the reader is, and nothing else.
+ *
+ * One name, never two. The rail answers one question — "where am I?" — and a rail that names
+ * two sections stops separating the one being read from the one merely next in line. On a
+ * window tall enough to show half the page that second name lights up most of the list, and
+ * the reader has to work out which of the marked rows is theirs. One name is also what the
+ * entry pages show, so every page that carries this rail reads the same way.
  *
  * Which section that is, in priority order:
  *
@@ -38,21 +37,9 @@ const MIN_VISIBLE_PX = 24;
  * 2. At the foot of a page that scrolls, the last section. The reader has read to the end, and
  *    the last section's heading is usually just below the reading line while its body is on
  *    screen, so the reading line would name the section above it.
- * 3. Otherwise, the section the reading line — the middle of the screen — falls in. That is
- *    the middle the reference band (`30%..70%`) is built around.
- *
- * The second slot goes to the next section when it shows a readable slice, because that is the
- * one the reader is heading into; only when there is no next section does the previous one get
- * it. Adjacent rows are also what lets the rail segment stay continuous, which is why the slot is
- * a neighbour rather than any other section.
- *
- * The two surfaces that share this component do not ask for the same number of names, so the cap
- * is an argument rather than a constant. The docs view asks for two: a long reference page is
- * read section by section, and naming the section being entered alongside the one being read is
- * what the reference rail does. The entry view asks for one: the rail marks where the reader is,
- * and nothing else.
+ * 3. Otherwise, the section the reading line — the middle of the screen — falls in.
  */
-function useMarkedHeadings(headings: Heading[], maxMarked: number): string[] {
+function useMarkedHeadings(headings: Heading[]): string[] {
   const [marked, setMarked] = useState<string[]>(() => (headings[0] ? [headings[0].id] : []));
 
   /* The section named by the URL fragment — a TOC click or a deep link. State rather than a
@@ -118,8 +105,6 @@ function useMarkedHeadings(headings: Heading[], maxMarked: number): string[] {
       const endOf = (index: number) => present[index + 1]?.start ?? Number.POSITIVE_INFINITY;
       const shows = (index: number) =>
         Math.max(0, Math.min(endOf(index), viewport) - Math.max(present[index].start, 0));
-      const readable = (index: number) =>
-        index >= 0 && index < present.length && shows(index) >= Math.min(MIN_VISIBLE_PX, endOf(index) - present[index].start);
 
       const readingLine = viewport / 2;
       let current = 0;
@@ -146,10 +131,6 @@ function useMarkedHeadings(headings: Heading[], maxMarked: number): string[] {
       }
 
       const next = [present[current].id];
-      if (maxMarked > 1) {
-        if (readable(current + 1)) next.push(present[current + 1].id);
-        else if (readable(current - 1)) next.push(present[current - 1].id);
-      }
 
       setMarked((previous) => (previous.join() === next.join() ? previous : next));
     };
@@ -167,23 +148,13 @@ function useMarkedHeadings(headings: Heading[], maxMarked: number): string[] {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [headings, requested, maxMarked]);
+  }, [headings, requested]);
 
   return marked;
 }
 
-export function TableOfContents({
-  headings,
-  maxMarked = 1,
-}: {
-  headings: Heading[];
-  /**
-   * How many rows the rail may mark at once — see `useMarkedHeadings`. The docs view asks for
-   * two; the entry view keeps the default, one.
-   */
-  maxMarked?: number;
-}) {
-  const marked = useMarkedHeadings(headings, maxMarked);
+export function TableOfContents({ headings }: { headings: Heading[] }) {
+  const marked = useMarkedHeadings(headings);
   const isMarked = (id: string) => marked.includes(id);
   return (
     <>
@@ -226,9 +197,9 @@ export function TableOfContents({
             {headings.map((heading) => (
               <li key={heading.id}>
                 {/*
-                  The marker is the row's own left border, drawn over the rail via `-ml-px` — one
-                  element per row rather than a single element moved around, so two adjacent
-                  marked rows join into one segment without any measuring or arithmetic.
+                  The marker is the row's own left border, drawn over the rail via `-ml-px`:
+                  one element per row rather than a single element moved around, so nothing
+                  has to measure rows to place it.
                 */}
                 <a
                   href={`#${heading.id}`}
