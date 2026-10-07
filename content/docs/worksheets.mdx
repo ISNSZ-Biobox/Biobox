@@ -1,0 +1,55 @@
+---
+title: Worksheets
+summary: Printable question sets, answer keys, and how a sheet is linked to the entries it tests.
+updated: "2026-02-04"
+---
+
+<Section name="What a worksheet is">
+A worksheet is a PDF of exam-style questions on one topic, with an optional answer key. It is deliberately paper: writing the answer out by hand is the part that transfers to an exam.
+
+Sheets are not stored in the article body. They are declared once in `content/worksheets.json`, and entries link to them by id:
+
+```json
+{
+  "id": "cell-structure-practice",
+  "title": "Cell structure practice",
+  "file": "/worksheets/cell-structure-practice.pdf"
+}
+```
+
+<Callout variant="note" title="Note">
+An id in an entry's `worksheets:` list that does not exist in the manifest fails the content check. A broken link cannot ship silently.
+</Callout>
+</Section>
+
+<Section name="Opening a sheet">
+Two routes reach the same viewer:
+
+- **From an entry.** An entry that lists a worksheet shows a highlighted band near the top ("Practice this entry"). It opens that exact sheet.
+- **From Resources.** The practice browser lists every sheet, filtered by title and tags. The URL takes an optional `?worksheet=<id>` parameter, so a single sheet can be linked directly.
+
+The viewer renders the PDF in the page and, where an answer key exists, offers it as a second download.
+</Section>
+
+<Section name="Writing a new sheet">
+<Steps>
+  <Step title="Make the PDF">
+    Put it under `public/worksheets/`. Keep the file name identical to the id — it is the one place a typo is easy to make and hard to see.
+  </Step>
+  <Step title="Add the answer key">
+    Put the key beside it and reference it as `answerKey`. Both paths are checked for existence at build time.
+  </Step>
+  <Step title="Declare it in the manifest">
+    Add the entry to `content/worksheets.json` with a title, a one-line description and search tags.
+  </Step>
+  <Step title="Link it from the entries it tests">
+    Add the id to each entry's `worksheets:` list. A sheet no entry links to is flagged as an advisory warning, because it is otherwise reachable only by URL.
+  </Step>
+</Steps>
+
+<KeyPoint>One topic per sheet. A worksheet that mixes four units cannot be linked to a single entry, so it becomes invisible from the entry pages.</KeyPoint>
+</Section>
+
+<Section name="Marking">
+Answer keys are supplied so you can mark immediately, while the reasoning is still in your head. Mark strictly on the command word: a *describe* answer that explains is not full marks, no matter how true the extra sentences are. See [Exam technique](/docs/exam-technique/).
+</Section>

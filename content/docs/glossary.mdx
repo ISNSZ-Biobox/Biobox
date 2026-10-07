@@ -1,0 +1,36 @@
+---
+title: Glossary
+summary: The vocabulary this documentation and the reference library both rely on.
+updated: "2026-02-02"
+---
+
+<Section name="Terms">
+The same words mean the same thing everywhere in Biobox. These definitions are the ones the app is built on.
+
+<KeyTerms>
+  <Term name="Entry">One page about one thing — a molecule, a concept or a case study. It has exactly one unit, a summary and a structured body.</Term>
+  <Term name="Alias">An alternate name or spelling of an entry, stored so search finds it. Aliases are never shown as a filter and never appear as a heading.</Term>
+  <Term name="Unit">A topic group. Every entry has exactly one, so per-unit counts sum to the size of the library.</Term>
+  <Term name="Molecule type">A cross-cutting category — Protein, Lipid, Nucleic acid. A molecule has one, and each type spans several units.</Term>
+  <Term name="Function">A biological role, such as transport or signalling. An entry may list several; they are a filter axis, not a hierarchy.</Term>
+  <Term name="Related">A hand-written link from one entry to another. Every slug in the list must resolve, or the content check fails.</Term>
+  <Term name="Card">A question and answer pair used for self-testing. Cards live in the entry's frontmatter, not in a separate deck.</Term>
+  <Term name="Worksheet">A printable PDF of questions on one topic, declared once in the manifest and linked from entries by id.</Term>
+  <Term name="Slug">The filename without its extension, and therefore the URL: `osmosis` is served at `/concepts/osmosis/`.</Term>
+  <Term name="Frontmatter">The block of fields between the `---` fences at the top of an `.mdx` file. It is the only part of an entry that is validated strictly.</Term>
+</KeyTerms>
+</Section>
+
+<Section name="Facet versus filter">
+A **facet** is a dimension the schema allows you to filter on: unit, category, molecule type, function, issue. A **filter** is a value currently applied, e.g. `category=genetics`.
+
+Only facets that at least one entry uses are offered in the interface. That is why the filter bar can look shorter on a small library — nothing is hidden from you, it simply has no members yet.
+</Section>
+
+<Section name="Taxonomy">
+The closed vocabularies — units, categories, molecule types, subtypes, functions and case-study issues — live in a single file, `content/taxonomy.ts`. Adding a value there makes it available everywhere at once; typing a value that is not there fails validation rather than creating a new, misspelled category.
+
+<Callout variant="warning" title="Common error">
+Do not invent a taxonomy value in an entry. `Ecolgy` will not quietly become a filter — it is reported as a schema error, with the list of allowed ids, the next time content is validated.
+</Callout>
+</Section>

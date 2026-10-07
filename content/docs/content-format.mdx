@@ -1,0 +1,64 @@
+---
+title: Content format
+summary: The frontmatter contract and the MDX components available in an entry body.
+updated: "2026-01-30"
+---
+
+<Section name="The file shape">
+An entry is one `.mdx` file under `content/<type>/`, where `<type>` is `molecules`, `concepts` or `case-studies`. The file name is the slug.
+
+```mdx
+---
+title: Osmosis
+summary: The net movement of water across a partially permeable membrane.
+unit: cell-biology
+functions:
+  - transport
+related:
+  - water
+---
+
+<Section name="Overview">
+Osmosis is the net movement of **water** down a water potential gradient.
+</Section>
+```
+
+Start from `content/_templates/`, not from a blank file. `pnpm new concept osmosis` copies the template into place and creates the matching image folder.
+</Section>
+
+<Section name="Required frontmatter">
+| Field | Type | Notes |
+| --- | --- | --- |
+| `title` | string, 1–80 chars | Heading on the page and title on the card. |
+| `summary` | string, 1–180 chars | One sentence. Clamped to two lines on a card. |
+| `unit` | id from `UNITS` | Exactly one. Required. |
+
+Everything else is optional: `category`, `functions`, `image`, `cards`, `aliases`, `tags`, `related`, `worksheets`, `featured`, `updated`. Molecules additionally take `moleculeType`, `subtype` and `formula`; case studies take `location`, `organisms` and `issue`.
+</Section>
+
+<Section name="Body components">
+The body is MDX, so plain Markdown works — headings, lists, tables, **bold**, `inline code` and fenced blocks. On top of that, six components carry the visual language.
+
+- `<Section name="…">` — a top-level block. Its heading gets an id, which is what the on-page table of contents links to.
+- `<Callout variant="note|tip|warning" title="…">` — a boxed aside for a note, a tip or a mistake to avoid.
+- `<KeyPoint>` — the one sentence a reader should recall. Use at most one per page.
+- `<Steps>` and `<Step>` — an ordered procedure, when the order is the point.
+- `<KeyTerms>` and `<Term>` — a definition list, two columns wide from `sm` up.
+- `<Compare left="…" right="…" rows={[…]} />` — a two-column comparison table.
+
+<Callout variant="warning" title="Common error">
+A component used for decoration. If the content does not need the shape — there is no order, no contrast, nothing to recall — use a paragraph. Two `KeyPoint` boxes on one page means neither is the key point.
+</Callout>
+</Section>
+
+<Section name="What is checked">
+Running `pnpm validate:content` reports, and fails on, the mistakes that are otherwise invisible:
+
+- frontmatter that does not match the schema, with the offending field named;
+- a `related` slug or `worksheets` id that does not exist;
+- a missing file under `public/` for an `image`, `<Figure>` or `<Step image>`;
+- an image without `alt` text;
+- an empty body.
+
+It warns about something a missing `<Section>` that the entry type expects, an entry with no `functions`, an entry with no `related` links, and a worksheet nothing links to. Warnings do not fail the build; they are the ones worth clearing before a release.
+</Section>

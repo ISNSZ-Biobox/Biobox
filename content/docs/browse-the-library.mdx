@@ -1,0 +1,44 @@
+---
+title: Browse the library
+summary: Units, filters and the URL patterns behind them, so a view can be shared or bookmarked.
+updated: "2026-02-08"
+---
+
+<Section name="Two ways in">
+The sidebar exposes two browsable axes, and they answer different questions.
+
+- **Units** are topic groups — Cell Biology, Genetics, Ecology and so on. Each unit has exactly one value per entry, so unit counts always add up to the size of the library.
+- **Molecule types** cut across units — Protein, Lipid, Nucleic acid. A molecule belongs to one type, but molecules of the same type are spread over many units.
+
+Both lists hide anything nothing uses yet. A filter that would return an empty list is not offered, so a dead end is impossible from the sidebar.
+</Section>
+
+<Section name="Filtering a list">
+The **All entries** page carries a filter bar: search text, unit, category, molecule type, function and issue. Filters combine, so "Cell Biology" plus "Transport" narrows to the transport machinery inside cells.
+
+<Callout variant="note" title="Note">
+Filter counts are computed at build time from the actual content, not hard-coded. Adding an entry changes the counts on every list it appears in, with no bookkeeping.
+</Callout>
+</Section>
+
+<Section name="URL patterns">
+Every view is a real URL, so a filtered list can be bookmarked, shared or linked from a worksheet.
+
+| View | URL |
+| --- | --- |
+| Everything | `/all/` |
+| One unit | `/units/cell-biology/` |
+| All molecules | `/molecules/` |
+| Molecules of one type | `/molecules/?mtype=protein` |
+| All concepts | `/concepts/` |
+| One entry | `/concepts/osmosis/` |
+| Bookmarks | `/bookmarks/` |
+
+The query-parameter form is what the sidebar rows link to. `/molecules/?mtype=protein` is a filtered view, not a separate page: the filter runs on the client, so the URL stays shareable without a server.
+</Section>
+
+<Section name="Searching instead">
+When you already know the name, filtering is slower than searching. Press **Cmd K** and type — the palette matches titles, alternate names, tags and taxonomy labels, then groups the hits by type.
+
+<KeyPoint>Filters are for exploring a topic you can describe but not name. Search is for a topic you can name.</KeyPoint>
+</Section>

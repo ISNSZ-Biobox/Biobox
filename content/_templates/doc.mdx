@@ -1,0 +1,108 @@
+---
+# ── Required fields ────────────────────────────────────────────────────────────
+# `title`: 1–80 characters. The page heading, the sidebar row and the browser tab.
+title: "TODO title"
+# `summary`: 1–240 characters, one or two sentences. Shown under the heading and
+# matched by the docs sidebar filter, so write it as a description of the page.
+summary: "TODO summary."
+---
+{/*
+  ── How to use this template ─────────────────────────────────────────────────
+  1. Copy it into content/docs/<kebab-slug>.mdx. The file name IS the URL:
+     content/docs/quickstart.mdx  →  /docs/quickstart/
+  2. Add that slug to DOCS_NAV in content/docs/nav.ts, in the group (and at the
+     position) you want. A group's children are pages only — groups do not nest, so
+     a page never sits under more than one collapsible parent. A page that is not
+     listed there fails `pnpm validate:content` rather than silently not appearing
+     in the sidebar.
+  3. Replace the frontmatter and every TODO below, then run `pnpm validate:content`.
+
+  Remove any section you do not need. A short page that says something is better
+  than a long one with placeholders — every heading here appears in the page's
+  "On this page" list, so unused sections are visible clutter.
+
+  Note the comment style: MDX v3 has no HTML comments, so guidance inside a page
+  must be a JSX comment, as in the examples below — the same convention as the
+  concept and molecule templates.
+*/}
+
+<Section name="Overview">
+{/* One or two paragraphs: what this page covers and who it is for. */}
+
+TODO: what this page is about, and what a reader will be able to do after it.
+
+<Callout variant="note" title="Note">
+  TODO optional context, a caveat, or a pointer to another page. Delete the whole
+  `Callout` if there is nothing to say — the box is the reference layout for a
+  page's first aside, but it is not required.
+</Callout>
+</Section>
+
+<Section name="TODO main section">
+{/* The body of the page. Plain Markdown works: paragraphs, lists, tables,
+    **bold**, *italic*, `inline code` and fenced code blocks.
+
+    Links are site-absolute and keep the trailing slash:
+      [Flashcards](/docs/flashcards/)
+      [Osmosis](/concepts/osmosis/) */}
+
+TODO: the actual content. Prefer short paragraphs over one long block.
+
+| Column | Column |
+| --- | --- |
+| TODO | TODO |
+
+<KeyPoint>One sentence a reader should be able to recall after this page. Use at most one `KeyPoint` per page — two means neither is the key point.</KeyPoint>
+</Section>
+
+<Section name="TODO procedure (optional)">
+{/* Use <Steps> only when the order genuinely matters. Otherwise a list is better. */}
+
+<Steps>
+  <Step title="TODO first step">
+    TODO what happens first, in one or two sentences.
+  </Step>
+  <Step title="TODO second step">
+    TODO what happens next.
+  </Step>
+</Steps>
+</Section>
+
+<Section name="TODO definitions (optional)">
+{/* Use <KeyTerms> for vocabulary. Link a term to a docs page with
+    href="/docs/glossary/", or to a reference-library entry with
+    slug="osmosis" (it must exist in content/). */}
+
+<KeyTerms>
+  <Term name="TODO term" href="/docs/glossary/">TODO one-line definition.</Term>
+  <Term name="TODO term">TODO one-line definition.</Term>
+</KeyTerms>
+</Section>
+
+<Section name="TODO comparison (optional)">
+{/* Use <Compare> for two linked variables. `rows` is an expression attribute. */}
+
+<Compare
+  left="TODO option A"
+  right="TODO option B"
+  rows={[
+    ["TODO what is measured", "TODO", "TODO"],
+    ["TODO what it means", "TODO", "TODO"],
+  ]}
+/>
+</Section>
+
+<Section name="TODO warnings (optional)">
+{/* The three callout variants: note (neutral), tip (encouraging), warning (a
+    mistake to avoid). Keep at most one per page. */}
+
+<Callout variant="warning" title="Common error">
+  TODO the mistake to avoid, and what to do instead.
+</Callout>
+</Section>
+
+<Section name="Next">
+{/* Always give the reader somewhere to go. */}
+
+TODO: link to the next page in reading order.
+</Section>

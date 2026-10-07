@@ -3,6 +3,7 @@ import {
   Atom,
   Bookmark,
   BookOpen,
+  BookText,
   ChevronDown,
   CircleHelp,
   FlaskConical,
@@ -202,6 +203,17 @@ export function AppSidebar() {
 
       <SidebarFooter>
         <SidebarMenu>
+          {/*
+            Docs sits immediately above Resources: both are "look something up"
+            destinations rather than part of the review loop, and the docs are
+            the more specific of the two. It points at the standalone `/docs/*`
+            surface — see `components/docs/docs-shell.tsx`.
+          */}
+          <SidebarMenuItem>
+            <SidebarNavLink href="/docs/" label="Docs">
+              <BookText aria-hidden />
+            </SidebarNavLink>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarNavLink href="/resources/" label="Resources">
               <BookOpen aria-hidden />
