@@ -10,14 +10,17 @@ import {
 } from "../lib/content/load";
 import { REQUIRED_SECTIONS } from "../content/taxonomy";
 import type { Entry } from "../lib/content/types";
+import { DocsError, validateDocs } from "../lib/docs/load";
 
 /**
  * Standalone content check so the site owner can lint their own writing without a
  * full build. Prints one block per offending file/field and exits non-zero.
  *
  * Fatal (exit 1): schema violations, broken `related`/`worksheets` references,
- * a `<Figure>` or `<Step image>` without a non-empty `alt`, or an image path
- * under `/images/` that does not exist in `public/`.
+ * a `<Figure>` or `<Step image>` without a non-empty `alt`, an image path
+ * under `/images/` that does not exist in `public/`, a body whose `Chemical formula`
+ * row disagrees with `formula` (or omits it), or a docs page that is missing from
+ * `content/docs/` while listed in `content/docs/nav.ts` (or the other way round).
  * Advisory (exit 0): a missing required `<Section>`, empty `functions`, an
  * entry with no `related` links, an unlinked worksheet.
  *
@@ -89,6 +92,58 @@ function checkImages(entry: Entry): string[] {
   return problems;
 }
 
+/** A facts row in an entry body, e.g. `| Chemical formula | C<sub>10</sub>H…P<sub>3</sub> |`. */
+const FORMULA_ROW = /^\|\s*Chemical formula\s*\|\s*([^|]*?)\s*\|?\s*$/gim;
+
+/**
+ * `C<sub>10</sub>H<sub>16</sub>N<sub>5</sub>O<sub>13</sub>P<sub>3</sub>` (what the body
+ * writes, so the page reads as chemistry) → `C10H16N5O13P3` (what frontmatter stores, and
+ * what search indexes). Comparing the two needs the tags off first.
+ */
+function flattenSubscripts(text: string): string {
+  return text.replace(/<\/?sub>/gi, "");
+}
+
+/**
+ * The formula is stored twice: in `frontmatter.formula` (the grid chip and the popup's
+ * fact row read it) and, for the detail page, inside the body's own facts table. Two
+ * copies mean two ways to drift, so both directions are fatal — a body that never
+ * states the formula (the detail page would silently show nothing) and a body that
+ * states a different one.
+ */
+function checkFormulas(entry: Entry): string[] {
+  const problems: string[] = [];
+  const where = entryFilePath(entry);
+  const rows = [...entry.body.matchAll(FORMULA_ROW)].map((match) =>
+    flattenSubscripts(match[1].trim()),
+  );
+
+  if (!entry.formula) {
+    for (const value of rows) {
+      problems.push(
+        `${where}\n      the body has a "Chemical formula" row ("${value}") but there is no \`formula\` in frontmatter.`,
+      );
+    }
+    return problems;
+  }
+
+  if (!flattenSubscripts(entry.body).includes(entry.formula)) {
+    problems.push(
+      `${where}\n      \`formula: ${entry.formula}\` is set but the body never states it, so the detail page would not show it.`,
+    );
+  }
+
+  for (const value of rows) {
+    if (value !== entry.formula) {
+      problems.push(
+        `${where}\n      the body's "Chemical formula" row says "${value}" but frontmatter says "${entry.formula}".`,
+      );
+    }
+  }
+
+  return problems;
+}
+
 /** Advisory checks — printed, never fatal. */
 function collectWarnings(entries: Entry[]): string[] {
   const warnings: string[] = [];
@@ -135,7 +190,7 @@ function collectWarnings(entries: Entry[]): string[] {
 }
 
 function report(error: unknown): never {
-  if (error instanceof ContentError) {
+  if (error instanceof ContentError || error instanceof DocsError) {
     console.error(`\n✗ ${error.message}`);
     process.exit(1);
   }
@@ -153,6 +208,9 @@ function main() {
 
     console.log(`  ✓ ${count} entries parsed and schema-valid`);
     console.log(`  ✓ ${worksheets} worksheets in the manifest`);
+    const { pages: docPages } = validateDocs();
+    console.log(`  ✓ ${docPages} doc pages parsed and schema-valid`);
+    console.log(`  ✓ every docs nav entry resolves to a page`);
     console.log(`  ✓ all \`related\` slugs resolve`);
     console.log(`  ✓ all \`worksheets\` ids resolve`);
     console.log(`  ✓ every worksheet PDF exists in public/`);
@@ -163,6 +221,13 @@ function main() {
     if (problems.length) throw new ContentError(problems);
 
     console.log(`  ✓ every \`image\` and MDX image path exists, with non-empty alt text`);
+
+    // `formula` exists in two places by design (see `checkFormulas`), so the body copy
+    // is held to the frontmatter copy here rather than left to a writer's memory.
+    const formulaProblems = entries.flatMap(checkFormulas);
+    if (formulaProblems.length) throw new ContentError(formulaProblems);
+
+    console.log(`  ✓ every \`formula\` is stated in the body and matches frontmatter`);
   } catch (error) {
     report(error);
   }

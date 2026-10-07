@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUp, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EntryTypeBadge, FormulaBadge, TagChip } from "@/components/library/entry-badges";
+import { EntryTypeBadge, TagChip } from "@/components/library/entry-badges";
+import { TableOfContents } from "@/components/table-of-contents";
 import { BookmarkButton } from "@/components/progress/bookmark-button";
 import { MDXContent } from "@/components/mdx/mdx-content";
-import { cn } from "@/lib/utils";
-import { slugifyHeading } from "@/lib/slug";
+import { extractHeadings } from "@/lib/headings";
 import {
   CATEGORIES,
   FUNCTIONS,
@@ -17,56 +17,16 @@ import {
 } from "@/content/taxonomy";
 import type { Entry, EntryType, Worksheet } from "@/lib/content/types";
 
-type Heading = { id: string; text: string; depth: 2 | 3 };
-
-/** `<Section name="Key terms">` — the required-section marker in an entry body. */
-const SECTION_OPEN = /<Section\s+name=["']([^"']+)["']/;
-
 /**
- * Pull the on-page headings out of the raw MDX body.
+ * On-page headings, extracted from the raw body.
  *
- * Two sources: `##` / `###` Markdown headings (which `rehype-slug` stamps with an
- * id) and `<Section name="…">` blocks (whose `id` is stamped by the `Section`
- * component using the same slugger — see `lib/slug.ts`). Both are collected in
- * body order so the table of contents matches the rendered page.
+ * The implementation moved to `lib/headings.ts` when the docs view needed the
+ * same thing: two tables of contents that must agree about which ids exist
+ * cannot be two copies of the same regex. Re-exported here so this module's
+ * public surface is unchanged.
  */
-export function extractHeadings(body: string): Heading[] {
-  const headings: Heading[] = [];
-  const used = new Map<string, number>();
-
-  const push = (text: string, depth: 2 | 3) => {
-    const slug = slugifyHeading(text);
-    const seen = used.get(slug) ?? 0;
-    used.set(slug, seen + 1);
-    headings.push({
-      id: seen === 0 ? slug : `${slug}-${seen}`,
-      text,
-      depth,
-    });
-  };
-
-  for (const line of body.split("\n")) {
-    const section = SECTION_OPEN.exec(line);
-    if (section) {
-      const text = section[1].trim();
-      if (text) push(text, 2);
-      continue;
-    }
-
-    const match = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
-    if (!match) continue;
-
-    const text = match[2]
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links -> their label
-      .replace(/[*_`~]/g, "")
-      .trim();
-    if (!text) continue;
-
-    push(text, match[1].length === 2 ? 2 : 3);
-  }
-
-  return headings;
-}
+export { extractHeadings };
+export type { Heading } from "@/lib/headings";
 
 function worksheetHref(id: string): string {
   return `/resources/practice/?worksheet=${id}`;
@@ -136,7 +96,12 @@ export function EntryDetail({
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <EntryTypeBadge type={entry.type} />
-        {entry.formula ? <FormulaBadge formula={entry.formula} /> : null}
+        {/*
+          No formula chip here any more: this page states the formula inside the entry's
+          own facts table (see `content/molecules/atp.mdx` / `water.mdx`), which is where
+          a reader looks for it. The compact chip stays on the grid cards, where it has to
+          be scannable down a column.
+        */}
         {meta.length ? (
           <span className="text-xs text-muted-foreground">{meta.join(" · ")}</span>
         ) : null}
@@ -145,48 +110,59 @@ export function EntryDetail({
         ) : null}
       </div>
 
-      <h1 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-pretty sm:text-3xl">{entry.title}</h1>
-      <p className="measure mt-2 text-muted-foreground">{entry.summary}</p>
+      {/*
+        The two-column row starts at the title rather than below the body, so the table
+        of contents sits in the page's top-right corner, level with the `h1`.
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <BookmarkButton slug={entry.slug} showLabel />
-      </div>
-
-      {entry.image ? (
-        /*
-          A4 — explicit 2:1 box so the hero cannot shift the page as it loads; `h-auto` lets the
-          intrinsic ratio set the height once known.
-        */
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={entry.image}
-          alt={entry.title}
-          loading="lazy"
-          width={1200}
-          height={600}
-          className="mt-6 h-auto w-full max-w-2xl rounded-lg border border-border bg-card"
-        />
-      ) : null}
-
-      {firstWorksheet ? (
-        <Link
-          href={worksheetHref(firstWorksheet.id)}
-          className="mt-6 flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:border-primary/50 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
-        >
-          <FileText className="size-4 shrink-0 text-primary" aria-hidden />
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-medium tracking-wide text-primary uppercase">
-              Practice this entry
-            </span>
-            <span className="block font-medium">{firstWorksheet.title}</span>
-          </span>
-          <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden />
-        </Link>
-      ) : null}
-
-      <div className="mt-8 xl:flex xl:items-start xl:gap-10">
+        Dropping `items-start` is what makes the aside sticky-able: with it, the aside
+        was only as tall as the nav inside it, so the sticky nav had no room to travel
+        and the contents scrolled away like any other block. Stretched, the aside spans
+        the prose, and the nav can hold its place for the whole page.
+      */}
+      <div className="mt-3 xl:flex xl:gap-10">
         <div className="min-w-0 flex-1">
-          <article>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-pretty sm:text-3xl">
+            {entry.title}
+          </h1>
+          <p className="measure mt-2 text-muted-foreground">{entry.summary}</p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <BookmarkButton slug={entry.slug} showLabel />
+          </div>
+
+          {entry.image ? (
+            /*
+              A4 — explicit 2:1 box so the hero cannot shift the page as it loads; `h-auto` lets the
+              intrinsic ratio set the height once known.
+            */
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={entry.image}
+              alt={entry.title}
+              loading="lazy"
+              width={1200}
+              height={600}
+              className="mt-6 h-auto w-full max-w-2xl rounded-lg border border-border bg-card"
+            />
+          ) : null}
+
+          {firstWorksheet ? (
+            <Link
+              href={worksheetHref(firstWorksheet.id)}
+              className="mt-6 flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:border-primary/50 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+            >
+              <FileText className="size-4 shrink-0 text-primary" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium tracking-wide text-primary uppercase">
+                  Practice this entry
+                </span>
+                <span className="block font-medium">{firstWorksheet.title}</span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden />
+            </Link>
+          ) : null}
+
+          <article className="mt-8">
             <MDXContent source={entry.body} />
           </article>
 
@@ -302,67 +278,7 @@ export function EntryDetail({
           </div>
         </div>
 
-        {/*
-          P1-4 — the sidebar table of contents below is `xl`-only, so 1024px laptops and every
-          phone had no section navigation at all, which is exactly when a long entry needs it
-          ("jump me to Key terms"). This native `<details>` supplies the same links below `xl`:
-          no JavaScript, no dependency, and collapsed by default so it does not push the prose
-          down the page.
-        */}
-        {headings.length ? (
-          <details className="mt-6 rounded-lg border border-border bg-card px-4 py-3 xl:hidden">
-            <summary className="cursor-pointer text-sm font-medium">On this page</summary>
-            <ul className="mt-2 space-y-0.5">
-              {headings.map((heading) => (
-                <li key={heading.id}>
-                  <a
-                    href={`#${heading.id}`}
-                    className={cn(
-                      "block rounded-sm py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
-                      heading.depth === 3 && "pl-4",
-                    )}
-                  >
-                    {heading.text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-
-        {headings.length ? (
-          <aside className="hidden xl:block xl:w-56 xl:shrink-0">
-            {/* Offset from the sticky header, not from a hard-coded 24: header height plus
-                2.5rem of breathing room. */}
-            <nav aria-label="On this page" className="sticky top-[calc(var(--header-h)+2.5rem)]">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                On this page
-              </p>
-              <ul className="mt-2 space-y-0.5 border-l border-border">
-                {headings.map((heading) => (
-                  <li key={heading.id}>
-                    <a
-                      href={`#${heading.id}`}
-                      className={cn(
-                        "-ml-px block border-l border-transparent py-1 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
-                        heading.depth === 2 ? "pl-3" : "pl-6",
-                      )}
-                    >
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <a
-                href="#top"
-                className="mt-3 inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
-              >
-                <ArrowUp className="size-3" aria-hidden />
-                Back to top
-              </a>
-            </nav>
-          </aside>
-        ) : null}
+        {headings.length ? <TableOfContents headings={headings} /> : null}
       </div>
     </div>
   );
