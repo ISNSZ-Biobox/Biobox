@@ -1,6 +1,15 @@
 :root {
   --menu-height: 80px;
   --menu-padding: 24px; /* the menu bar's own side padding */
+
+  /* Reserve the scrollbar's space inside the viewport instead of letting it
+     eat into the content area. The menu bar is full-bleed (100vw), and 100vw
+     always counts a classic scrollbar — without this gutter the bar would be
+     wider than the visible area on any page that scrolls and would push the
+     page into a horizontal overflow. Chrome, Edge, Safari 18.2+ and Firefox
+     all support it; browsers that don't simply skip the declaration and
+     behave as before. */
+  scrollbar-gutter: stable;
 }
 
 main {

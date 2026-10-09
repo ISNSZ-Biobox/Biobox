@@ -34,7 +34,18 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .then(function (html) {
           html = html.split('__BASE__').join(base);
+          // Inject the fragment, but move the <header> out of the placeholder
+          // and make it a direct child of <body>. The placeholder is a plain
+          // static block, and position:sticky only sticks within its own
+          // containing block — nested inside the placeholder the menu bar
+          // would scroll away with the page instead of pinning to the top.
+          // Everything else (the <style> block) stays where it is.
           placeholder.innerHTML = html;
+
+          var injectedHeader = placeholder.querySelector(':scope > .site-header');
+          if (injectedHeader) {
+            placeholder.parentNode.insertBefore(injectedHeader, placeholder.nextSibling);
+          }
 
           // <script> tags inserted via innerHTML never run on their own —
           // re-create each one as a fresh <script> element so it does.
@@ -50,6 +61,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
           // The fragment's markup is in the document now, so wire up the
           // controls that arrived with it.
+          //
+          // The fragment is menu.inc, not menu.html, on purpose: dev servers
+          // that inject a live-reload snippet into text/html responses (VS Code
+          // Live Server does) rewrite a bare fragment and truncate it — Live
+          // Server cut menu.inc's predecessor off mid-file and dropped the
+          // theme button — while a non-HTML extension is served byte-for-byte.
           wireMenu();
         })
         .catch(function (err) {
@@ -58,17 +75,69 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   })();
 
-  // ---- Menu behaviour: support dropdown, current-page underline, theme toggle ----
+  // ---- Menu behaviour: collapsed menu, support dropdown, current-page
+  //      underline, theme toggle ----
   // This lives here, in a script every page loads directly, rather than in
-  // menu.html. An inline <script> that arrives as part of an injected fragment
+  // menu.inc. An inline <script> that arrives as part of an injected fragment
   // is dropped outright whenever inline script execution is disabled (a page
   // CSP without 'unsafe-inline', a script-blocking extension, …). The menu
   // still renders in that case, but every control in it would be dead: no
   // dropdown, no underline, and a theme button that paints as a plain green
   // square because neither icon ever gets the .is-visible class.
   //
-  // Safe to call more than once — each section bails out once it has wired.
+  // Safe to call more than once — each section bails out once it has wired,
+  // and the viewport listener is tracked on window so re-wiring (a fragment
+  // reload) can never stack duplicate listeners.
   function wireMenu() {
+
+    // ---- Collapsed menu: the narrow layout's dropdown panel ----
+    // The CSS media query in menu.inc is what actually folds the nav into a
+    // panel; this only toggles .is-open and keeps the button's state in sync.
+    // Closing on a viewport change matters because the panel is
+    // position:fixed: a panel left open on a phone would otherwise still sit
+    // over the wide layout after an orientation change, with no button on
+    // screen left to close it.
+    var nav = document.getElementById('main-nav');
+    var navToggle = document.querySelector('.menu-toggle');
+
+    function setMenu(open) {
+      if (!nav || !navToggle) return;
+      nav.classList.toggle('is-open', open);
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+
+    // Matches the fold media query in menu.inc. Written as a variable because
+    // the resize listener below needs a concrete width; if the CSS breakpoint
+    // ever moves, move this with it.
+    var narrowQuery = window.matchMedia('(max-width: 900px)');
+
+    if (nav && navToggle && navToggle.dataset.wired !== 'true') {
+      navToggle.dataset.wired = 'true';
+
+      navToggle.addEventListener('click', function () {
+        setMenu(!nav.classList.contains('is-open'));
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+          setMenu(false);
+          navToggle.focus();
+        }
+      });
+    }
+
+    if (nav && navToggle && !window.menuViewportWired) {
+      window.menuViewportWired = true;
+
+      var onViewportChange = function () {
+        // Leaving the narrow range means the nav is a normal inline bar again.
+        if (!narrowQuery.matches) setMenu(false);
+      };
+
+      if (narrowQuery.addEventListener) narrowQuery.addEventListener('change', onViewportChange);
+      else if (narrowQuery.addListener) narrowQuery.addListener(onViewportChange);
+    }
 
     // ---- Support dropdown ----
     var support = document.querySelector('.support');
@@ -80,6 +149,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var closeTimer;
 
+      // In the folded layout the Support panel is an inline accordion inside
+      // the menu panel, so a stray mouseleave (the pointer merely leaving the
+      // row) must not close it — only a click, Escape, or a click outside the
+      // menu does.
+      var hoverable = function () { return !narrowQuery.matches; };
+
       var openDropdown = function () {
         clearTimeout(closeTimer);
         supportToggle.setAttribute('aria-expanded', 'true');
@@ -87,15 +162,19 @@ document.addEventListener('DOMContentLoaded', function () {
       };
 
       var closeDropdown = function () {
+        clearTimeout(closeTimer);
         supportToggle.setAttribute('aria-expanded', 'false');
         supportPanel.hidden = true;
       };
 
       var scheduleCloseDropdown = function () {
+        if (!hoverable()) return;
         closeTimer = setTimeout(closeDropdown, 150);
       };
 
-      support.addEventListener('mouseenter', openDropdown);
+      support.addEventListener('mouseenter', function () {
+        if (hoverable()) openDropdown();
+      });
       support.addEventListener('mouseleave', scheduleCloseDropdown);
 
       supportToggle.addEventListener('click', function () {
@@ -110,7 +189,15 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       document.addEventListener('click', function (e) {
-        if (!support.contains(e.target)) closeDropdown();
+        // "Outside" is the neighbourhood the panel visually belongs to: the
+        // whole menu bar when it is folded (the panel lives there), otherwise
+        // just the Support block it drops out of.
+        if (hoverable()) {
+          if (!support.contains(e.target)) closeDropdown();
+        } else {
+          var header = document.querySelector('.site-header');
+          if (!header || !header.contains(e.target)) closeDropdown();
+        }
       });
 
       support.addEventListener('focusout', function (e) {

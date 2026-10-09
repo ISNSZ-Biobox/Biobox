@@ -2,7 +2,7 @@
   TEMPLATE — not loaded by any page. Copy this file's structure when
   starting a new page; it's the canonical skeleton every real page
   follows. Only four files actually execute at runtime: styles.css,
-  layout.css, menu.html (loaded by include.js), and include.js itself.
+  layout.css, menu.inc (loaded by include.js), and include.js itself.
 
   To use: copy this file, give it a real name inside pages/, set the
   <title>, and replace the placeholder <main> content. If the new page
@@ -31,8 +31,8 @@
 </head>
 <body>
 
-  <!-- include.js fills this with menu.html once the DOM is ready -->
-  <div data-include="menu.html"></div>
+  <!-- include.js fills this with menu.inc once the DOM is ready -->
+  <div data-include="menu.inc"></div>
 
   <main>
     <h1>Page title</h1>
