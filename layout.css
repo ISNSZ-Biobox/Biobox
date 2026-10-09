@@ -1,8 +1,9 @@
 :root {
   --menu-height: 80px;
-  --page-padding: 40px;
+  --menu-padding: 24px; /* the menu bar's own side padding */
 }
 
 main {
-  padding: 40px var(--page-padding);
+  padding: 40px 0; /* no horizontal padding — the term grid's gutter
+                       columns give the page its side margins instead */
 }

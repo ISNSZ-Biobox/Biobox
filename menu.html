@@ -1,22 +1,4 @@
 <style>
-  /* These match the variables in styles.css / layout.css. Defined again
-     here so the menu still renders correctly even if a page forgets to
-     link one of those files, or they get out of sync. */
-  :root {
-    --menu-bg: #062402;
-    --menu-text: #ffffff;
-    --dropdown-bg: #90B800;
-    --dropdown-text: #062402; /* dark text: white on #90B800 is only ~2.3:1 contrast */
-    --menu-height: 80px;
-    --page-padding: 40px;
-  }
-
-  /* Fallback reset: without this, a page missing styles.css keeps the
-     browser's default body margin, which shows up as a gap above the bar
-     and the bar not reaching the edges of the screen. */
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; }
-
   /* ---------- Menu bar ---------- */
   .site-header {
     position: sticky;
@@ -26,14 +8,14 @@
 
   .menu-bar {
     height: var(--menu-height);
-    padding: 0 var(--page-padding);
+    padding: 0 var(--menu-padding);
     display: flex;
     align-items: center;
     background: var(--menu-bg);
     color: var(--menu-text);
+    transition: background-color 0.4s ease, color 0.4s ease;
   }
 
-  /* Logo placeholder (left) */
   .logo {
     display: flex;
     align-items: center;
@@ -46,7 +28,6 @@
     flex-shrink: 0;
   }
 
-  /* Nav (right) */
   .main-nav {
     height: 100%;
     margin-left: auto;
@@ -70,13 +51,8 @@
     cursor: pointer;
   }
 
-  .main-nav a:hover {
-    border-bottom-color: var(--dropdown-bg);
-  }
-
-  .main-nav a[aria-current="page"] {
-    border-bottom-color: var(--dropdown-bg);
-  }
+  .main-nav a:hover { border-bottom-color: var(--dropdown-bg); }
+  .main-nav a[aria-current="page"] { border-bottom-color: var(--dropdown-bg); }
 
   .support-toggle svg {
     width: 12px;
@@ -85,7 +61,6 @@
   }
   .support-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 
-  /* Search bar */
   .search {
     align-self: center;
     height: 36px;
@@ -93,7 +68,7 @@
     align-items: center;
     margin-left: 16px;
     border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 4px;
+    border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
   }
   .search:focus-within { border-color: var(--dropdown-bg); }
@@ -124,7 +99,6 @@
   }
   .search button svg { width: 15px; height: 15px; }
 
-  /* Keyboard focus */
   .logo:focus-visible,
   .main-nav a:focus-visible,
   .support-toggle:focus-visible,
@@ -133,7 +107,6 @@
     outline-offset: 2px;
   }
 
-  /* ---------- Support dropdown ---------- */
   .support {
     position: relative;
     height: 100%;
@@ -180,12 +153,58 @@
   @media (prefers-reduced-motion: reduce) {
     .support-toggle svg { transition: none; }
   }
+
+  /* ---------- Theme toggle ----------
+     A square button, top-right, pinned below the menu bar regardless
+     of scroll. Two icons are independently stacked inside it —
+     whichever has .is-visible sits at translateY(0); the other is
+     parked at translateY(100%), pushed below the box and clipped by
+     overflow:hidden. Clicking flips BOTH icons' classes at once: the
+     outgoing one loses .is-visible and slides down out of view; the
+     incoming one gains it and slides up into place — same motion
+     every click, regardless of direction. */
+  .theme-toggle {
+    position: fixed;
+    top: calc(var(--menu-height) + 16px);
+    right: var(--menu-padding);
+    left: auto; /* explicit, so nothing can push this to the left edge */
+    z-index: 60;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 2px solid var(--term-frame);
+    background: var(--menu-bg);
+    color: var(--menu-text);
+    cursor: pointer;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  .theme-toggle:hover { border-color: #ffffff; }
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--term-frame);
+    outline-offset: 2px;
+  }
+
+  .theme-toggle-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(100%);
+    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .theme-toggle-icon.is-visible { transform: translateY(0); }
+  .theme-toggle-icon svg { width: 22px; height: 22px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle-icon { transition: none; }
+  }
 </style>
 
 <header class="site-header">
   <div class="menu-bar">
-
-    <!-- Logo placeholder: links to the home page -->
     <a class="logo" href="__BASE__index.html" aria-label="Home">Logo</a>
 
     <nav class="main-nav" aria-label="Main">
@@ -204,7 +223,6 @@
           </svg>
         </button>
 
-        <!-- Support dropdown: appears under this button only -->
         <div class="dropdown" id="support-menu" hidden>
           <a href="#team">Team</a>
           <a href="__BASE__pages/Resources.html">Resources</a>
@@ -227,63 +245,100 @@
   </div>
 </header>
 
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
+  <span class="theme-toggle-icon" data-icon="sun">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.5"/>
+      <path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>
+    </svg>
+  </span>
+  <span class="theme-toggle-icon" data-icon="moon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>
+    </svg>
+  </span>
+</button>
+
 <script>
   (function () {
+    // ---------- Support dropdown ----------
     var support = document.querySelector('.support');
+    if (!support) { console.error('menu.html: .support not found'); return; }
     var toggle  = support.querySelector('.support-toggle');
     var panel   = document.getElementById('support-menu');
+    if (!toggle || !panel) { console.error('menu.html: .support-toggle or #support-menu not found'); return; }
     var closeTimer;
 
-    function open() {
+    function openDropdown() {
       clearTimeout(closeTimer);
       toggle.setAttribute('aria-expanded', 'true');
       panel.hidden = false;
     }
 
-    function close() {
+    function closeDropdown() {
       toggle.setAttribute('aria-expanded', 'false');
       panel.hidden = true;
     }
 
-    // Small delay on close so moving the mouse from the button to the
-    // dropdown doesn't close it in between.
-    function scheduleClose() {
-      closeTimer = setTimeout(close, 150);
+    function scheduleCloseDropdown() {
+      closeTimer = setTimeout(closeDropdown, 150);
     }
 
-    support.addEventListener('mouseenter', open);
-    support.addEventListener('mouseleave', scheduleClose);
+    support.addEventListener('mouseenter', openDropdown);
+    support.addEventListener('mouseleave', scheduleCloseDropdown);
 
-    // Click still works too, for touch screens (no hover) and anyone
-    // who prefers clicking.
     toggle.addEventListener('click', function () {
-      if (panel.hidden) open(); else close();
+      if (panel.hidden) openDropdown(); else closeDropdown();
     });
 
-    // Close on Escape and return focus to the button.
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !panel.hidden) {
-        close();
+        closeDropdown();
         toggle.focus();
       }
     });
 
-    // Close when clicking outside the Support button/dropdown.
     document.addEventListener('click', function (e) {
-      if (!support.contains(e.target)) close();
+      if (!support.contains(e.target)) closeDropdown();
     });
 
-    // Close when keyboard focus (Tab) leaves the Support button/dropdown.
     support.addEventListener('focusout', function (e) {
-      if (!support.contains(e.relatedTarget)) close();
+      if (!support.contains(e.relatedTarget)) closeDropdown();
     });
 
-    // Underline whichever nav link matches the current page, since there's
-    // no templating engine to do this automatically anymore.
+    // Underline whichever nav link matches the current page.
     var currentFile = window.location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.main-nav a[href$=".html"]').forEach(function (a) {
       var linkFile = a.getAttribute('href').split('/').pop();
       if (linkFile === currentFile) a.setAttribute('aria-current', 'page');
+    });
+  })();
+
+  (function () {
+    // ---------- Theme toggle button ----------
+    var toggleBtn = document.getElementById('theme-toggle');
+    if (!toggleBtn) { console.error('menu.html: #theme-toggle not found'); return; }
+    var sunIcon = toggleBtn.querySelector('[data-icon="sun"]');
+    var moonIcon = toggleBtn.querySelector('[data-icon="moon"]');
+    if (!sunIcon || !moonIcon) { console.error('menu.html: theme-toggle icons not found'); return; }
+
+    function syncIcons(theme) {
+      sunIcon.classList.toggle('is-visible', theme === 'light');
+      moonIcon.classList.toggle('is-visible', theme === 'dark');
+      toggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    // Match the icon to whatever theme include.js already applied
+    // before this page painted.
+    syncIcons(document.documentElement.getAttribute('data-theme') || 'light');
+
+    toggleBtn.addEventListener('click', function () {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      syncIcons(next);
     });
   })();
 </script>

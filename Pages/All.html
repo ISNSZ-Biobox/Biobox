@@ -4,18 +4,128 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>All</title>
+  <script src="../include.js"></script>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../layout.css">
 </head>
 <body>
 
-  <div id="menu-placeholder"></div>
+  <div data-include="menu.html"></div>
 
   <main>
     <h1>All</h1>
-    <p>Content for the All page goes here.</p>
+
+    <div class="page-grid">
+      <div class="page-gutter" aria-hidden="true"></div>
+
+      <div class="term-column">
+        <div class="term box" data-title="Term 1"
+             data-content="<p>Placeholder description for Term 1.</p><ul><li>Placeholder point one</li><li>Placeholder point two</li><li>Placeholder point three</li></ul>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 1</span>
+        </div>
+        <div class="term page" data-href="Molecules.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 4</span>
+        </div>
+        <div class="term box" data-title="Term 7"
+             data-content="<p>Placeholder description for Term 7.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 7</span>
+        </div>
+        <div class="term box" data-title="Term 10"
+             data-content="<p>Placeholder description for Term 10.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 10</span>
+        </div>
+        <div class="term box" data-title="Term 13"
+             data-content="<p>Placeholder description for Term 13.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 13</span>
+        </div>
+        <div class="term page" data-href="Concepts.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 16</span>
+        </div>
+        <div class="term box" data-title="Term 19"
+             data-content="<p>Placeholder description for Term 19.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 19</span>
+        </div>
+      </div>
+
+      <div class="term-column">
+        <div class="term box" data-title="Term 2"
+             data-content="<p>Placeholder description for Term 2.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 2</span>
+        </div>
+        <div class="term box" data-title="Term 5"
+             data-content="<p>Placeholder description for Term 5.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 5</span>
+        </div>
+        <div class="term page" data-href="CaseStudies.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 8</span>
+        </div>
+        <div class="term box" data-title="Term 11"
+             data-content="<p>Placeholder description for Term 11.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 11</span>
+        </div>
+        <div class="term box" data-title="Term 14"
+             data-content="<p>Placeholder description for Term 14.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 14</span>
+        </div>
+        <div class="term box" data-title="Term 17"
+             data-content="<p>Placeholder description for Term 17.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 17</span>
+        </div>
+        <div class="term page" data-href="Resources.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 20</span>
+        </div>
+      </div>
+
+      <div class="term-column">
+        <div class="term box" data-title="Term 3"
+             data-content="<p>Placeholder description for Term 3.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 3</span>
+        </div>
+        <div class="term box" data-title="Term 6"
+             data-content="<p>Placeholder description for Term 6.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 6</span>
+        </div>
+        <div class="term box" data-title="Term 9"
+             data-content="<p>Placeholder description for Term 9.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 9</span>
+        </div>
+        <div class="term page" data-href="Molecules.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 12</span>
+        </div>
+        <div class="term box" data-title="Term 15"
+             data-content="<p>Placeholder description for Term 15.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 15</span>
+        </div>
+        <div class="term box" data-title="Term 18"
+             data-content="<p>Placeholder description for Term 18.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 18</span>
+        </div>
+      </div>
+      <div class="page-gutter" aria-hidden="true"></div>
+    </div>
   </main>
 
-  <script src="../include.js"></script>
+  <div class="backdrop" id="backdrop"></div>
+
 </body>
 </html>
