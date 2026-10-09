@@ -205,13 +205,13 @@
 
 <header class="site-header">
   <div class="menu-bar">
-    <a class="logo" href="__BASE__index.html" aria-label="Home">Logo</a>
+    <a class="logo" href="__BASE__Pages/index.html" aria-label="Home">Logo</a>
 
     <nav class="main-nav" aria-label="Main">
-      <a href="__BASE__pages/All.html">All</a>
-      <a href="__BASE__pages/Molecules.html">Molecules</a>
-      <a href="__BASE__pages/Concepts.html">Concepts</a>
-      <a href="__BASE__pages/CaseStudies.html">Case Studies</a>
+      <a href="__BASE__Pages/All.html">All</a>
+      <a href="__BASE__Pages/Molecules.html">Molecules</a>
+      <a href="__BASE__Pages/Concepts.html">Concepts</a>
+      <a href="__BASE__Pages/CaseStudies.html">Case Studies</a>
 
       <div class="support">
         <button class="support-toggle" type="button"
@@ -225,7 +225,7 @@
 
         <div class="dropdown" id="support-menu" hidden>
           <a href="#team">Team</a>
-          <a href="__BASE__pages/Resources.html">Resources</a>
+          <a href="__BASE__Pages/Resources.html">Resources</a>
           <a href="#help">Help</a>
         </div>
       </div>
@@ -246,7 +246,7 @@
 </header>
 
 <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
-  <span class="theme-toggle-icon" data-icon="sun">
+  <span class="theme-toggle-icon is-visible" data-icon="sun">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4.5"/>
       <path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>
@@ -259,86 +259,9 @@
   </span>
 </button>
 
-<script>
-  (function () {
-    // ---------- Support dropdown ----------
-    var support = document.querySelector('.support');
-    if (!support) { console.error('menu.html: .support not found'); return; }
-    var toggle  = support.querySelector('.support-toggle');
-    var panel   = document.getElementById('support-menu');
-    if (!toggle || !panel) { console.error('menu.html: .support-toggle or #support-menu not found'); return; }
-    var closeTimer;
-
-    function openDropdown() {
-      clearTimeout(closeTimer);
-      toggle.setAttribute('aria-expanded', 'true');
-      panel.hidden = false;
-    }
-
-    function closeDropdown() {
-      toggle.setAttribute('aria-expanded', 'false');
-      panel.hidden = true;
-    }
-
-    function scheduleCloseDropdown() {
-      closeTimer = setTimeout(closeDropdown, 150);
-    }
-
-    support.addEventListener('mouseenter', openDropdown);
-    support.addEventListener('mouseleave', scheduleCloseDropdown);
-
-    toggle.addEventListener('click', function () {
-      if (panel.hidden) openDropdown(); else closeDropdown();
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !panel.hidden) {
-        closeDropdown();
-        toggle.focus();
-      }
-    });
-
-    document.addEventListener('click', function (e) {
-      if (!support.contains(e.target)) closeDropdown();
-    });
-
-    support.addEventListener('focusout', function (e) {
-      if (!support.contains(e.relatedTarget)) closeDropdown();
-    });
-
-    // Underline whichever nav link matches the current page.
-    var currentFile = window.location.pathname.split('/').pop() || 'index.html';
-    document.querySelectorAll('.main-nav a[href$=".html"]').forEach(function (a) {
-      var linkFile = a.getAttribute('href').split('/').pop();
-      if (linkFile === currentFile) a.setAttribute('aria-current', 'page');
-    });
-  })();
-
-  (function () {
-    // ---------- Theme toggle button ----------
-    var toggleBtn = document.getElementById('theme-toggle');
-    if (!toggleBtn) { console.error('menu.html: #theme-toggle not found'); return; }
-    var sunIcon = toggleBtn.querySelector('[data-icon="sun"]');
-    var moonIcon = toggleBtn.querySelector('[data-icon="moon"]');
-    if (!sunIcon || !moonIcon) { console.error('menu.html: theme-toggle icons not found'); return; }
-
-    function syncIcons(theme) {
-      sunIcon.classList.toggle('is-visible', theme === 'light');
-      moonIcon.classList.toggle('is-visible', theme === 'dark');
-      toggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-      toggleBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    }
-
-    // Match the icon to whatever theme include.js already applied
-    // before this page painted.
-    syncIcons(document.documentElement.getAttribute('data-theme') || 'light');
-
-    toggleBtn.addEventListener('click', function () {
-      var current = document.documentElement.getAttribute('data-theme') || 'light';
-      var next = current === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      syncIcons(next);
-    });
-  })();
-</script>
+<!-- The behaviour for this button (and for the Support dropdown above) is
+     wired up by include.js, not by an inline script here. An inline script
+     that arrives inside this injected fragment is dropped whenever inline
+     script execution is blocked (page CSP without 'unsafe-inline', a
+     script-blocking extension, …); the markup would still render, but the
+     theme button would sit there as a plain green square doing nothing. -->

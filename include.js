@@ -3,8 +3,15 @@
 // in <head> (no defer/async) for this part to work. Setting the theme here,
 // before <body> exists, is what avoids a flash of the wrong colors on load.
 (function () {
-  var saved = localStorage.getItem('theme');
-  var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  var saved = null;
+  try {
+    saved = localStorage.getItem('theme');
+  } catch (e) {
+    // Storage can be unavailable (private mode, blocked cookies). Fall back
+    // to the OS preference instead of letting the whole file stop here.
+  }
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var theme = saved || (prefersDark ? 'dark' : 'light');
   document.documentElement.setAttribute('data-theme', theme);
 })();
 
@@ -40,12 +47,122 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             oldScript.replaceWith(newScript);
           });
+
+          // The fragment's markup is in the document now, so wire up the
+          // controls that arrived with it.
+          wireMenu();
         })
         .catch(function (err) {
           console.error('Could not load ' + file + ':', err);
         });
     });
   })();
+
+  // ---- Menu behaviour: support dropdown, current-page underline, theme toggle ----
+  // This lives here, in a script every page loads directly, rather than in
+  // menu.html. An inline <script> that arrives as part of an injected fragment
+  // is dropped outright whenever inline script execution is disabled (a page
+  // CSP without 'unsafe-inline', a script-blocking extension, …). The menu
+  // still renders in that case, but every control in it would be dead: no
+  // dropdown, no underline, and a theme button that paints as a plain green
+  // square because neither icon ever gets the .is-visible class.
+  //
+  // Safe to call more than once — each section bails out once it has wired.
+  function wireMenu() {
+
+    // ---- Support dropdown ----
+    var support = document.querySelector('.support');
+    var supportToggle = support ? support.querySelector('.support-toggle') : null;
+    var supportPanel = document.getElementById('support-menu');
+
+    if (support && supportToggle && supportPanel && support.dataset.wired !== 'true') {
+      support.dataset.wired = 'true';
+
+      var closeTimer;
+
+      var openDropdown = function () {
+        clearTimeout(closeTimer);
+        supportToggle.setAttribute('aria-expanded', 'true');
+        supportPanel.hidden = false;
+      };
+
+      var closeDropdown = function () {
+        supportToggle.setAttribute('aria-expanded', 'false');
+        supportPanel.hidden = true;
+      };
+
+      var scheduleCloseDropdown = function () {
+        closeTimer = setTimeout(closeDropdown, 150);
+      };
+
+      support.addEventListener('mouseenter', openDropdown);
+      support.addEventListener('mouseleave', scheduleCloseDropdown);
+
+      supportToggle.addEventListener('click', function () {
+        if (supportPanel.hidden) openDropdown(); else closeDropdown();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !supportPanel.hidden) {
+          closeDropdown();
+          supportToggle.focus();
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!support.contains(e.target)) closeDropdown();
+      });
+
+      support.addEventListener('focusout', function (e) {
+        if (!support.contains(e.relatedTarget)) closeDropdown();
+      });
+    }
+
+    // ---- Underline whichever nav link matches the current page ----
+    var currentFile = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.main-nav a[href$=".html"]').forEach(function (a) {
+      var linkFile = a.getAttribute('href').split('/').pop();
+      if (linkFile === currentFile) a.setAttribute('aria-current', 'page');
+    });
+
+    // ---- Theme toggle button ----
+    var toggleBtn = document.getElementById('theme-toggle');
+    if (!toggleBtn || toggleBtn.dataset.wired === 'true') return;
+
+    var sunIcon = toggleBtn.querySelector('[data-icon="sun"]');
+    var moonIcon = toggleBtn.querySelector('[data-icon="moon"]');
+    if (!sunIcon || !moonIcon) {
+      console.error('include.js: #theme-toggle is missing its sun/moon icons');
+      return;
+    }
+
+    toggleBtn.dataset.wired = 'true';
+
+    function syncIcons(theme) {
+      sunIcon.classList.toggle('is-visible', theme === 'light');
+      moonIcon.classList.toggle('is-visible', theme === 'dark');
+      toggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    // Match the icon to whatever theme Part 1 already applied on load.
+    syncIcons(document.documentElement.getAttribute('data-theme') || 'light');
+
+    toggleBtn.addEventListener('click', function () {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch (e) {
+        // Remembering the choice is a nicety — the toggle itself still works.
+      }
+      syncIcons(next);
+    });
+  }
+
+  // Covers pages that inline the menu markup instead of loading a fragment.
+  wireMenu();
 
   // ---- Term cards: expand-in-place + page navigation ----
   (function () {
