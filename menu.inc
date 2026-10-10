@@ -1,9 +1,12 @@
 <!-- Shared menu fragment, loaded and injected into every page by include.js.
-     The .inc extension is deliberate: dev servers that inject a live-reload
-     snippet into text/html responses (VS Code Live Server does) rewrite a bare
-     .html fragment and truncate it — which silently deleted the theme toggle
-     button that lives at the end of this file — whereas a non-HTML extension
-     is served byte-for-byte. -->
+     Named menu.html for easy opening/editing. One known risk with that: some
+     dev servers (VS Code Live Server among them) inject a live-reload snippet
+     into text/html responses, which has been seen to truncate a bare .html
+     fragment mid-file — it previously cut off the theme toggle button at the
+     end of this one. If the toggle ever silently stops rendering again,
+     renaming this file (and its one data-include reference on each page) to
+     menu.inc serves it byte-for-byte instead, since non-HTML extensions
+     aren't rewritten the same way. -->
 <style>
   /* ---------- Menu bar ----------
      Full-bleed across the viewport, always. min-height rather than a fixed
@@ -98,8 +101,8 @@
     cursor: pointer;
   }
 
-  .main-nav > a:hover { border-bottom-color: var(--dropdown-bg); }
-  .main-nav > a[aria-current="page"] { border-bottom-color: var(--dropdown-bg); }
+  .main-nav > a:hover { border-bottom-color: var(--menu-accent); }
+  .main-nav > a[aria-current="page"] { border-bottom-color: var(--menu-accent); }
 
   .support-toggle svg {
     width: 12px;
@@ -120,7 +123,7 @@
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
   }
-  .search:focus-within { border-color: var(--dropdown-bg); }
+  .search:focus-within { border-color: var(--menu-accent); }
 
   .search input {
     width: 140px;
@@ -350,7 +353,7 @@
     }
     .main-nav > a:hover,
     .main-nav > a[aria-current="page"] {
-      border-left-color: var(--dropdown-bg);
+      border-left-color: var(--menu-accent);
       background: rgba(255, 255, 255, 0.08);
     }
 
@@ -374,8 +377,6 @@
     .search input { width: 100%; }
 
     /* Bottom row of the collapsed menu: normal flow, full width.
-       The offsets have to be reset explicitly. Overriding only `position`
-    /* Bottom row of the collapsed menu: normal flow, full width.
        position must stay `relative`, not `static`. The icon wrappers inside
        are absolutely positioned, so this button has to keep establishing an
        abs-pos containing block — otherwise they resolve against the nearest
@@ -397,7 +398,7 @@
 
 <header class="site-header">
   <div class="menu-bar">
-    <a class="logo" href="__BASE__Pages/index.html" aria-label="Home">Logo</a>
+    <a class="logo" href="__BASE__pages/index.html" aria-label="Home">Logo</a>
 
     <!-- Collapsed-menu button: only rendered by CSS in the narrow layout -->
     <button class="menu-toggle" type="button"
@@ -413,10 +414,10 @@
     </button>
 
     <nav class="main-nav" id="main-nav" aria-label="Main">
-      <a href="__BASE__Pages/All.html">All</a>
-      <a href="__BASE__Pages/Molecules.html">Molecules</a>
-      <a href="__BASE__Pages/Concepts.html">Concepts</a>
-      <a href="__BASE__Pages/CaseStudies.html">Case Studies</a>
+      <a href="__BASE__pages/All.html">All</a>
+      <a href="__BASE__pages/Molecules.html">Molecules</a>
+      <a href="__BASE__pages/Concepts.html">Concepts</a>
+      <a href="__BASE__pages/CaseStudies.html">Case Studies</a>
 
       <div class="support">
         <button class="support-toggle" type="button"
@@ -430,7 +431,7 @@
 
         <div class="dropdown" id="support-menu" hidden>
           <a href="#team">Team</a>
-          <a href="__BASE__Pages/Resources.html">Resources</a>
+          <a href="__BASE__pages/Resources.html">Resources</a>
           <a href="#help">Help</a>
         </div>
       </div>

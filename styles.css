@@ -20,6 +20,7 @@
   --dropdown-text: #062402;
   --term-frame: #90b800;    /* unchanged across themes — not part of the new palette */
   --term-modal-image-bg: #f0f2f5;
+  --menu-accent: #90b800;   /* nav underline + search outline — overridden in dark mode */
 
   /* ---- term / card sizing ---- */
   --term-width: 267px;
@@ -49,6 +50,8 @@
   --term-bg: #e0ffd4;       /* card fill — light, contrasts against the dark page */
   --term-text: #2d5a1e;     /* dark text — contrasts against the light card fill */
   --term-icon-bg: #29741d;  /* dark icon — contrasts against the light card fill */
+
+  --menu-accent: #2d5a1e;   /* dark green, per your request — same dark green already used elsewhere in the palette */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -78,11 +81,35 @@ h1, h2, h3 { line-height: 1.2; }
 }
 .page-gutter { /* empty — exists only to occupy its grid column */ }
 
-.term-column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--term-row-gap);
+/* One flat grid, auto-flowing row by row (left to right, top to bottom) —
+   this is what makes "ordered by line first" a property of plain DOM order:
+   reordering the cards' DOM position is all the sidebar's sort/drag logic
+   needs to do, and the grid lays the new order out correctly on its own. */
+.term-grid {
+  grid-column: 2 / 5; /* spans the 3 middle (non-gutter) columns of .page-grid */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: row;
+  justify-items: center;
+  gap: var(--term-row-gap) var(--term-column-gap);
+}
+
+.term-drag-placeholder {
+  border-radius: var(--term-radius);
+  border: 2px dashed var(--term-frame);
+  opacity: 0.5;
+}
+
+.term.is-dragging {
+  /* Without this, the card's normal 1.1s move/resize transition (for the
+     expand animation) would also apply here, and the card would lag a full
+     second behind the pointer instead of tracking it directly. */
+  transition: none;
+  cursor: grabbing;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+.term-grid.is-custom-sort .term:not(.is-expanded):not(.is-dragging) {
+  cursor: grab;
 }
 
 /* The term div also doubles as the expanded panel. Every piece of
@@ -132,7 +159,7 @@ h1, h2, h3 { line-height: 1.2; }
 
 .term-icon {
   position: absolute;
-  top: 7px;
+  top: 5px; /* (43px inner height − 33px icon) / 2 */
   left: 11px;
   width: var(--term-icon-size);
   height: var(--term-icon-size);
@@ -148,7 +175,7 @@ h1, h2, h3 { line-height: 1.2; }
 
 .term-text {
   position: absolute;
-  top: 11.5px;
+  top: 9.5px; /* (43px inner height − 24px line box) / 2 */
   left: 55px;
   right: 11px;
   font-size: 20px;
@@ -245,7 +272,171 @@ h1, h2, h3 { line-height: 1.2; }
 @media (max-width: 900px) {
   .page-grid { grid-template-columns: 1fr; }
   .page-gutter { display: none; }
+  .term-grid {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 480px) {
   .term:not(.is-expanded) { width: 100%; }
+}
+
+/* ==========================================================
+   SIDEBAR (All page only)
+   ========================================================== */
+:root {
+  --sidebar-width: 250px;
+}
+
+.all-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--term-column-gap);
+}
+
+.all-layout .page-grid {
+  flex: 1 1 auto;
+  min-width: 0; /* lets the grid actually shrink instead of overflowing */
+}
+
+.sidebar {
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  align-self: stretch; /* full height, matching the card grid beside it */
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--term-frame);
+  border-radius: var(--term-radius);
+  overflow: hidden;
+}
+
+.sidebar-section {
+  padding: 16px;
+}
+.sidebar-section + .sidebar-section {
+  border-top: 1px solid var(--term-frame); /* the "thin line" divider between sections */
+}
+
+.sidebar-top {
+  position: relative; /* containing block for the dropdown panel below */
+}
+
+.sidebar-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.sidebar-sort-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--body-text);
+  background: none;
+  border: 1px solid var(--term-frame);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.sidebar-sort-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.sidebar-sort-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.sidebar-sort-toggle:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 2px;
+}
+
+.sidebar-sort-panel {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 100%;
+  margin-top: 6px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--page-bg);
+  border: 1px solid var(--term-frame);
+  border-radius: 10px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
+}
+.sidebar-sort-panel[hidden] { display: none; }
+
+.sidebar-sort-option {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--body-text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sidebar-sort-option:hover,
+.sidebar-sort-option[aria-selected="true"] {
+  background: var(--term-frame);
+  color: #ffffff;
+}
+.sidebar-sort-option:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: -2px;
+}
+
+.sidebar-bottom {
+  margin-top: auto; /* pins this section to the sidebar's bottom edge */
+  display: flex;
+  gap: 8px;
+}
+
+.sidebar-tag-toggle {
+  flex: 1 1 0;
+  padding: 10px 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--body-text);
+  background: none;
+  border: 1px solid var(--term-frame);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.sidebar-tag-toggle[aria-pressed="true"] {
+  background: var(--term-frame);
+  color: #ffffff;
+}
+.sidebar-tag-toggle:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .all-layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    flex-basis: auto;
+    align-self: stretch;
+  }
+  .sidebar-sort-panel {
+    position: static;
+    margin-top: 10px;
+    box-shadow: none;
+  }
 }

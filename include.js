@@ -299,6 +299,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (openCard) return;
       clearTimeout(cleanupTimer);
 
+      // ---- Visit tracking (for the sidebar's "Visits" sort) ----
+      if (window.TermSidebar) window.TermSidebar.recordVisit(card);
+
       var cardRect = card.getBoundingClientRect();
 
       var placeholder = document.createElement('div');
@@ -354,7 +357,15 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.term.box').forEach(function (card) {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.addEventListener('click', function () { expand(card); });
+      card.addEventListener('click', function (e) {
+        // A drag that just finished (see the sidebar section below) sets
+        // this flag so the click it also generates doesn't pop the card open.
+        if (card.dataset.suppressClick === 'true') {
+          card.dataset.suppressClick = '';
+          return;
+        }
+        expand(card);
+      });
       card.addEventListener('keydown', function (e) {
         if ((e.key === 'Enter' || e.key === ' ') && !card.classList.contains('is-expanded')) {
           e.preventDefault();
@@ -385,6 +396,275 @@ document.addEventListener('DOMContentLoaded', function () {
         if (e.key === 'Enter') go();
       });
     });
+  })();
+
+  // ---- Sidebar: sort modes, drag reorder, SL/HL/Ex tag toggles ----
+  (function () {
+    var grid = document.getElementById('term-grid');
+    var sidebar = document.querySelector('.sidebar');
+    if (!grid || !sidebar) return; // this page has no sidebar
+
+    var STORAGE_ORDER = 'term-custom-order';
+    var STORAGE_VISITS = 'term-visits';
+    var STORAGE_MODE = 'term-sort-mode';
+    var STORAGE_TAGS = 'term-active-tags';
+
+    function readJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function writeJSON(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* non-fatal */ }
+    }
+
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.term'));
+    var defaultOrder = cards.map(function (c) { return c.dataset.id; });
+    var byId = {};
+    cards.forEach(function (c) { byId[c.dataset.id] = c; });
+
+    function applyOrder(ids) {
+      ids.forEach(function (id) {
+        var card = byId[id];
+        if (card) grid.appendChild(card);
+      });
+    }
+
+    // ---- Sort modes ----
+    function orderDefault() { return defaultOrder.slice(); }
+
+    function orderByUnit() {
+      return defaultOrder.slice().sort(function (a, b) {
+        var ua = parseInt(byId[a].dataset.unit, 10) || 0;
+        var ub = parseInt(byId[b].dataset.unit, 10) || 0;
+        if (ua !== ub) return ua - ub;
+        return defaultOrder.indexOf(a) - defaultOrder.indexOf(b); // stable tie-break
+      });
+    }
+
+    function orderByVisits() {
+      var visits = readJSON(STORAGE_VISITS, {});
+      return defaultOrder.slice().sort(function (a, b) {
+        var va = visits[a] || 0, vb = visits[b] || 0;
+        if (va !== vb) return vb - va; // most-visited first
+        return defaultOrder.indexOf(a) - defaultOrder.indexOf(b);
+      });
+    }
+
+    function orderCustom() {
+      var saved = readJSON(STORAGE_ORDER, null);
+      if (!saved) return orderDefault();
+      // Guard against a saved order from a previous, different set of cards.
+      var valid = saved.filter(function (id) { return byId[id]; });
+      defaultOrder.forEach(function (id) {
+        if (valid.indexOf(id) === -1) valid.push(id);
+      });
+      return valid;
+    }
+
+    var currentMode = readJSON(STORAGE_MODE, 'default');
+
+    function applyMode(mode, opts) {
+      currentMode = mode;
+      writeJSON(STORAGE_MODE, mode);
+      if (mode === 'unit') applyOrder(orderByUnit());
+      else if (mode === 'visits') applyOrder(orderByVisits());
+      else if (mode === 'custom') applyOrder(orderCustom());
+      else applyOrder(orderDefault());
+
+      grid.classList.toggle('is-custom-sort', mode === 'custom');
+      sortLabel.textContent = modeLabels[mode] || modeLabels.default;
+      sortOptions.forEach(function (opt) {
+        opt.setAttribute('aria-selected', opt.dataset.mode === mode ? 'true' : 'false');
+      });
+      if (!(opts && opts.skipClose)) closeSortDropdown();
+    }
+
+    // Visits sort re-ranks live as cards are opened, so re-apply it on every
+    // visit while it's the active mode.
+    window.TermSidebar = {
+      recordVisit: function (card) {
+        var id = card.dataset.id;
+        if (!id) return;
+        var visits = readJSON(STORAGE_VISITS, {});
+        visits[id] = (visits[id] || 0) + 1;
+        writeJSON(STORAGE_VISITS, visits);
+        if (currentMode === 'visits') applyOrder(orderByVisits());
+      }
+    };
+
+    // ---- Sort dropdown ----
+    var sortToggle = sidebar.querySelector('.sidebar-sort-toggle');
+    var sortLabel = sidebar.querySelector('.sidebar-sort-label');
+    var sortPanel = sidebar.querySelector('.sidebar-sort-panel');
+    var sortOptions = Array.prototype.slice.call(sidebar.querySelectorAll('.sidebar-sort-option'));
+    var modeLabels = { default: 'Default', unit: 'Unit', visits: 'Visits', custom: 'Custom' };
+
+    function openSortDropdown() {
+      sortPanel.hidden = false;
+      sortToggle.setAttribute('aria-expanded', 'true');
+    }
+    function closeSortDropdown() {
+      sortPanel.hidden = true;
+      sortToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    if (sortToggle && sortPanel) {
+      sortToggle.addEventListener('click', function () {
+        if (sortPanel.hidden) openSortDropdown(); else closeSortDropdown();
+      });
+      document.addEventListener('click', function (e) {
+        if (!sidebar.contains(e.target)) closeSortDropdown();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !sortPanel.hidden) {
+          closeSortDropdown();
+          sortToggle.focus();
+        }
+      });
+    }
+
+    sortOptions.forEach(function (opt) {
+      opt.addEventListener('click', function () { applyMode(opt.dataset.mode); });
+    });
+
+    // ---- Drag reorder (Custom mode only) ----
+    var DRAG_THRESHOLD = 6;
+
+    cards.forEach(function (card) {
+      var startX, startY, dragging = false, pointerId = null;
+
+      card.addEventListener('pointerdown', function (e) {
+        if (currentMode !== 'custom' || card.classList.contains('is-expanded')) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        pointerId = e.pointerId;
+        dragging = false;
+
+        function onMove(e) {
+          if (e.pointerId !== pointerId) return;
+          var dx = e.clientX - startX, dy = e.clientY - startY;
+
+          if (!dragging) {
+            if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
+            dragging = true;
+            beginDrag(card, e);
+          }
+          updateDrag(card, e);
+        }
+
+        function onUp(e) {
+          if (e.pointerId !== pointerId) return;
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          if (dragging) {
+            endDrag(card);
+            card.dataset.suppressClick = 'true'; // this pointerup also fires a click
+          }
+        }
+
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+      });
+    });
+
+    var dragPlaceholder = null;
+
+    function beginDrag(card, e) {
+      var rect = card.getBoundingClientRect();
+      card._dragOffsetX = e.clientX - rect.left;
+      card._dragOffsetY = e.clientY - rect.top;
+      card._dragWidth = rect.width;
+      card._dragHeight = rect.height;
+
+      dragPlaceholder = document.createElement('div');
+      dragPlaceholder.className = 'term-drag-placeholder';
+      dragPlaceholder.style.width = rect.width + 'px';
+      dragPlaceholder.style.height = rect.height + 'px';
+      card.parentNode.insertBefore(dragPlaceholder, card);
+
+      card.classList.add('is-dragging');
+      card.style.position = 'fixed';
+      card.style.width = rect.width + 'px';
+      card.style.height = rect.height + 'px';
+      card.style.left = rect.left + 'px';
+      card.style.top = rect.top + 'px';
+      card.style.zIndex = '300';
+      document.body.appendChild(card);
+    }
+
+    function updateDrag(card, e) {
+      card.style.left = (e.clientX - card._dragOffsetX) + 'px';
+      card.style.top = (e.clientY - card._dragOffsetY) + 'px';
+
+      // "Attracted to the nearest card space": find the slot whose card the
+      // pointer is currently closest to (by center point), and move the
+      // placeholder there. Cards are compared in their CURRENT DOM order,
+      // which is what makes the reflow (slot 2 → others shift) fall out
+      // naturally — this is just "insert before the nearest one".
+      var others = Array.prototype.slice.call(grid.children).filter(function (el) {
+        return el !== card && el !== dragPlaceholder;
+      });
+
+      var closest = null, closestDist = Infinity;
+      others.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        if (dist < closestDist) { closestDist = dist; closest = el; }
+      });
+
+      if (closest) {
+        var r = closest.getBoundingClientRect();
+        var insertAfter = e.clientX > r.left + r.width / 2;
+        grid.insertBefore(dragPlaceholder, insertAfter ? closest.nextSibling : closest);
+      }
+    }
+
+    function endDrag(card) {
+      card.classList.remove('is-dragging');
+      card.removeAttribute('style');
+      grid.insertBefore(card, dragPlaceholder);
+      dragPlaceholder.remove();
+      dragPlaceholder = null;
+
+      var newOrder = Array.prototype.slice.call(grid.children).map(function (el) { return el.dataset.id; });
+      writeJSON(STORAGE_ORDER, newOrder);
+    }
+
+    // ---- SL / HL / Ex tag toggles ----
+    // Independent toggles — each just adds/removes its own class name on
+    // every card. What .sl/.hl/.ex actually look like is yours to define in
+    // styles.css; this only manages which cards currently carry the class.
+    var activeTags = readJSON(STORAGE_TAGS, []);
+
+    function applyTag(tag, on) {
+      cards.forEach(function (card) { card.classList.toggle(tag, on); });
+    }
+    activeTags.forEach(function (tag) { applyTag(tag, true); });
+
+    sidebar.querySelectorAll('.sidebar-tag-toggle').forEach(function (btn) {
+      var tag = btn.dataset.tag;
+      btn.setAttribute('aria-pressed', activeTags.indexOf(tag) !== -1 ? 'true' : 'false');
+
+      btn.addEventListener('click', function () {
+        var isOn = btn.getAttribute('aria-pressed') === 'true';
+        var next = !isOn;
+        btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+        applyTag(tag, next);
+
+        activeTags = readJSON(STORAGE_TAGS, []);
+        if (next && activeTags.indexOf(tag) === -1) activeTags.push(tag);
+        if (!next) activeTags = activeTags.filter(function (t) { return t !== tag; });
+        writeJSON(STORAGE_TAGS, activeTags);
+      });
+    });
+
+    // ---- Apply the saved/default sort on load ----
+    applyMode(currentMode, { skipClose: true });
   })();
 
 });

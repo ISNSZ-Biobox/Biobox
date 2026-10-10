@@ -15,113 +15,143 @@
   <main>
     <h1>All</h1>
 
-    <div class="page-grid">
-      <div class="page-gutter" aria-hidden="true"></div>
+    <div class="all-layout">
 
-      <div class="term-column">
-        <div class="term box" data-title="Term 1"
+      <!-- ---------- Sidebar ---------- -->
+      <aside class="sidebar">
+
+        <div class="sidebar-section sidebar-top">
+          <p class="sidebar-eyebrow">Sort</p>
+
+          <button type="button" class="sidebar-sort-toggle" aria-expanded="false" aria-haspopup="listbox">
+            <span class="sidebar-sort-label">Default</span>
+            <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 4l4 4 4-4"/>
+            </svg>
+          </button>
+
+          <div class="sidebar-sort-panel" role="listbox" hidden>
+            <button type="button" class="sidebar-sort-option" role="option" data-mode="default" aria-selected="true">Default</button>
+            <button type="button" class="sidebar-sort-option" role="option" data-mode="unit" aria-selected="false">Unit</button>
+            <button type="button" class="sidebar-sort-option" role="option" data-mode="visits" aria-selected="false">Visits</button>
+            <button type="button" class="sidebar-sort-option" role="option" data-mode="custom" aria-selected="false">Custom</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section sidebar-bottom">
+          <button type="button" class="sidebar-tag-toggle" data-tag="sl" aria-pressed="false">SL</button>
+          <button type="button" class="sidebar-tag-toggle" data-tag="hl" aria-pressed="false">HL</button>
+          <button type="button" class="sidebar-tag-toggle" data-tag="ex" aria-pressed="false">Ex</button>
+        </div>
+
+      </aside>
+
+      <!-- ---------- Card grid ---------- -->
+      <div class="page-grid">
+        <div class="page-gutter" aria-hidden="true"></div>
+
+        <div class="term-grid" id="term-grid">
+        <div class="term box" data-id="term-1" data-unit="1" data-title="Term 1"
              data-content="<p>Placeholder description for Term 1.</p><ul><li>Placeholder point one</li><li>Placeholder point two</li><li>Placeholder point three</li></ul>">
           <div class="term-icon"></div>
           <span class="term-text">Term 1</span>
         </div>
-        <div class="term page" data-href="Molecules.html">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 4</span>
-        </div>
-        <div class="term box" data-title="Term 7"
-             data-content="<p>Placeholder description for Term 7.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 7</span>
-        </div>
-        <div class="term box" data-title="Term 10"
-             data-content="<p>Placeholder description for Term 10.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 10</span>
-        </div>
-        <div class="term box" data-title="Term 13"
-             data-content="<p>Placeholder description for Term 13.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 13</span>
-        </div>
-        <div class="term page" data-href="Concepts.html">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 16</span>
-        </div>
-        <div class="term box" data-title="Term 19"
-             data-content="<p>Placeholder description for Term 19.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 19</span>
-        </div>
-      </div>
-
-      <div class="term-column">
-        <div class="term box" data-title="Term 2"
+        <div class="term box" data-id="term-2" data-unit="2" data-title="Term 2"
              data-content="<p>Placeholder description for Term 2.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Term 2</span>
         </div>
-        <div class="term box" data-title="Term 5"
-             data-content="<p>Placeholder description for Term 5.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 5</span>
-        </div>
-        <div class="term page" data-href="CaseStudies.html">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 8</span>
-        </div>
-        <div class="term box" data-title="Term 11"
-             data-content="<p>Placeholder description for Term 11.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 11</span>
-        </div>
-        <div class="term box" data-title="Term 14"
-             data-content="<p>Placeholder description for Term 14.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 14</span>
-        </div>
-        <div class="term box" data-title="Term 17"
-             data-content="<p>Placeholder description for Term 17.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 17</span>
-        </div>
-        <div class="term page" data-href="Resources.html">
-          <div class="term-icon"></div>
-          <span class="term-text">Term 20</span>
-        </div>
-      </div>
-
-      <div class="term-column">
-        <div class="term box" data-title="Term 3"
+        <div class="term box" data-id="term-3" data-unit="3" data-title="Term 3"
              data-content="<p>Placeholder description for Term 3.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Term 3</span>
         </div>
-        <div class="term box" data-title="Term 6"
+        <div class="term box" data-id="term-4" data-unit="4" data-title="Term 4"
+             data-content="<p>Placeholder description for Term 4.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 4</span>
+        </div>
+        <div class="term page" data-id="term-5" data-unit="1" data-href="Molecules.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 5</span>
+        </div>
+        <div class="term box" data-id="term-6" data-unit="2" data-title="Term 6"
              data-content="<p>Placeholder description for Term 6.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Term 6</span>
         </div>
-        <div class="term box" data-title="Term 9"
+        <div class="term box" data-id="term-7" data-unit="3" data-title="Term 7"
+             data-content="<p>Placeholder description for Term 7.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 7</span>
+        </div>
+        <div class="term box" data-id="term-8" data-unit="4" data-title="Term 8"
+             data-content="<p>Placeholder description for Term 8.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 8</span>
+        </div>
+        <div class="term box" data-id="term-9" data-unit="1" data-title="Term 9"
              data-content="<p>Placeholder description for Term 9.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Term 9</span>
         </div>
-        <div class="term page" data-href="Molecules.html">
+        <div class="term page" data-id="term-10" data-unit="2" data-href="Concepts.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 10</span>
+        </div>
+        <div class="term box" data-id="term-11" data-unit="3" data-title="Term 11"
+             data-content="<p>Placeholder description for Term 11.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 11</span>
+        </div>
+        <div class="term box" data-id="term-12" data-unit="4" data-title="Term 12"
+             data-content="<p>Placeholder description for Term 12.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Term 12</span>
         </div>
-        <div class="term box" data-title="Term 15"
-             data-content="<p>Placeholder description for Term 15.</p>">
+        <div class="term box" data-id="term-13" data-unit="1" data-title="Term 13"
+             data-content="<p>Placeholder description for Term 13.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 13</span>
+        </div>
+        <div class="term box" data-id="term-14" data-unit="2" data-title="Term 14"
+             data-content="<p>Placeholder description for Term 14.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 14</span>
+        </div>
+        <div class="term page" data-id="term-15" data-unit="3" data-href="CaseStudies.html">
           <div class="term-icon"></div>
           <span class="term-text">Term 15</span>
         </div>
-        <div class="term box" data-title="Term 18"
+        <div class="term box" data-id="term-16" data-unit="4" data-title="Term 16"
+             data-content="<p>Placeholder description for Term 16.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 16</span>
+        </div>
+        <div class="term box" data-id="term-17" data-unit="1" data-title="Term 17"
+             data-content="<p>Placeholder description for Term 17.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 17</span>
+        </div>
+        <div class="term box" data-id="term-18" data-unit="2" data-title="Term 18"
              data-content="<p>Placeholder description for Term 18.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Term 18</span>
         </div>
+        <div class="term box" data-id="term-19" data-unit="3" data-title="Term 19"
+             data-content="<p>Placeholder description for Term 19.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 19</span>
+        </div>
+        <div class="term page" data-id="term-20" data-unit="4" data-href="Resources.html">
+          <div class="term-icon"></div>
+          <span class="term-text">Term 20</span>
+        </div>
+        </div>
+
+        <div class="page-gutter" aria-hidden="true"></div>
       </div>
-      <div class="page-gutter" aria-hidden="true"></div>
+
     </div>
   </main>
 
