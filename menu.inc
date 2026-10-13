@@ -61,6 +61,10 @@
     border: 0;
     border-radius: 10px;
     cursor: pointer;
+    /* Buttons and inputs do not inherit the page font by default — without
+       this the theme button renders in Arial while everything around it is
+       Nunito. */
+    font: inherit;
     flex-shrink: 0;
   }
   .menu-toggle svg { width: 24px; height: 24px; }
@@ -165,15 +169,17 @@
     .search { margin-left: 8px; }
     .search input { width: 96px; }
   }
-
   @media (max-width: 980px) {
-    .logo { width: 110px; }
-    .menu-bar { padding: 0 12px; gap: 8px; }
+    .logo { width: 96px; }
+    .menu-bar { padding: 0 8px; gap: 6px; }
     .main-nav { gap: 0; }
     .main-nav > a,
-    .support-toggle { padding: 8px 6px; }
-    .search { margin-left: 6px; }
-    .search input { width: 70px; padding: 0 6px; }
+    .support-toggle { padding: 8px 4px; }
+    /* Nunito is a little wider than the system font it replaced, so the
+       search field gives up more here to keep the bar on one row down to
+       the 900px fold. */
+    .search { margin-left: 4px; }
+    .search input { width: 56px; padding: 0 4px; }
   }
 
   .search button {
@@ -186,11 +192,13 @@
     background: none;
     border: 0;
     cursor: pointer;
+    font: inherit;
     flex-shrink: 0;
   }
   .search button svg { width: 15px; height: 15px; }
 
   .logo:focus-visible,
+  .main-nav a:focus-visible,
   .main-nav a:focus-visible,
   .support-toggle:focus-visible,
   .menu-toggle:focus-visible,
@@ -201,13 +209,31 @@
 
   .support {
     position: relative;
+    /* The trigger's own height, derived rather than hardcoded: padding on
+       both sides plus one line of the trigger's text (1.4 line-height at the
+       17px root font size). The tightening stages change the padding, and
+       --support-trigger-pad below tracks that, so this stays correct if the
+       font or the padding changes. .dropdown uses it to find the bar's
+       bottom edge from inside this box. */
+    --support-trigger-pad: 10px;
+    --support-trigger-h: calc(2 * var(--support-trigger-pad) + 1.4 * 17px);
     display: flex;
     align-items: center;
   }
 
   .dropdown {
+
     position: absolute;
-    top: 100%;
+    /* Anchored to the menu bar's bottom edge, not to the trigger's box.
+       `top: 100%` used to resolve against .support, which is only as tall as
+       the Support button (47px) inside an 80px bar — so the panel opened 17px
+       up inside the bar and overlapped it. The offset below moves the panel
+       down to the bar's bottom edge and then past it, and is written from the
+       same --menu-height the bar and the theme button already use.
+
+       The 100% is the .support box height; the bracketed term spans from the
+       trigger's bottom to the bar's bottom, then 4px of gap clears the bar. */
+    top: calc(100% + (var(--menu-height) - var(--support-trigger-h)) / 2 + 4px);
     left: 0;
     z-index: 10;
     display: flex;
@@ -219,6 +245,14 @@
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
   }
   .dropdown[hidden] { display: none; }
+
+  /* The tightening stages above shrink the Support trigger's padding, which
+     changes its height. Re-declaring the variable here — after .support and
+     .dropdown — is what keeps the dropdown flush with the bar's bottom edge
+     at those widths instead of drifting up by (10 - 8) = 2px. */
+  @media (max-width: 1180px) {
+    .support { --support-trigger-pad: 8px; }
+  }
 
   .dropdown a {
     padding: 10px 12px;
@@ -273,6 +307,10 @@
     background: var(--menu-bg);
     color: var(--menu-text);
     cursor: pointer;
+    /* Buttons do not inherit the page font by default — without this the
+       theme button falls back to the UA default (Arial) while every other
+       control around it is Nunito. */
+    font: inherit;
     transition: background-color 0.4s ease, color 0.4s ease;
   }
   .theme-toggle:hover { border-color: #ffffff; }

@@ -56,9 +56,73 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* ==========================================================
+   SELF-HOSTED FONTS
+   Both are SIL Open Font License 1.1, so they are safe to
+   serve from this repo. The files live in fonts/ and are the
+   latin + latin-ext subsets only (156 KB for all four) rather
+   than every script, which would be several megabytes.
+
+   font-weight: 1 1000 is the variable weight axis, so one file
+   covers every weight the site asks for. font-display: swap
+   paints the fallback stack first and swaps in when ready,
+   instead of leaving the page blank.
+
+   To add a script (Cyrillic, Greek, …), drop its woff2 into
+   fonts/ and add another @font-face with that script's
+   unicode-range. */
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('fonts/google-sans-flex-latin-wght.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('fonts/google-sans-flex-latin-ext-wght.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+                 U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('fonts/nunito-latin-wght.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('fonts/nunito-latin-ext-wght.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+                 U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Font stacks. Nunito is the body font; Google Sans Flex heads the
+   headings. Both fall back to the system stack if the files fail to load. */
+:root {
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Google Sans Flex', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.4;
   background: var(--page-bg);
@@ -66,29 +130,46 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-h1, h2, h3 { line-height: 1.2; }
+/* Google Sans Flex heads the headings; Nunito carries the body text. */
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 
 /* ==========================================================
    TERM CARDS
    ========================================================== */
 
-/* Column grid: side padding is two extra columns, same width/gap as
-   the real ones, rather than a fixed padding value. */
+/* The content grid. The sidebar is a flex sibling of this (see .all-layout
+   below), so .page-grid only owns the space to its right — and the three
+   card columns are centred inside that space rather than pushed to one
+   side by gutters.
+
+   It used to be `repeat(5, 1fr)` with an empty .page-gutter column at each
+   end holding the cards. Those two gutters were flexible, so they absorbed
+   whatever width was left over: with the sidebar taking 250px off the left,
+   the grid's own left gutter grew much larger than the right one and the
+   cards ended up shoved right of centre. The gutters also meant the outer
+   edges were grid columns rather than padding, so the cards never had a
+   stable centre to sit on.
+
+   Now the middle three columns are capped at the natural width of three
+   cards and the whole run is centred with `justify-content: center`, so the
+   cards are centred in the space beside the sidebar at every viewport
+   width. `place-content` needs the tracks to be max-content-ish, which is
+   why the columns are sized from --term-width and the gap rather than 1fr. */
 .page-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr); /* gutter, 3 content columns, gutter */
+  grid-template-columns: repeat(3, minmax(0, var(--term-width)));
+  justify-content: center;  /* centres the three columns in the free space */
   gap: var(--term-column-gap);
 }
-.page-gutter { /* empty — exists only to occupy its grid column */ }
 
 /* One flat grid, auto-flowing row by row (left to right, top to bottom) —
    this is what makes "ordered by line first" a property of plain DOM order:
    reordering the cards' DOM position is all the sidebar's sort/drag logic
    needs to do, and the grid lays the new order out correctly on its own. */
 .term-grid {
-  grid-column: 2 / 5; /* spans the 3 middle (non-gutter) columns of .page-grid */
+  grid-column: 1 / -1; /* fills the three centred columns of .page-grid */
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, var(--term-width)));
   grid-auto-flow: row;
   justify-items: center;
   gap: var(--term-row-gap) var(--term-column-gap);
@@ -270,11 +351,15 @@ h1, h2, h3 { line-height: 1.2; }
 }
 
 @media (max-width: 900px) {
-  .page-grid { grid-template-columns: 1fr; }
-  .page-gutter { display: none; }
+  /* Single column: the cards stack, so the centred three-column track is
+     replaced by one full-width track. */
+  .page-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
   .term-grid {
     grid-column: auto;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 480px) {
