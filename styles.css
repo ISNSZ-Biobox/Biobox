@@ -33,13 +33,19 @@
   --term-row-gap: 28px;
   --term-column-gap: 40px;
 
-  /* ---- expanded card layout ---- */
+  /* ---- expanded card layout ----
+     Stacked, top to bottom: title, image, the Notes/Case Studies toggle,
+     then the body text. The body starts below the toggle, so the offsets
+     have to add up: title, image, toggle block, then a gap, and the body
+     fills whatever is left down to the card's bottom padding. */
   --expand-padding: 24px;
   --expand-title-font: 28px;
   --expand-title-top: 24px;
   --expand-image-top: 110px;
   --expand-image-height: 220px;
-  --expand-body-top: 346px;
+  --expand-toggle-height: 40px;
+  --expand-toggle-top: calc(var(--expand-image-top) + var(--expand-image-height) + 16px);
+  --expand-body-top: calc(var(--expand-toggle-top) + var(--expand-toggle-height) + 16px);
 }
 
 :root[data-theme="dark"] {
@@ -183,19 +189,36 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   gap: var(--term-row-gap) var(--term-column-gap);
 }
 
-/* On the All page, alongside the sidebar, the old symmetric-gutter trick
-   (two empty grid columns the same width as the real ones) only worked
-   because .page-grid spanned the full page width with equal space on
-   both sides. With a sidebar now eating space on the left only, that
-   same trick would push the cards off-center. Simpler here: drop the
-   gutter columns, make .page-grid a plain flex container, and center
-   the (shrink-to-fit) .term-grid directly within whatever space is left
-   beside the sidebar. */
+/* On the All page the card grid shares its row with the sidebar, so it only
+   owns the space to the right of it. The cards sit left of centre in that
+   space, tucked toward the sidebar, rather than dead-centre — which is what
+   you get if you just centre them, because the centring reference is the
+   space after the sidebar, not the whole viewport.
+
+   How the bias works: the row is a 3-track grid — a spacer, the card grid,
+   then a second spacer. Both spacers are `fr`, so they split whatever is
+   left over after the cards. Giving the left spacer less weight than the
+   right pulls the cards left of centre by a fixed proportion at every
+   width: 0.2fr against 1fr puts 0.2/1.2 ≈ 17% of the free space on the
+   left and the remaining 83% on the right.
+
+   A percentage `margin-left` cannot express this. A percentage margin
+   resolves against the container's inline size rather than against the
+   free space left after the cards, so it overshoots badly and shoves the
+   cards hard right. `fr` spacers have no such problem. */
 .all-layout .page-grid {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 0.2fr auto 1fr;
   flex: 1 1 auto;
   min-width: 0; /* lets it actually shrink instead of overflowing */
+}
+
+/* The cards go in the middle track; `auto` keeps that track at the cards'
+   natural width so the two spacers absorb the remainder. Explicit
+   placement matters — auto-placement would drop the grid into the first
+   spacer instead. */
+.all-layout .page-grid > .term-grid {
+  grid-column: 2;
 }
 
 .term-drag-placeholder {
@@ -377,6 +400,61 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .term-expanded-body p { margin: 0 0 12px; }
 .term-expanded-body ul,
 .term-expanded-body ol { margin: 0 0 12px; padding-left: 20px; }
+
+/* ---------- Notes / Case Studies toggle ----------
+   One long rounded rectangle split into two halves, sitting between the
+   image and the body text. Both halves are buttons so each is separately
+   focusable and clickable; the selected one is filled with the dropdown
+   colour to "light up", and aria-pressed carries the same state for
+   assistive tech. */
+.term-switch {
+  position: absolute;
+  top: var(--expand-toggle-top);
+  left: var(--expand-padding);
+  right: var(--expand-padding);
+  height: var(--expand-toggle-height);
+  display: flex;
+  overflow: hidden;
+  border: 2px solid var(--term-frame);
+  border-radius: 999px; /* fully rounded ends, hence "long rounded rectangle" */
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.term.is-expanded:not(.is-closing) .term-switch {
+  opacity: 1;
+  transition-delay: 0.58s;
+}
+.term.is-closing .term-switch { transition-delay: 0s; opacity: 0; }
+
+.term-switch-option {
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.term-switch-option + .term-switch-option {
+  border-left: 2px solid var(--term-frame);
+}
+.term-switch-option:hover { background: rgba(255, 255, 255, 0.12); }
+.term-switch-option[aria-pressed="true"] {
+  background: var(--dropdown-bg);
+  color: var(--dropdown-text);
+  font-weight: 700;
+}
+.term-switch-option:focus-visible {
+  outline: 2px solid var(--dropdown-text);
+  outline-offset: -4px;
+}
 
 .backdrop {
   position: fixed;

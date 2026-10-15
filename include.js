@@ -270,6 +270,33 @@ document.addEventListener('DOMContentLoaded', function () {
       };
     }
 
+    // Two panes per card, swapped by the toggle: "Notes" and "Case Studies".
+    // Each has its own text and its own image treatment; the data-* attributes
+    // are per card, so every card can carry different content for each side.
+    // A card that only supplies Notes falls back to the shared placeholder,
+    // which is what the original single-content cards did.
+    var PANES = [
+      { key: 'notes', label: 'Notes', contentAttr: 'data-content', imageAttr: 'data-image' },
+      { key: 'case', label: 'Case Studies', contentAttr: 'data-case-content', imageAttr: 'data-case-image' }
+    ];
+
+    function paneContent(card, pane) {
+      var html = card.getAttribute(pane.contentAttr);
+      if (html) return html;
+      // Only the Notes side has a sensible generic fallback; Case Studies
+      // says so explicitly rather than showing the Notes text twice.
+      return pane.key === 'notes'
+        ? '<p>Content goes here.</p>'
+        : '<p>No case study has been added for this term yet.</p>';
+    }
+
+    // The image is a plain block today; when a card supplies an image it is
+    // set as a background so it can be swapped without an <img> element and
+    // without layout shift.
+    function paneImage(card, pane) {
+      return card.getAttribute(pane.imageAttr) || '';
+    }
+
     function ensureExpandedContent(card) {
       if (card.querySelector('.term-expanded-body')) return;
 
@@ -288,11 +315,56 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var body = document.createElement('div');
       body.className = 'term-expanded-body';
-      body.innerHTML = card.dataset.content || '<p>Content goes here.</p>';
+
+      // ---- The Notes / Case Studies toggle ----
+      // role="group" with two aria-pressed buttons rather than a tablist:
+      // these are two independent pressed states, not tabs controlling
+      // separate panels, and this keeps them reachable by Tab and by Enter
+      // or Space without arrow-key handling.
+      var switchEl = document.createElement('div');
+      switchEl.className = 'term-switch';
+      switchEl.setAttribute('role', 'group');
+      switchEl.setAttribute('aria-label', 'Notes or Case Studies');
+
+      var options = PANES.map(function (pane) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'term-switch-option';
+        btn.setAttribute('data-pane', pane.key);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = pane.label;
+        btn.addEventListener('click', function (e) {
+          // The card itself is clickable and expands on click; without this
+          // the toggle would re-trigger that on the way up.
+          e.stopPropagation();
+          selectPane(card, pane.key);
+        });
+        switchEl.appendChild(btn);
+        return btn;
+      });
+
+      function selectPane(target, key) {
+        PANES.forEach(function (pane, i) {
+          var selected = pane.key === key;
+          options[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+        var pane = PANES.filter(function (p) { return p.key === key; })[0] || PANES[0];
+        body.innerHTML = paneContent(card, pane);
+        var img = paneImage(card, pane);
+        image.style.backgroundImage = img ? 'url("' + img.replace(/"/g, '\\"') + '")' : '';
+        image.classList.toggle('has-image', !!img);
+        // Remember the choice so reopening a card returns to the last side.
+        card.setAttribute('data-active-pane', key);
+      }
+
+      card._selectPane = selectPane;
 
       card.appendChild(closeBtn);
       card.appendChild(image);
+      card.appendChild(switchEl);
       card.appendChild(body);
+
+      selectPane(card, card.getAttribute('data-active-pane') || 'notes');
     }
 
     function expand(card) {
@@ -354,6 +426,9 @@ document.addEventListener('DOMContentLoaded', function () {
       }, 1150);
     }
 
+    // Every card opens the popup. There is only one card variant now —
+    // `.term.box`. The old `.term.page` variant was a link that navigated
+    // away to another page; those four cards are Term boxes like the rest.
     document.querySelectorAll('.term.box').forEach(function (card) {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
@@ -380,21 +455,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && openCard) collapse(openCard);
-    });
-
-    document.querySelectorAll('.term.page').forEach(function (el) {
-      el.setAttribute('role', 'link');
-      el.setAttribute('tabindex', '0');
-
-      function go() {
-        var href = el.dataset.href;
-        if (href) window.location.href = href;
-      }
-
-      el.addEventListener('click', go);
-      el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') go();
-      });
     });
   })();
 
