@@ -41,7 +41,7 @@
   --expand-padding: 24px;
   --expand-title-font: 28px;
   --expand-title-top: 24px;
-  --expand-image-top: 110px;
+  --expand-image-top: 82px;
   --expand-image-height: 220px;
   --expand-toggle-height: 40px;
   --expand-toggle-top: calc(var(--expand-image-top) + var(--expand-image-height) + 16px);
@@ -147,10 +147,9 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
    TERM CARDS
    ========================================================== */
 
-/* The content grid. The sidebar is a flex sibling of this (see .all-layout
-   below), so .page-grid only owns the space to its right — and the three
-   card columns are centred inside that space rather than pushed to one
-   side by gutters.
+/* The content grid. On the All page, .all-layout reserves the fixed sidebar's
+   width before this grid, so the card columns are centred in the space beside
+   the sidebar rather than pushed to one side by gutters.
 
    It used to be `repeat(5, 1fr)` with an empty .page-gutter column at each
    end holding the cards. Those two gutters were flexible, so they absorbed
@@ -189,8 +188,8 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   gap: var(--term-row-gap) var(--term-column-gap);
 }
 
-/* On the All page the card grid shares its row with the sidebar, so it only
-   owns the space to the right of it. The cards sit left of centre in that
+/* On the All page, reserve the fixed sidebar's width and gap before centring
+   the cards in the remaining space. The cards sit left of centre in that
    space, tucked toward the sidebar, rather than dead-centre — which is what
    you get if you just centre them, because the centring reference is the
    space after the sidebar, not the whole viewport.
@@ -211,6 +210,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   grid-template-columns: 0.2fr auto 1fr;
   flex: 1 1 auto;
   min-width: 0; /* lets it actually shrink instead of overflowing */
+  margin-left: calc(var(--menu-padding) + var(--sidebar-width) + var(--term-column-gap));
 }
 
 /* The cards go in the middle track; `auto` keeps that track at the cards'
@@ -269,7 +269,16 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
     opacity 0.25s ease;
 }
 .term:hover { border-color: #ffffff; }
+.term.is-bookmarked {
+  border-color: #f4bd32;
+  box-shadow: 0 0 0 3px rgba(244, 189, 50, 0.38), 0 0 24px rgba(244, 189, 50, 0.55);
+}
+.term.is-bookmarked:hover { border-color: #ffe28a; }
 .term:focus-visible { outline: 2px solid var(--term-frame); outline-offset: 2px; }
+.term.is-bookmark-hidden:not(.is-expanded),
+.term.is-custom-label-hidden:not(.is-expanded) {
+  display: none;
+}
 
 /* ---------- Pop in/out: a unit toggled off in the sidebar ---------- */
 .term.is-popped-out {
@@ -336,12 +345,75 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .term.is-expanded:not(.is-closing) .term-text {
   top: var(--expand-title-top);
   left: var(--expand-padding);
-  right: 52px;
+  right: 100px;
   font-size: var(--expand-title-font);
   white-space: normal;
   overflow: visible;
 }
+.term-rank-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 4px;
+  z-index: 1;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #382700;
+  background: #f4bd32;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+.term-rank-badge[hidden] { display: none; }
 
+.term.is-expanded .term-rank-badge { display: none; }
+.term.is-bulk-selected:not(.is-expanded) {
+  outline: 3px solid #8c65ff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px rgba(140, 101, 255, 0.35), 0 0 22px rgba(140, 101, 255, 0.65);
+}
+
+.term-bookmark-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  display: none;
+  place-items: center;
+  color: var(--term-text);
+  background: rgba(0, 0, 0, 0.24);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.term-bookmark-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.term-bookmark-toggle:hover { transform: scale(1.08); }
+.term.is-bookmarked .term-bookmark-toggle {
+  color: #382700;
+  background: #f4bd32;
+}
+.term.is-expanded .term-bookmark-toggle {
+  display: grid;
+  top: 16px;
+  right: 56px;
+}
+.term-bookmark-toggle:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 2px;
+}
 .term-close {
   position: absolute;
   top: 16px;
@@ -503,20 +575,26 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .sidebar {
   flex: 0 0 var(--sidebar-width);
   width: var(--sidebar-width);
-  margin-left: var(--menu-padding);
-  align-self: flex-start;
-  position: sticky;
-  top: calc(var(--menu-height) + 24px);
+  margin-left: 0;
+  position: fixed;
+  top: calc(50vh + 40px);
   height: max-content;
+  max-height: calc(100vh - var(--menu-height) - 48px);
+  transform: translateY(-50%);
+  left: var(--menu-padding);
+  z-index: 20;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  gap: 14px;
   background: var(--sidebar-bg); /* opaque — a distinct panel, not transparent over the page */
   border-radius: var(--term-radius);
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .sidebar-section {
   padding: 18px;
+  flex-shrink: 0;
 }
 .sidebar-section + .sidebar-section {
   border-top: 1px solid var(--term-frame); /* the "thin line" divider between sections */
@@ -598,12 +676,8 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 }
 
 .sidebar-sort-panel {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  top: 100%;
-  margin-top: 6px;
-  z-index: 20;
+  position: fixed;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   padding: 6px;
@@ -643,6 +717,137 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   gap: 8px;
 }
 .sidebar-unit-panel[hidden] { display: none; }
+
+.sidebar-visits-panel,
+.sidebar-label-panel,
+.sidebar-bookmark-panel {
+  margin-top: 14px;
+}
+.sidebar-visits-panel[hidden],
+.sidebar-label-panel[hidden],
+.sidebar-bookmark-panel[hidden] { display: none; }
+
+.sidebar-period-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.sidebar-period-option {
+  min-width: 0;
+  padding: 8px 4px;
+  color: var(--body-text);
+  background: var(--sidebar-control-bg);
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.sidebar-period-option[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--term-bg);
+  box-shadow: inset 0 0 0 2px var(--term-frame);
+}
+.sidebar-period-option:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 2px;
+}
+
+.sidebar-label-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-label-priority][hidden] { display: none; }
+
+.sidebar-action-toggle,
+.sidebar-label-options button {
+  padding: 9px 10px;
+  color: var(--body-text);
+  background: var(--sidebar-control-bg);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sidebar-action-toggle {
+  width: 100%;
+}
+.sidebar-action-toggle[aria-expanded="true"],
+.sidebar-action-toggle[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--term-bg);
+  box-shadow: inset 0 0 0 2px var(--term-frame);
+}
+.sidebar-help {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+.sidebar-action-toggle:focus-visible,
+.sidebar-label-options button:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 2px;
+}
+.sidebar-label-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.sidebar-label-options[hidden] { display: none; }
+.sidebar-label-options button {
+  min-width: 0;
+  padding: 8px 4px;
+}
+.sidebar-label-options button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sidebar-label-options .sidebar-clear-labels {
+  grid-column: 1 / -1;
+}
+.sidebar-label-options .sidebar-clear-labels[hidden] { display: none; }
+.sidebar-bulk-move-toggle { margin-top: 8px; }
+.sidebar-show-labels { margin: 12px 0; }
+.sidebar-label-priority-title { margin-top: 0; }
+
+.sidebar-bookmark-filter-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.sidebar-bookmark-filter {
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--body-text);
+  background: var(--sidebar-control-bg);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sidebar-bookmark-filter svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sidebar-bookmark-filter[aria-pressed="true"] {
+  color: #382700;
+  background: #f4bd32;
+}
+.sidebar-bookmark-filter:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 2px;
+}
 
 .sidebar-unit-block {
   display: flex;
@@ -701,7 +906,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 
 /* ---------- Bottom section: SL / HL / Ex, label left, switch right ---------- */
 .sidebar-bottom {
-  margin-top: auto; /* pins this section to the sidebar's bottom edge */
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -731,14 +936,16 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   .sidebar {
     position: static;
     top: auto;
+    left: auto;
+    height: auto;
+    max-height: none;
+    transform: none;
     width: 100%;
     flex-basis: auto;
     align-self: stretch;
     margin-left: 0;
+    justify-content: flex-start;
+    overflow: visible;
   }
-  .sidebar-sort-panel {
-    position: static;
-    margin-top: 10px;
-    box-shadow: none;
-  }
+  .all-layout .page-grid { margin-left: 0; }
 }

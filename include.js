@@ -367,6 +367,11 @@ document.addEventListener('DOMContentLoaded', function () {
       selectPane(card, card.getAttribute('data-active-pane') || 'notes');
     }
 
+    function syncCardTools(card) {
+      var sidebar = window.TermSidebar;
+      if (sidebar) sidebar.refreshCard(card);
+    }
+
     function expand(card) {
       if (openCard) return;
       clearTimeout(cleanupTimer);
@@ -378,6 +383,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var placeholder = document.createElement('div');
       placeholder.className = 'term-placeholder';
+      placeholder.style.width = cardRect.width + 'px';
+      placeholder.style.height = cardRect.height + 'px';
       card.parentNode.insertBefore(placeholder, card);
       card._placeholder = placeholder;
 
@@ -388,6 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
       document.body.appendChild(card);
 
       ensureExpandedContent(card);
+      syncCardTools(card);
 
       card.classList.add('is-expanded');
       backdrop.classList.add('is-open');
@@ -432,6 +440,25 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.term.box').forEach(function (card) {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
+      var bookmarkButton = document.createElement('button');
+      bookmarkButton.type = 'button';
+      bookmarkButton.className = 'term-bookmark-toggle';
+      bookmarkButton.setAttribute('aria-pressed', 'false');
+      bookmarkButton.setAttribute('aria-label', 'Bookmark ' + (card.dataset.title || 'term'));
+      bookmarkButton.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h8a1 1 0 0 1 1 1V18l-5-3-5 3V4.5a1 1 0 0 1 1-1z"/></svg>';
+      bookmarkButton.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (window.TermSidebar) window.TermSidebar.toggleBookmark(card);
+      });
+      card.appendChild(bookmarkButton);
+
+      var rankBadge = document.createElement('span');
+      rankBadge.className = 'term-rank-badge';
+      rankBadge.hidden = true;
+      card._rankBadge = rankBadge;
+      card._bookmarkButton = bookmarkButton;
+      card.appendChild(rankBadge);
+
       card.addEventListener('click', function (e) {
         // A drag that just finished (see the sidebar section below) sets
         // this flag so the click it also generates doesn't pop the card open.
@@ -439,11 +466,14 @@ document.addEventListener('DOMContentLoaded', function () {
           card.dataset.suppressClick = '';
           return;
         }
+        if (window.TermSidebar && window.TermSidebar.handleCardClick(card)) return;
         expand(card);
       });
       card.addEventListener('keydown', function (e) {
+        if (e.target.closest('.term-bookmark-toggle')) return;
         if ((e.key === 'Enter' || e.key === ' ') && !card.classList.contains('is-expanded')) {
           e.preventDefault();
+          if (window.TermSidebar && window.TermSidebar.handleCardClick(card)) return;
           expand(card);
         }
       });
@@ -467,11 +497,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var STORAGE_ORDER = 'term-custom-order';
     var STORAGE_VISITS = 'term-visits';
+    var STORAGE_VISIT_HISTORY = 'term-visit-history';
     var STORAGE_MODE = 'term-sort-mode';
     var STORAGE_DESCENDING = 'term-sort-descending';
     var STORAGE_TAGS = 'term-active-tags';
     var STORAGE_UNIT_ORDER = 'term-unit-order';
     var STORAGE_UNIT_HIDDEN = 'term-unit-hidden';
+    var STORAGE_VISIT_PERIOD = 'term-visit-period';
+    var STORAGE_BOOKMARKS = 'term-bookmarks';
+    var STORAGE_BOOKMARKS_ONLY = 'term-bookmarks-only';
+    var STORAGE_CARD_LABELS = 'term-card-labels';
+    var STORAGE_LABEL_ORDER = 'term-label-order';
+    var STORAGE_LABEL_HIDDEN = 'term-label-hidden';
+    var STORAGE_LABELS_VISIBLE = 'term-labels-visible';
 
     function readJSON(key, fallback) {
       try {
@@ -489,6 +527,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var defaultOrder = cards.map(function (c) { return c.dataset.id; });
     var byId = {};
     cards.forEach(function (c) { byId[c.dataset.id] = c; });
+    var cardLabels = readJSON(STORAGE_CARD_LABELS, {});
+    if (!cardLabels || typeof cardLabels !== 'object' || Array.isArray(cardLabels)) cardLabels = {};
+    cards.forEach(function (card) {
+      var rank = Number(cardLabels[card.dataset.id]);
+      if (!isFinite(rank) || Math.floor(rank) !== rank || rank < 1 || rank > 5) delete cardLabels[card.dataset.id];
+      else cardLabels[card.dataset.id] = rank;
+    });
 
     // ====================================================================
     // Animation helpers: FLIP-based slide for reordering, pop for unit
@@ -533,10 +578,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function applyOrder(ids) {
+      var expandedCard = cards.filter(function (card) {
+        return card.classList.contains('is-expanded');
+      })[0];
+      var expandedPlaceholder = expandedCard && expandedCard._placeholder;
+
       flipMutate(function () {
         ids.forEach(function (id) {
           var card = byId[id];
-          if (card) grid.appendChild(card);
+          if (!card) return;
+          if (card === expandedCard && expandedPlaceholder && expandedPlaceholder.parentNode === grid) {
+            grid.appendChild(expandedPlaceholder);
+          } else {
+            grid.appendChild(card);
+          }
         });
       });
     }
@@ -605,8 +660,39 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
 
+    var visitPeriod = readJSON(STORAGE_VISIT_PERIOD, 'total');
+    if (['week', 'month', 'total'].indexOf(visitPeriod) === -1) visitPeriod = 'total';
+
+    function visitCounts() {
+      var totals = readJSON(STORAGE_VISITS, {});
+      var history = readJSON(STORAGE_VISIT_HISTORY, {});
+      if (!totals || typeof totals !== 'object' || Array.isArray(totals)) totals = {};
+      if (!history || typeof history !== 'object' || Array.isArray(history)) history = {};
+      var now = new Date();
+      var periodStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (visitPeriod === 'week') {
+        periodStart.setDate(periodStart.getDate() - ((periodStart.getDay() + 6) % 7));
+      } else if (visitPeriod === 'month') {
+        periodStart.setDate(1);
+      }
+
+      var counts = {};
+      defaultOrder.forEach(function (id) {
+        if (visitPeriod === 'total') {
+          counts[id] = Number(totals[id]) || 0;
+          return;
+        }
+        var timestamps = Array.isArray(history[id]) ? history[id] : [];
+        counts[id] = timestamps.filter(function (timestamp) {
+          return Number(timestamp) >= periodStart.getTime() && Number(timestamp) <= now.getTime();
+        }).length;
+      });
+      return counts;
+    }
+
     function orderByVisits() {
-      var visits = readJSON(STORAGE_VISITS, {});
+      var visits = visitCounts();
       return defaultOrder.slice().sort(function (a, b) {
         var va = visits[a] || 0, vb = visits[b] || 0;
         if (va !== vb) return vb - va; // most-visited first
@@ -616,7 +702,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function orderCustom() {
       var saved = readJSON(STORAGE_ORDER, null);
-      if (!saved) return orderDefault();
+      if (!Array.isArray(saved)) return orderDefault();
       var valid = saved.filter(function (id) { return byId[id]; });
       defaultOrder.forEach(function (id) {
         if (valid.indexOf(id) === -1) valid.push(id);
@@ -624,14 +710,52 @@ document.addEventListener('DOMContentLoaded', function () {
       return valid;
     }
 
+    function readLabelOrder() {
+      var saved = readJSON(STORAGE_LABEL_ORDER, null);
+      var order = [];
+      if (Array.isArray(saved)) {
+        saved.forEach(function (label) {
+          label = Number(label);
+          if ([1, 2, 3, 4, 5].indexOf(label) !== -1 && order.indexOf(label) === -1) order.push(label);
+        });
+      }
+      [1, 2, 3, 4, 5].forEach(function (label) {
+        if (order.indexOf(label) === -1) order.push(label);
+      });
+      return order;
+    }
+
+    function orderByLabel() {
+      var labelOrder = readLabelOrder();
+      var customOrder = orderCustom();
+      return customOrder.sort(function (a, b) {
+        var rankA = cardLabels[a] ? labelOrder.indexOf(cardLabels[a]) : 5;
+        var rankB = cardLabels[b] ? labelOrder.indexOf(cardLabels[b]) : 5;
+        return rankA - rankB || customOrder.indexOf(a) - customOrder.indexOf(b);
+      });
+    }
+
     var currentMode = readJSON(STORAGE_MODE, 'default');
+    if (['default', 'unit', 'visits', 'custom'].indexOf(currentMode) === -1) currentMode = 'default';
     var descending = readJSON(STORAGE_DESCENDING, false);
+    var bookmarks = readJSON(STORAGE_BOOKMARKS, []);
+    if (!Array.isArray(bookmarks)) bookmarks = [];
+    bookmarks = bookmarks.filter(function (id, index) {
+      return !!byId[id] && bookmarks.indexOf(id) === index;
+    });
+    var bookmarksOnly = readJSON(STORAGE_BOOKMARKS_ONLY, false) === true;
+    var labelsVisible = readJSON(STORAGE_LABELS_VISIBLE, false) === true;
+    var hiddenLabels = readJSON(STORAGE_LABEL_HIDDEN, []);
+    if (!Array.isArray(hiddenLabels)) hiddenLabels = [];
+    hiddenLabels = hiddenLabels.map(Number).filter(function (label, index, list) {
+      return [1, 2, 3, 4, 5].indexOf(label) !== -1 && list.indexOf(label) === index;
+    });
 
     function computeOrder(mode) {
       var ids;
       if (mode === 'unit') ids = orderByUnit();
       else if (mode === 'visits') ids = orderByVisits();
-      else if (mode === 'custom') ids = orderCustom();
+      else if (mode === 'custom') ids = labelsVisible ? orderByLabel() : orderCustom();
       else ids = orderDefault();
       if (descending) ids = ids.slice().reverse();
       return ids;
@@ -639,9 +763,46 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var modeLabels = { default: 'Default', unit: 'Unit', visits: 'Visits', custom: 'Custom' };
 
+    function applyBookmarkFilter() {
+      cards.forEach(function (card) {
+        card.classList.toggle('is-bookmarked', currentMode === 'default' && bookmarks.indexOf(card.dataset.id) !== -1);
+        var hidden = currentMode === 'default' && bookmarksOnly && bookmarks.indexOf(card.dataset.id) === -1;
+        card.classList.toggle('is-bookmark-hidden', hidden);
+        refreshCard(card);
+      });
+    }
+
+    function applyLabelVisibility() {
+      cards.forEach(function (card) {
+        var rank = cardLabels[card.dataset.id];
+        var hidden = currentMode === 'custom' && rank && hiddenLabels.indexOf(Number(rank)) !== -1;
+        card.classList.toggle('is-custom-label-hidden', !!hidden);
+        var visible = currentMode === 'custom' && labelsVisible && !!rank;
+        card.classList.toggle('is-label-visible', visible);
+        card._rankBadge.textContent = rank ? String(rank) : '';
+        card._rankBadge.hidden = !visible;
+      });
+    }
+
+    function refreshCard(card) {
+      var bookmarked = bookmarks.indexOf(card.dataset.id) !== -1;
+      var title = card.dataset.title || 'term';
+      card.classList.toggle('is-bookmarked', currentMode === 'default' && bookmarked);
+      card._bookmarkButton.setAttribute('aria-pressed', bookmarked ? 'true' : 'false');
+      card._bookmarkButton.setAttribute('aria-label', (bookmarked ? 'Remove bookmark from ' : 'Bookmark ') + title);
+      card._bookmarkButton.title = bookmarked ? 'Remove bookmark' : 'Add bookmark';
+
+      var rank = cardLabels[card.dataset.id];
+      var visible = currentMode === 'custom' && labelsVisible && !!rank;
+      card.classList.toggle('is-label-visible', visible);
+      card._rankBadge.textContent = rank ? String(rank) : '';
+      card._rankBadge.hidden = !visible;
+    }
+
     function applyMode(mode, opts) {
       currentMode = mode;
       writeJSON(STORAGE_MODE, mode);
+      if (mode !== 'custom' && selectionMode) setSelectionMode(null);
       applyOrder(computeOrder(mode));
 
       grid.classList.toggle('is-custom-sort', mode === 'custom');
@@ -650,18 +811,65 @@ document.addEventListener('DOMContentLoaded', function () {
         opt.setAttribute('aria-selected', opt.dataset.mode === mode ? 'true' : 'false');
       });
       unitPanel.hidden = mode !== 'unit';
+      visitsPanel.hidden = mode !== 'visits';
+      labelPanel.hidden = mode !== 'custom';
+      bookmarkPanel.hidden = mode !== 'default';
+      showLabelsSwitch.setAttribute('aria-checked', labelsVisible ? 'true' : 'false');
+      applyBookmarkFilter();
+      applyLabelVisibility();
+      syncPeriodButtons();
       if (!(opts && opts.skipClose)) closeSortDropdown();
+    }
+
+    function syncPeriodButtons() {
+      periodOptions.forEach(function (button) {
+        button.setAttribute('aria-pressed', button.dataset.period === visitPeriod ? 'true' : 'false');
+      });
     }
 
     // Visits sort re-ranks live as cards are opened, so re-apply it on every
     // visit while it's the active mode.
     window.TermSidebar = {
+      toggleBookmark: function (card) {
+        var id = card.dataset.id;
+        if (bookmarks.indexOf(id) === -1) bookmarks.push(id);
+        else bookmarks = bookmarks.filter(function (savedId) { return savedId !== id; });
+        writeJSON(STORAGE_BOOKMARKS, bookmarks);
+        applyBookmarkFilter();
+      },
+      refreshCard: refreshCard,
+      handleCardClick: function (card) {
+        if (!selectionMode) return false;
+        var index = selectedCards.indexOf(card);
+        if (index === -1) selectedCards.push(card);
+        else selectedCards.splice(index, 1);
+        updateSelectionUI();
+        return true;
+      },
+      setCardLabels: function (selected, rank) {
+        selected.forEach(function (card) {
+          if (rank === null) delete cardLabels[card.dataset.id];
+          else cardLabels[card.dataset.id] = rank;
+        });
+        writeJSON(STORAGE_CARD_LABELS, cardLabels);
+        applyLabelVisibility();
+        if (currentMode === 'custom' && labelsVisible) applyOrder(computeOrder('custom'));
+      },
       recordVisit: function (card) {
         var id = card.dataset.id;
         if (!id) return;
         var visits = readJSON(STORAGE_VISITS, {});
-        visits[id] = (visits[id] || 0) + 1;
+        if (!visits || typeof visits !== 'object' || Array.isArray(visits)) visits = {};
+        visits[id] = (Number(visits[id]) || 0) + 1;
         writeJSON(STORAGE_VISITS, visits);
+
+        var history = readJSON(STORAGE_VISIT_HISTORY, {});
+        if (!history || typeof history !== 'object' || Array.isArray(history)) history = {};
+        var cutoff = Date.now() - 40 * 24 * 60 * 60 * 1000;
+        history[id] = (Array.isArray(history[id]) ? history[id] : [])
+          .filter(function (timestamp) { return Number(timestamp) >= cutoff; });
+        history[id].push(Date.now());
+        writeJSON(STORAGE_VISIT_HISTORY, history);
         if (currentMode === 'visits') applyOrder(computeOrder('visits'));
       }
     };
@@ -672,23 +880,132 @@ document.addEventListener('DOMContentLoaded', function () {
     var sortPanel = sidebar.querySelector('.sidebar-sort-panel');
     var sortOptions = Array.prototype.slice.call(sidebar.querySelectorAll('.sidebar-sort-option'));
     var unitPanel = document.getElementById('unit-panel');
+    var visitsPanel = document.getElementById('visits-panel');
+    var periodOptions = Array.prototype.slice.call(sidebar.querySelectorAll('.sidebar-period-option'));
+    var labelPanel = document.getElementById('label-panel');
+    var showLabelsSwitch = sidebar.querySelector('[data-show-labels]');
+    var addLabelsButton = sidebar.querySelector('[data-add-labels]');
+    var labelOptions = sidebar.querySelector('[data-label-options]');
+    var labelSelectionHelp = sidebar.querySelector('[data-label-selection-help]');
+    var bulkMoveHelp = sidebar.querySelector('[data-bulk-move-help]');
+    var clearLabelsButton = sidebar.querySelector('[data-clear-labels]');
+    var bulkMoveToggle = sidebar.querySelector('[data-bulk-move]');
+    var labelPriority = sidebar.querySelector('[data-label-priority]');
+    var bookmarkPanel = document.getElementById('bookmark-panel');
     var orderToggle = sidebar.querySelector('.sidebar-order-toggle');
+    var selectionMode = null;
+    var selectedCards = [];
+
+    function updateSelectionUI() {
+      cards.forEach(function (card) {
+        card.classList.toggle('is-bulk-selected', selectedCards.indexOf(card) !== -1);
+      });
+      labelOptions.querySelectorAll('[data-label-value]').forEach(function (button) {
+        button.disabled = selectedCards.length === 0;
+      });
+      if (clearLabelsButton) clearLabelsButton.hidden = !selectedCards.length;
+    }
+
+    function clearCardSelection() {
+      selectedCards = [];
+      updateSelectionUI();
+    }
+
+    function setSelectionMode(mode) {
+      selectionMode = mode;
+      if (mode !== 'labels') {
+        labelOptions.hidden = true;
+        addLabelsButton.setAttribute('aria-expanded', 'false');
+      } else {
+        labelOptions.hidden = false;
+        addLabelsButton.setAttribute('aria-expanded', 'true');
+      }
+      labelSelectionHelp.hidden = mode !== 'labels';
+      bulkMoveHelp.hidden = mode !== 'bulk';
+      bulkMoveToggle.setAttribute('aria-pressed', mode === 'bulk' ? 'true' : 'false');
+      clearCardSelection();
+    }
+
+    periodOptions.forEach(function (button) {
+      button.addEventListener('click', function () {
+        visitPeriod = button.dataset.period;
+        writeJSON(STORAGE_VISIT_PERIOD, visitPeriod);
+        syncPeriodButtons();
+        if (currentMode === 'visits') applyOrder(computeOrder('visits'));
+      });
+    });
+
+    var bookmarksOnlySwitch = sidebar.querySelector('[data-bookmarked-only]');
+    if (bookmarksOnlySwitch) {
+      bookmarksOnlySwitch.setAttribute('aria-pressed', bookmarksOnly ? 'true' : 'false');
+      bookmarksOnlySwitch.setAttribute('aria-label', bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
+      bookmarksOnlySwitch.title = bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
+      bookmarksOnlySwitch.addEventListener('click', function () {
+        bookmarksOnly = bookmarksOnlySwitch.getAttribute('aria-pressed') !== 'true';
+        bookmarksOnlySwitch.setAttribute('aria-pressed', bookmarksOnly ? 'true' : 'false');
+        bookmarksOnlySwitch.setAttribute('aria-label', bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
+        bookmarksOnlySwitch.title = bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
+        writeJSON(STORAGE_BOOKMARKS_ONLY, bookmarksOnly);
+        applyBookmarkFilter();
+      });
+    }
+
+    addLabelsButton.addEventListener('click', function () {
+      setSelectionMode(selectionMode === 'labels' ? null : 'labels');
+    });
+    labelOptions.querySelectorAll('[data-label-value]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (!selectedCards.length) return;
+        window.TermSidebar.setCardLabels(selectedCards.slice(), Number(button.dataset.labelValue));
+        clearCardSelection();
+      });
+    });
+    clearLabelsButton.addEventListener('click', function () {
+      if (!selectedCards.length) return;
+      window.TermSidebar.setCardLabels(selectedCards.slice(), null);
+      clearCardSelection();
+    });
+    bulkMoveToggle.addEventListener('click', function () {
+      if (labelsVisible) return;
+      setSelectionMode(selectionMode === 'bulk' ? null : 'bulk');
+    });
+
+    showLabelsSwitch.setAttribute('aria-checked', labelsVisible ? 'true' : 'false');
+    labelPriority.hidden = !labelsVisible;
+    bulkMoveToggle.hidden = labelsVisible;
+    wireSwitch(showLabelsSwitch, function (visible) {
+      labelsVisible = visible;
+      writeJSON(STORAGE_LABELS_VISIBLE, labelsVisible);
+      labelPriority.hidden = !visible;
+      bulkMoveToggle.hidden = visible;
+      if (visible && selectionMode === 'bulk') setSelectionMode(null);
+      applyLabelVisibility();
+      if (currentMode === 'custom') applyOrder(computeOrder('custom'));
+    });
 
     function openSortDropdown() {
       sortPanel.hidden = false;
       sortToggle.setAttribute('aria-expanded', 'true');
+      positionSortDropdown();
     }
     function closeSortDropdown() {
       sortPanel.hidden = true;
       sortToggle.setAttribute('aria-expanded', 'false');
     }
+    function positionSortDropdown() {
+      var rect = sortToggle.getBoundingClientRect();
+      sortPanel.style.left = rect.left + 'px';
+      sortPanel.style.top = (rect.bottom + 6) + 'px';
+      sortPanel.style.width = rect.width + 'px';
+    }
 
     if (sortToggle && sortPanel) {
+      document.body.appendChild(sortPanel);
       sortToggle.addEventListener('click', function () {
         if (sortPanel.hidden) openSortDropdown(); else closeSortDropdown();
       });
       document.addEventListener('click', function (e) {
-        if (!sidebar.contains(e.target)) closeSortDropdown();
+        if (!sidebar.contains(e.target) && !sortPanel.contains(e.target)) closeSortDropdown();
       });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && !sortPanel.hidden) {
@@ -696,6 +1013,12 @@ document.addEventListener('DOMContentLoaded', function () {
           sortToggle.focus();
         }
       });
+      window.addEventListener('resize', function () {
+        if (!sortPanel.hidden) positionSortDropdown();
+      });
+      window.addEventListener('scroll', function () {
+        if (!sortPanel.hidden) positionSortDropdown();
+      }, true);
     }
 
     sortOptions.forEach(function (opt) {
@@ -724,7 +1047,40 @@ document.addEventListener('DOMContentLoaded', function () {
       var startX, startY, dragging = false, pointerId = null;
 
       card.addEventListener('pointerdown', function (e) {
-        if (currentMode !== 'custom' || card.classList.contains('is-expanded')) return;
+        if (currentMode !== 'custom' || labelsVisible || selectionMode === 'labels' || card.classList.contains('is-expanded') ||
+            e.target.closest('.term-bookmark-toggle')) return;
+        if (selectionMode === 'bulk') {
+          if (selectedCards.indexOf(card) === -1) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          pointerId = e.pointerId;
+          dragging = false;
+
+          function onBulkMove(moveEvent) {
+            if (moveEvent.pointerId !== pointerId) return;
+            var dx = moveEvent.clientX - startX, dy = moveEvent.clientY - startY;
+            if (!dragging) {
+              if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
+              dragging = true;
+              beginBulkDrag(card, moveEvent);
+            }
+            updateBulkDrag(moveEvent);
+          }
+
+          function onBulkUp(upEvent) {
+            if (upEvent.pointerId !== pointerId) return;
+            document.removeEventListener('pointermove', onBulkMove);
+            document.removeEventListener('pointerup', onBulkUp);
+            if (dragging) {
+              endBulkDrag(card);
+              card.dataset.suppressClick = 'true';
+            }
+          }
+
+          document.addEventListener('pointermove', onBulkMove);
+          document.addEventListener('pointerup', onBulkUp);
+          return;
+        }
         startX = e.clientX;
         startY = e.clientY;
         pointerId = e.pointerId;
@@ -811,7 +1167,81 @@ document.addEventListener('DOMContentLoaded', function () {
       dragPlaceholder = null;
 
       var newOrder = Array.prototype.slice.call(grid.children).map(function (el) { return el.dataset.id; });
+      if (descending) newOrder.reverse();
       writeJSON(STORAGE_ORDER, newOrder);
+    }
+
+    var bulkDragPlaceholder = null;
+    var bulkDragCards = [];
+    var bulkDragTarget = null;
+    var bulkDragAfter = false;
+
+    function beginBulkDrag(card, e) {
+      bulkDragCards = Array.prototype.slice.call(grid.querySelectorAll('.term')).filter(function (item) {
+        return selectedCards.indexOf(item) !== -1;
+      });
+      if (bulkDragCards.indexOf(card) === -1) bulkDragCards.push(card);
+      var rect = card.getBoundingClientRect();
+      card._dragOffsetX = e.clientX - rect.left;
+      card._dragOffsetY = e.clientY - rect.top;
+      bulkDragPlaceholder = document.createElement('div');
+      bulkDragPlaceholder.className = 'term-drag-placeholder';
+      bulkDragPlaceholder.style.width = rect.width + 'px';
+      bulkDragPlaceholder.style.height = rect.height + 'px';
+      grid.insertBefore(bulkDragPlaceholder, card);
+      card.classList.add('is-dragging');
+      card.style.position = 'fixed';
+      card.style.width = rect.width + 'px';
+      card.style.height = rect.height + 'px';
+      card.style.left = rect.left + 'px';
+      card.style.top = rect.top + 'px';
+      card.style.zIndex = '300';
+      document.body.appendChild(card);
+    }
+
+    function updateBulkDrag(e) {
+      var card = bulkDragCards.filter(function (item) { return item.classList.contains('is-dragging'); })[0];
+      if (!card) return;
+      card.style.left = (e.clientX - card._dragOffsetX) + 'px';
+      card.style.top = (e.clientY - card._dragOffsetY) + 'px';
+      var targets = Array.prototype.slice.call(grid.querySelectorAll('.term')).filter(function (item) {
+        return bulkDragCards.indexOf(item) === -1;
+      });
+      var closest = null, closestDistance = Infinity;
+      targets.forEach(function (item) {
+        var rect = item.getBoundingClientRect();
+        var distance = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+        if (distance < closestDistance) { closestDistance = distance; closest = item; }
+      });
+      bulkDragTarget = closest;
+      if (!closest) return;
+      var targetRect = closest.getBoundingClientRect();
+      bulkDragAfter = e.clientX > targetRect.left + targetRect.width / 2;
+      grid.insertBefore(bulkDragPlaceholder, bulkDragAfter ? closest.nextSibling : closest);
+    }
+
+    function endBulkDrag(card) {
+      card.classList.remove('is-dragging');
+      card.removeAttribute('style');
+      if (bulkDragPlaceholder) bulkDragPlaceholder.remove();
+
+      var order = Array.prototype.slice.call(grid.querySelectorAll('.term')).filter(function (item) {
+        return bulkDragCards.indexOf(item) === -1;
+      }).map(function (item) { return item.dataset.id; });
+      var insertionIndex = order.length;
+      if (bulkDragTarget) {
+        insertionIndex = order.indexOf(bulkDragTarget.dataset.id);
+        if (bulkDragAfter) insertionIndex += 1;
+        if (insertionIndex < 0) insertionIndex = order.length;
+      }
+      var movedIds = bulkDragCards.map(function (item) { return item.dataset.id; });
+      order.splice.apply(order, [insertionIndex, 0].concat(movedIds));
+      writeJSON(STORAGE_ORDER, descending ? order.slice().reverse() : order);
+      applyOrder(computeOrder('custom'));
+
+      bulkDragPlaceholder = null;
+      bulkDragCards = [];
+      bulkDragTarget = null;
     }
 
     // ====================================================================
@@ -939,6 +1369,135 @@ document.addEventListener('DOMContentLoaded', function () {
       // moved to the front" — only matters while Unit is the active sort.
       if (currentMode === 'unit') applyOrder(computeOrder('unit'));
     }
+
+    // Label group order mirrors the unit controls: drag groups to rank them,
+    // and use each switch to include or hide that label's cards.
+    var labelBlocks = labelPanel ? Array.prototype.slice.call(labelPanel.querySelectorAll('[data-label]')) : [];
+    var labelById = {};
+    labelBlocks.forEach(function (block) { labelById[block.dataset.label] = block; });
+
+    function applyLabelBlockOrder(order) {
+      order.forEach(function (label) {
+        var block = labelById[label];
+        if (block) labelBlockList.appendChild(block);
+      });
+    }
+
+    var labelBlockList = labelPanel ? labelPanel.querySelector('.sidebar-label-blocks') : null;
+    applyLabelBlockOrder(readLabelOrder());
+
+    labelBlocks.forEach(function (block) {
+      var label = parseInt(block.dataset.label, 10);
+      var sw = block.querySelector('.sidebar-switch');
+      sw.setAttribute('aria-checked', hiddenLabels.indexOf(label) === -1 ? 'true' : 'false');
+
+      wireSwitch(sw, function (visible) {
+        hiddenLabels = visible
+          ? hiddenLabels.filter(function (hidden) { return Number(hidden) !== label; })
+          : hiddenLabels.concat([label]).filter(function (value, index, list) {
+            return list.indexOf(value) === index;
+          });
+        writeJSON(STORAGE_LABEL_HIDDEN, hiddenLabels);
+        applyLabelVisibility();
+      });
+
+      var startY, dragging = false, pointerId = null;
+      block.addEventListener('pointerdown', function (e) {
+        if (e.target === sw || sw.contains(e.target)) return;
+        startY = e.clientY;
+        pointerId = e.pointerId;
+        dragging = false;
+
+        function onMove(e) {
+          if (e.pointerId !== pointerId) return;
+          if (!dragging) {
+            if (Math.abs(e.clientY - startY) < DRAG_THRESHOLD) return;
+            dragging = true;
+            beginLabelDrag(block, e);
+          }
+          updateLabelDrag(block, e);
+        }
+
+        function onUp(e) {
+          if (e.pointerId !== pointerId) return;
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          if (dragging) endLabelDrag(block);
+        }
+
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+      });
+    });
+
+    var labelDragPlaceholder = null;
+
+    function beginLabelDrag(block, e) {
+      var rect = block.getBoundingClientRect();
+      block._dragOffsetY = e.clientY - rect.top;
+      labelDragPlaceholder = document.createElement('div');
+      labelDragPlaceholder.className = 'sidebar-unit-block';
+      labelDragPlaceholder.style.visibility = 'hidden';
+      labelDragPlaceholder.style.height = rect.height + 'px';
+      labelBlockList.insertBefore(labelDragPlaceholder, block);
+      block.classList.add('is-dragging');
+      block.style.position = 'fixed';
+      block.style.left = rect.left + 'px';
+      block.style.top = rect.top + 'px';
+      block.style.width = rect.width + 'px';
+      document.body.appendChild(block);
+    }
+
+    function updateLabelDrag(block, e) {
+      block.style.top = (e.clientY - block._dragOffsetY) + 'px';
+      var others = labelBlocks.filter(function (other) { return other !== block; });
+      var closest = null, closestDist = Infinity;
+      others.forEach(function (other) {
+        var rect = other.getBoundingClientRect();
+        var distance = Math.abs(e.clientY - (rect.top + rect.height / 2));
+        if (distance < closestDist) { closestDist = distance; closest = other; }
+      });
+      if (closest) {
+        var rect = closest.getBoundingClientRect();
+        var insertAfter = e.clientY > rect.top + rect.height / 2;
+        labelBlockList.insertBefore(labelDragPlaceholder, insertAfter ? closest.nextSibling : closest);
+      }
+    }
+
+    function endLabelDrag(block) {
+      block.classList.remove('is-dragging');
+      block.removeAttribute('style');
+      labelBlockList.insertBefore(block, labelDragPlaceholder);
+      labelDragPlaceholder.remove();
+      labelDragPlaceholder = null;
+      var labelOrder = Array.prototype.slice.call(labelBlockList.children).map(function (item) {
+        return parseInt(item.dataset.label, 10);
+      });
+      saveLabelOrder(labelOrder);
+    }
+
+    function saveLabelOrder(order) {
+      writeJSON(STORAGE_LABEL_ORDER, order);
+      if (currentMode === 'custom' && labelsVisible) applyOrder(computeOrder('custom'));
+    }
+
+    labelBlocks.forEach(function (block) {
+      block.addEventListener('keydown', function (e) {
+        if (e.target !== block || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+        var blocks = Array.prototype.slice.call(labelBlockList.children);
+        var index = blocks.indexOf(block);
+        var nextIndex = index + (e.key === 'ArrowUp' ? -1 : 1);
+        if (nextIndex < 0 || nextIndex >= blocks.length) return;
+
+        e.preventDefault();
+        if (nextIndex < index) labelBlockList.insertBefore(block, blocks[nextIndex]);
+        else labelBlockList.insertBefore(blocks[nextIndex], block);
+        block.focus();
+        saveLabelOrder(Array.prototype.slice.call(labelBlockList.children).map(function (item) {
+          return parseInt(item.dataset.label, 10);
+        }));
+      });
+    });
 
     // ====================================================================
     // SL / HL / Ex switches — independent, each adds/removes its own

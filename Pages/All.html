@@ -87,6 +87,80 @@
               </button>
             </div>
           </div>
+
+          <div class="sidebar-visits-panel" id="visits-panel" hidden>
+            <p class="sidebar-eyebrow">Most Visited:</p>
+            <div class="sidebar-period-options" role="group" aria-label="Visit period">
+              <button type="button" class="sidebar-period-option" data-period="week" aria-pressed="false">This week</button>
+              <button type="button" class="sidebar-period-option" data-period="month" aria-pressed="false">This Month</button>
+              <button type="button" class="sidebar-period-option" data-period="total" aria-pressed="true">Total</button>
+            </div>
+          </div>
+
+          <div class="sidebar-label-panel" id="label-panel" hidden>
+            <button type="button" class="sidebar-action-toggle" data-add-labels aria-expanded="false">Add Labels</button>
+            <div class="sidebar-label-options" data-label-options hidden>
+              <button type="button" data-label-value="1">1</button>
+              <button type="button" data-label-value="2">2</button>
+              <button type="button" data-label-value="3">3</button>
+              <button type="button" data-label-value="4">4</button>
+              <button type="button" data-label-value="5">5</button>
+              <button type="button" class="sidebar-clear-labels" data-clear-labels hidden>Clear selected labels</button>
+            </div>
+            <p class="sidebar-help" data-label-selection-help hidden>Choose term cards, then choose a label.</p>
+            <button type="button" class="sidebar-action-toggle sidebar-bulk-move-toggle" data-bulk-move aria-pressed="false">Move in Bulk</button>
+            <p class="sidebar-help" data-bulk-move-help hidden>Choose cards, then drag any selected card to move them together.</p>
+            <div class="sidebar-switch-row sidebar-show-labels">
+              <span class="sidebar-switch-row-label">Show labels</span>
+              <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-show-labels aria-label="Show card labels">
+                <span class="sidebar-switch-thumb"></span>
+              </button>
+            </div>
+            <div data-label-priority>
+              <p class="sidebar-eyebrow sidebar-label-priority-title">Label priority</p>
+              <div class="sidebar-label-blocks">
+                <div class="sidebar-unit-block" data-label="1" draggable="false" tabindex="0" role="group" aria-label="Label 1; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+                  <span class="sidebar-unit-block-label">Label 1</span>
+                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="1" aria-label="Show Label 1 cards">
+                    <span class="sidebar-switch-thumb"></span>
+                  </button>
+                </div>
+                <div class="sidebar-unit-block" data-label="2" draggable="false" tabindex="0" role="group" aria-label="Label 2; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+                  <span class="sidebar-unit-block-label">Label 2</span>
+                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="2" aria-label="Show Label 2 cards">
+                    <span class="sidebar-switch-thumb"></span>
+                  </button>
+                </div>
+                <div class="sidebar-unit-block" data-label="3" draggable="false" tabindex="0" role="group" aria-label="Label 3; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+                  <span class="sidebar-unit-block-label">Label 3</span>
+                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="3" aria-label="Show Label 3 cards">
+                    <span class="sidebar-switch-thumb"></span>
+                  </button>
+                </div>
+                <div class="sidebar-unit-block" data-label="4" draggable="false" tabindex="0" role="group" aria-label="Label 4; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+                  <span class="sidebar-unit-block-label">Label 4</span>
+                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="4" aria-label="Show Label 4 cards">
+                    <span class="sidebar-switch-thumb"></span>
+                  </button>
+                </div>
+                <div class="sidebar-unit-block" data-label="5" draggable="false" tabindex="0" role="group" aria-label="Label 5; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+                  <span class="sidebar-unit-block-label">Label 5</span>
+                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="5" aria-label="Show Label 5 cards">
+                    <span class="sidebar-switch-thumb"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-bookmark-panel" id="bookmark-panel">
+            <p class="sidebar-eyebrow">Bookmarks</p>
+            <div class="sidebar-bookmark-filter-row">
+              <button type="button" class="sidebar-bookmark-filter" data-bookmarked-only aria-pressed="false" aria-label="Show bookmarked cards only" title="Show bookmarked cards only">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h8a1 1 0 0 1 1 1V18l-5-3-5 3V4.5a1 1 0 0 1 1-1z"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="sidebar-section sidebar-bottom">
