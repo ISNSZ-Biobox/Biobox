@@ -21,8 +21,9 @@
   --term-frame: #90b800;    /* unchanged across themes — not part of the new palette */
   --term-modal-image-bg: #f0f2f5;
   --menu-accent: #90b800;   /* nav underline + search outline — overridden in dark mode */
-  --sidebar-bg: #f7f0e4;    /* opaque, distinct from --page-bg so the sidebar reads as its own panel */
+  --sidebar-bg: #e8f0e2;    /* soft natural green, distinct from --page-bg */
   --sidebar-control-bg: #ffffff; /* buttons/switches inside the sidebar, contrasting against --sidebar-bg */
+  --sidebar-selected-text: #ffffff;
 
   /* ---- term / card sizing ---- */
   --term-width: 320px;
@@ -62,6 +63,7 @@
   --menu-accent: #2d5a1e;   /* dark green, per your request — same dark green already used elsewhere in the palette */
   --sidebar-bg: #24402c;    /* lighter than --page-bg, so the sidebar still reads as its own panel in dark mode */
   --sidebar-control-bg: #16281c;
+  --sidebar-selected-text: #2d5a1e;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -181,6 +183,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
    rather than needing to know how much space is actually available. */
 .term-grid {
   grid-column: 1 / -1; /* fills the three centred columns of .page-grid */
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, var(--term-width)));
   grid-auto-flow: row;
@@ -226,6 +229,16 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   border: 2px dashed var(--term-frame);
   opacity: 0.5;
 }
+.term-insertion-indicator {
+  position: absolute;
+  z-index: 3;
+  width: 3px;
+  height: var(--term-height);
+  border-radius: 2px;
+  background: #800080;
+  pointer-events: none;
+}
+.term-insertion-indicator[hidden] { display: none; }
 
 .term.is-dragging {
   /* Without this, the card's normal 1.1s move/resize transition (for the
@@ -410,6 +423,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   top: 16px;
   right: 56px;
 }
+.term.is-closing .term-bookmark-toggle { display: none; }
 .term-bookmark-toggle:focus-visible {
   outline: 2px solid var(--term-frame);
   outline-offset: 2px;
@@ -702,7 +716,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .sidebar-sort-option:hover,
 .sidebar-sort-option[aria-selected="true"] {
   background: var(--term-frame);
-  color: #ffffff;
+  color: var(--sidebar-selected-text);
 }
 .sidebar-sort-option:focus-visible {
   outline: 2px solid var(--term-frame);
@@ -745,7 +759,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   cursor: pointer;
 }
 .sidebar-period-option[aria-pressed="true"] {
-  color: #ffffff;
+  color: var(--sidebar-selected-text);
   background: var(--term-bg);
   box-shadow: inset 0 0 0 2px var(--term-frame);
 }
@@ -777,7 +791,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 }
 .sidebar-action-toggle[aria-expanded="true"],
 .sidebar-action-toggle[aria-pressed="true"] {
-  color: #ffffff;
+  color: var(--sidebar-selected-text);
   background: var(--term-bg);
   box-shadow: inset 0 0 0 2px var(--term-frame);
 }
@@ -810,28 +824,79 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .sidebar-label-options .sidebar-clear-labels {
   grid-column: 1 / -1;
 }
-.sidebar-label-options .sidebar-clear-labels[hidden] { display: none; }
 .sidebar-bulk-move-toggle { margin-top: 8px; }
 .sidebar-show-labels { margin: 12px 0; }
 .sidebar-label-priority-title { margin-top: 0; }
 
-.sidebar-bookmark-filter-row {
-  display: flex;
-  justify-content: flex-end;
-}
-.sidebar-bookmark-filter {
-  width: 38px;
-  height: 38px;
-  padding: 8px;
+.sidebar-custom-order-actions,
+.sidebar-label-actions {
   display: grid;
-  place-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.sidebar-custom-order-actions { margin-bottom: 14px; }
+.sidebar-custom-order-actions button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   color: var(--body-text);
   background: var(--sidebar-control-bg);
   border: 0;
-  border-radius: 50%;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 11px;
   cursor: pointer;
 }
-.sidebar-bookmark-filter svg {
+.sidebar-custom-order-actions svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+.sidebar-custom-order-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sidebar-custom-order-actions button:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 2px;
+}
+.sidebar-label-heading { margin-bottom: 8px; }
+.sidebar-label-actions { margin-bottom: 8px; }
+.sidebar-label-actions .sidebar-action-toggle {
+  min-width: 0;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+.sidebar-clear-labels {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.sidebar-clear-labels svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.sidebar-clear-labels[aria-pressed="true"] {
+  color: var(--sidebar-selected-text);
+}
+
+.sidebar-bookmark-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.sidebar-bookmark-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--body-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sidebar-bookmark-filter-label svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -839,14 +904,6 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.sidebar-bookmark-filter[aria-pressed="true"] {
-  color: #382700;
-  background: #f4bd32;
-}
-.sidebar-bookmark-filter:focus-visible {
-  outline: 2px solid var(--term-frame);
-  outline-offset: 2px;
 }
 
 .sidebar-unit-block {

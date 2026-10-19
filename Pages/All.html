@@ -98,16 +98,48 @@
           </div>
 
           <div class="sidebar-label-panel" id="label-panel" hidden>
-            <button type="button" class="sidebar-action-toggle" data-add-labels aria-expanded="false">Add Labels</button>
+            <div class="sidebar-custom-order-actions" aria-label="Custom order history">
+              <button type="button" data-restore-order aria-label="Restore default order" title="Restore default order">
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a5 5 0 1 1 .8 4.7M3 3v4h4"/>
+                </svg>
+                <span>Default</span>
+              </button>
+              <button type="button" data-undo-order aria-label="Undo order change" title="Undo order change" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 4 2.5 7.5 6 11M3 7.5h6a4 4 0 0 1 4 4"/>
+                </svg>
+                <span>Undo</span>
+              </button>
+              <button type="button" data-redo-order aria-label="Redo order change" title="Redo order change" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m10 4 3.5 3.5L10 11m3-3.5H7a4 4 0 0 0-4 4"/>
+                </svg>
+                <span>Redo</span>
+              </button>
+            </div>
+            <div class="sidebar-label-controls" data-label-controls hidden>
+              <p class="sidebar-eyebrow sidebar-label-heading">Labels</p>
+              <div class="sidebar-label-actions">
+                <button type="button" class="sidebar-action-toggle" data-add-labels aria-pressed="false">Add</button>
+                <button type="button" class="sidebar-action-toggle" data-remove-labels aria-pressed="false">Remove</button>
+                <button type="button" class="sidebar-action-toggle sidebar-clear-labels" data-clear-labels aria-label="Clear all labels">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 4h10M6 4V2.5h4V4m2 0-.6 9H4.6L4 4m2.5 2.5v4m3-4v4"/>
+                  </svg>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
             <div class="sidebar-label-options" data-label-options hidden>
               <button type="button" data-label-value="1">1</button>
               <button type="button" data-label-value="2">2</button>
               <button type="button" data-label-value="3">3</button>
               <button type="button" data-label-value="4">4</button>
               <button type="button" data-label-value="5">5</button>
-              <button type="button" class="sidebar-clear-labels" data-clear-labels hidden>Clear selected labels</button>
             </div>
             <p class="sidebar-help" data-label-selection-help hidden>Choose term cards, then choose a label.</p>
+            <p class="sidebar-help" data-remove-labels-help hidden>Choose term cards, then select Remove again to remove their labels.</p>
             <button type="button" class="sidebar-action-toggle sidebar-bulk-move-toggle" data-bulk-move aria-pressed="false">Move in Bulk</button>
             <p class="sidebar-help" data-bulk-move-help hidden>Choose cards, then drag any selected card to move them together.</p>
             <div class="sidebar-switch-row sidebar-show-labels">
@@ -156,8 +188,12 @@
           <div class="sidebar-bookmark-panel" id="bookmark-panel">
             <p class="sidebar-eyebrow">Bookmarks</p>
             <div class="sidebar-bookmark-filter-row">
-              <button type="button" class="sidebar-bookmark-filter" data-bookmarked-only aria-pressed="false" aria-label="Show bookmarked cards only" title="Show bookmarked cards only">
+              <span class="sidebar-bookmark-filter-label" aria-hidden="true">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h8a1 1 0 0 1 1 1V18l-5-3-5 3V4.5a1 1 0 0 1 1-1z"/></svg>
+                <span>Only</span>
+              </span>
+              <button type="button" class="sidebar-switch" role="switch" data-bookmarked-only aria-checked="false" aria-label="Show bookmarked cards only" title="Show bookmarked cards only">
+                <span class="sidebar-switch-thumb"></span>
               </button>
             </div>
           </div>

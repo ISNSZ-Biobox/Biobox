@@ -128,6 +128,7 @@
     background: rgba(255, 255, 255, 0.08);
   }
   .search:focus-within { border-color: var(--menu-accent); }
+  :root[data-theme="dark"] .search { border-color: var(--menu-accent); }
 
   .search input {
     width: 140px;
@@ -142,6 +143,10 @@
     outline: 0;
   }
   .search input::placeholder { color: rgba(255, 255, 255, 0.7); }
+  :root[data-theme="dark"] .search input::placeholder {
+    color: var(--menu-text);
+    opacity: 0.7;
+  }
 
   /* ---------- Wide layout: shrink before folding ----------
      Placed after the base rules above so these actually win (same specificity,

@@ -745,6 +745,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     var bookmarksOnly = readJSON(STORAGE_BOOKMARKS_ONLY, false) === true;
     var labelsVisible = readJSON(STORAGE_LABELS_VISIBLE, false) === true;
+    var orderUndoStack = [];
+    var orderRedoStack = [];
+    var clearedLabelsSnapshot = null;
     var hiddenLabels = readJSON(STORAGE_LABEL_HIDDEN, []);
     if (!Array.isArray(hiddenLabels)) hiddenLabels = [];
     hiddenLabels = hiddenLabels.map(Number).filter(function (label, index, list) {
@@ -759,6 +762,26 @@ document.addEventListener('DOMContentLoaded', function () {
       else ids = orderDefault();
       if (descending) ids = ids.slice().reverse();
       return ids;
+    }
+
+    var restoreOrderButton = sidebar.querySelector('[data-restore-order]');
+    var undoOrderButton = sidebar.querySelector('[data-undo-order]');
+    var redoOrderButton = sidebar.querySelector('[data-redo-order]');
+
+    function syncOrderHistoryButtons() {
+      undoOrderButton.disabled = orderUndoStack.length === 0;
+      redoOrderButton.disabled = orderRedoStack.length === 0;
+    }
+
+    function saveCustomOrder(order) {
+      var previous = orderCustom();
+      if (previous.join('|') === order.join('|')) return;
+      orderUndoStack.push(previous);
+      if (orderUndoStack.length > 50) orderUndoStack.shift();
+      orderRedoStack = [];
+      writeJSON(STORAGE_ORDER, order);
+      syncOrderHistoryButtons();
+      if (currentMode === 'custom') applyOrder(computeOrder('custom'));
     }
 
     var modeLabels = { default: 'Default', unit: 'Unit', visits: 'Visits', custom: 'Custom' };
@@ -815,11 +838,31 @@ document.addEventListener('DOMContentLoaded', function () {
       labelPanel.hidden = mode !== 'custom';
       bookmarkPanel.hidden = mode !== 'default';
       showLabelsSwitch.setAttribute('aria-checked', labelsVisible ? 'true' : 'false');
+      syncClearLabelsButton();
       applyBookmarkFilter();
       applyLabelVisibility();
       syncPeriodButtons();
       if (!(opts && opts.skipClose)) closeSortDropdown();
     }
+
+    syncOrderHistoryButtons();
+    restoreOrderButton.addEventListener('click', function () {
+      saveCustomOrder(orderDefault());
+    });
+    undoOrderButton.addEventListener('click', function () {
+      if (!orderUndoStack.length) return;
+      orderRedoStack.push(orderCustom());
+      writeJSON(STORAGE_ORDER, orderUndoStack.pop());
+      syncOrderHistoryButtons();
+      if (currentMode === 'custom') applyOrder(computeOrder('custom'));
+    });
+    redoOrderButton.addEventListener('click', function () {
+      if (!orderRedoStack.length) return;
+      orderUndoStack.push(orderCustom());
+      writeJSON(STORAGE_ORDER, orderRedoStack.pop());
+      syncOrderHistoryButtons();
+      if (currentMode === 'custom') applyOrder(computeOrder('custom'));
+    });
 
     function syncPeriodButtons() {
       periodOptions.forEach(function (button) {
@@ -847,10 +890,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return true;
       },
       setCardLabels: function (selected, rank) {
+        clearedLabelsSnapshot = null;
         selected.forEach(function (card) {
           if (rank === null) delete cardLabels[card.dataset.id];
           else cardLabels[card.dataset.id] = rank;
         });
+        syncClearLabelsButton();
         writeJSON(STORAGE_CARD_LABELS, cardLabels);
         applyLabelVisibility();
         if (currentMode === 'custom' && labelsVisible) applyOrder(computeOrder('custom'));
@@ -884,9 +929,12 @@ document.addEventListener('DOMContentLoaded', function () {
     var periodOptions = Array.prototype.slice.call(sidebar.querySelectorAll('.sidebar-period-option'));
     var labelPanel = document.getElementById('label-panel');
     var showLabelsSwitch = sidebar.querySelector('[data-show-labels]');
+    var labelControls = sidebar.querySelector('[data-label-controls]');
     var addLabelsButton = sidebar.querySelector('[data-add-labels]');
+    var removeLabelsButton = sidebar.querySelector('[data-remove-labels]');
     var labelOptions = sidebar.querySelector('[data-label-options]');
     var labelSelectionHelp = sidebar.querySelector('[data-label-selection-help]');
+    var removeLabelsHelp = sidebar.querySelector('[data-remove-labels-help]');
     var bulkMoveHelp = sidebar.querySelector('[data-bulk-move-help]');
     var clearLabelsButton = sidebar.querySelector('[data-clear-labels]');
     var bulkMoveToggle = sidebar.querySelector('[data-bulk-move]');
@@ -903,7 +951,6 @@ document.addEventListener('DOMContentLoaded', function () {
       labelOptions.querySelectorAll('[data-label-value]').forEach(function (button) {
         button.disabled = selectedCards.length === 0;
       });
-      if (clearLabelsButton) clearLabelsButton.hidden = !selectedCards.length;
     }
 
     function clearCardSelection() {
@@ -913,17 +960,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function setSelectionMode(mode) {
       selectionMode = mode;
-      if (mode !== 'labels') {
-        labelOptions.hidden = true;
-        addLabelsButton.setAttribute('aria-expanded', 'false');
-      } else {
-        labelOptions.hidden = false;
-        addLabelsButton.setAttribute('aria-expanded', 'true');
-      }
+      labelOptions.hidden = mode !== 'labels';
+      addLabelsButton.setAttribute('aria-pressed', mode === 'labels' ? 'true' : 'false');
+      removeLabelsButton.setAttribute('aria-pressed', mode === 'remove-labels' ? 'true' : 'false');
       labelSelectionHelp.hidden = mode !== 'labels';
+      removeLabelsHelp.hidden = mode !== 'remove-labels';
       bulkMoveHelp.hidden = mode !== 'bulk';
       bulkMoveToggle.setAttribute('aria-pressed', mode === 'bulk' ? 'true' : 'false');
       clearCardSelection();
+    }
+
+    function syncClearLabelsButton() {
+      var undoing = clearedLabelsSnapshot !== null;
+      clearLabelsButton.setAttribute('aria-pressed', undoing ? 'true' : 'false');
+      clearLabelsButton.setAttribute('aria-label', undoing ? 'Undo clearing labels' : 'Clear all labels');
+      clearLabelsButton.title = undoing ? 'Undo clearing labels' : 'Clear all labels';
+      clearLabelsButton.querySelector('span').textContent = undoing ? 'Undo Clear' : 'Clear';
+      clearLabelsButton.querySelector('svg').innerHTML = undoing
+        ? '<path d="M6 4 2.5 7.5 6 11M3 7.5h6a4 4 0 0 1 4 4"/>'
+        : '<path d="M3 4h10M6 4V2.5h4V4m2 0-.6 9H4.6L4 4m2.5 2.5v4m3-4v4"/>';
+      clearLabelsButton.disabled = !undoing && Object.keys(cardLabels).length === 0;
     }
 
     periodOptions.forEach(function (button) {
@@ -937,12 +993,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var bookmarksOnlySwitch = sidebar.querySelector('[data-bookmarked-only]');
     if (bookmarksOnlySwitch) {
-      bookmarksOnlySwitch.setAttribute('aria-pressed', bookmarksOnly ? 'true' : 'false');
+      bookmarksOnlySwitch.setAttribute('aria-checked', bookmarksOnly ? 'true' : 'false');
       bookmarksOnlySwitch.setAttribute('aria-label', bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
       bookmarksOnlySwitch.title = bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
       bookmarksOnlySwitch.addEventListener('click', function () {
-        bookmarksOnly = bookmarksOnlySwitch.getAttribute('aria-pressed') !== 'true';
-        bookmarksOnlySwitch.setAttribute('aria-pressed', bookmarksOnly ? 'true' : 'false');
+        bookmarksOnly = bookmarksOnlySwitch.getAttribute('aria-checked') !== 'true';
+        bookmarksOnlySwitch.setAttribute('aria-checked', bookmarksOnly ? 'true' : 'false');
         bookmarksOnlySwitch.setAttribute('aria-label', bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
         bookmarksOnlySwitch.title = bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
         writeJSON(STORAGE_BOOKMARKS_ONLY, bookmarksOnly);
@@ -960,10 +1016,30 @@ document.addEventListener('DOMContentLoaded', function () {
         clearCardSelection();
       });
     });
+    removeLabelsButton.addEventListener('click', function () {
+      if (selectionMode === 'remove-labels' && selectedCards.length) {
+        window.TermSidebar.setCardLabels(selectedCards.slice(), null);
+        setSelectionMode(null);
+        return;
+      }
+      setSelectionMode(selectionMode === 'remove-labels' ? null : 'remove-labels');
+    });
     clearLabelsButton.addEventListener('click', function () {
-      if (!selectedCards.length) return;
-      window.TermSidebar.setCardLabels(selectedCards.slice(), null);
-      clearCardSelection();
+      if (clearedLabelsSnapshot !== null) {
+        cardLabels = clearedLabelsSnapshot;
+        clearedLabelsSnapshot = null;
+        writeJSON(STORAGE_CARD_LABELS, cardLabels);
+        applyLabelVisibility();
+        if (currentMode === 'custom' && labelsVisible) applyOrder(computeOrder('custom'));
+      } else {
+        clearedLabelsSnapshot = Object.assign({}, cardLabels);
+        cardLabels = {};
+        writeJSON(STORAGE_CARD_LABELS, cardLabels);
+        applyLabelVisibility();
+        setSelectionMode(null);
+        if (currentMode === 'custom' && labelsVisible) applyOrder(computeOrder('custom'));
+      }
+      syncClearLabelsButton();
     });
     bulkMoveToggle.addEventListener('click', function () {
       if (labelsVisible) return;
@@ -971,14 +1047,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     showLabelsSwitch.setAttribute('aria-checked', labelsVisible ? 'true' : 'false');
+    labelControls.hidden = !labelsVisible;
     labelPriority.hidden = !labelsVisible;
     bulkMoveToggle.hidden = labelsVisible;
     wireSwitch(showLabelsSwitch, function (visible) {
       labelsVisible = visible;
       writeJSON(STORAGE_LABELS_VISIBLE, labelsVisible);
+      labelControls.hidden = !visible;
       labelPriority.hidden = !visible;
       bulkMoveToggle.hidden = visible;
-      if (visible && selectionMode === 'bulk') setSelectionMode(null);
+      if (selectionMode) setSelectionMode(null);
       applyLabelVisibility();
       if (currentMode === 'custom') applyOrder(computeOrder('custom'));
     });
@@ -1047,7 +1125,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var startX, startY, dragging = false, pointerId = null;
 
       card.addEventListener('pointerdown', function (e) {
-        if (currentMode !== 'custom' || labelsVisible || selectionMode === 'labels' || card.classList.contains('is-expanded') ||
+        if (currentMode !== 'custom' || labelsVisible ||
+            selectionMode === 'labels' || selectionMode === 'remove-labels' ||
+            card.classList.contains('is-expanded') ||
             e.target.closest('.term-bookmark-toggle')) return;
         if (selectionMode === 'bulk') {
           if (selectedCards.indexOf(card) === -1) return;
@@ -1114,6 +1194,22 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     var dragPlaceholder = null;
+    var dragIndicator = null;
+    var dragTarget = null;
+
+    function showInsertionIndicator(target) {
+      if (!target || !dragIndicator) {
+        if (dragIndicator) dragIndicator.hidden = true;
+        return;
+      }
+      var targetRect = target.getBoundingClientRect();
+      var gridRect = grid.getBoundingClientRect();
+      var halfColumnGap = parseFloat(window.getComputedStyle(grid).columnGap) / 2;
+      dragIndicator.hidden = false;
+      dragIndicator.style.left = (targetRect.left - gridRect.left - halfColumnGap) + 'px';
+      dragIndicator.style.top = (targetRect.top - gridRect.top) + 'px';
+      dragIndicator.style.height = targetRect.height + 'px';
+    }
 
     function beginDrag(card, e) {
       var rect = card.getBoundingClientRect();
@@ -1124,7 +1220,13 @@ document.addEventListener('DOMContentLoaded', function () {
       dragPlaceholder.className = 'term-drag-placeholder';
       dragPlaceholder.style.width = rect.width + 'px';
       dragPlaceholder.style.height = rect.height + 'px';
+      dragPlaceholder.style.visibility = 'hidden';
       card.parentNode.insertBefore(dragPlaceholder, card);
+      dragIndicator = document.createElement('div');
+      dragIndicator.className = 'term-insertion-indicator';
+      dragIndicator.hidden = true;
+      grid.appendChild(dragIndicator);
+      dragTarget = null;
 
       card.classList.add('is-dragging');
       card.style.position = 'fixed';
@@ -1140,8 +1242,8 @@ document.addEventListener('DOMContentLoaded', function () {
       card.style.left = (e.clientX - card._dragOffsetX) + 'px';
       card.style.top = (e.clientY - card._dragOffsetY) + 'px';
 
-      var others = Array.prototype.slice.call(grid.children).filter(function (el) {
-        return el !== card && el !== dragPlaceholder;
+      var others = Array.prototype.slice.call(grid.querySelectorAll('.term')).filter(function (el) {
+        return el !== card;
       });
 
       var closest = null, closestDist = Infinity;
@@ -1153,9 +1255,11 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       if (closest) {
-        var r = closest.getBoundingClientRect();
-        var insertAfter = e.clientX > r.left + r.width / 2;
-        grid.insertBefore(dragPlaceholder, insertAfter ? closest.nextSibling : closest);
+        dragTarget = closest;
+        showInsertionIndicator(dragTarget);
+      } else {
+        dragTarget = null;
+        showInsertionIndicator(null);
       }
     }
 
@@ -1165,22 +1269,33 @@ document.addEventListener('DOMContentLoaded', function () {
       grid.insertBefore(card, dragPlaceholder);
       dragPlaceholder.remove();
       dragPlaceholder = null;
-
-      var newOrder = Array.prototype.slice.call(grid.children).map(function (el) { return el.dataset.id; });
-      if (descending) newOrder.reverse();
-      writeJSON(STORAGE_ORDER, newOrder);
+      if (dragIndicator) dragIndicator.remove();
+      dragIndicator = null;
+      var displayedOrder = Array.prototype.slice.call(grid.querySelectorAll('.term'))
+        .filter(function (item) { return item !== card; })
+        .map(function (item) {
+          return item.dataset.id;
+        });
+      var insertionIndex = displayedOrder.length;
+      if (dragTarget) {
+        insertionIndex = displayedOrder.indexOf(dragTarget.dataset.id);
+        if (insertionIndex < 0) insertionIndex = displayedOrder.length;
+      }
+      displayedOrder.splice(insertionIndex, 0, card.dataset.id);
+      dragTarget = null;
+      saveCustomOrder(descending ? displayedOrder.reverse() : displayedOrder);
     }
 
     var bulkDragPlaceholder = null;
     var bulkDragCards = [];
     var bulkDragTarget = null;
-    var bulkDragAfter = false;
 
     function beginBulkDrag(card, e) {
       bulkDragCards = Array.prototype.slice.call(grid.querySelectorAll('.term')).filter(function (item) {
         return selectedCards.indexOf(item) !== -1;
       });
       if (bulkDragCards.indexOf(card) === -1) bulkDragCards.push(card);
+      bulkDragTarget = null;
       var rect = card.getBoundingClientRect();
       card._dragOffsetX = e.clientX - rect.left;
       card._dragOffsetY = e.clientY - rect.top;
@@ -1188,7 +1303,12 @@ document.addEventListener('DOMContentLoaded', function () {
       bulkDragPlaceholder.className = 'term-drag-placeholder';
       bulkDragPlaceholder.style.width = rect.width + 'px';
       bulkDragPlaceholder.style.height = rect.height + 'px';
+      bulkDragPlaceholder.style.visibility = 'hidden';
       grid.insertBefore(bulkDragPlaceholder, card);
+      dragIndicator = document.createElement('div');
+      dragIndicator.className = 'term-insertion-indicator';
+      dragIndicator.hidden = true;
+      grid.appendChild(dragIndicator);
       card.classList.add('is-dragging');
       card.style.position = 'fixed';
       card.style.width = rect.width + 'px';
@@ -1214,16 +1334,20 @@ document.addEventListener('DOMContentLoaded', function () {
         if (distance < closestDistance) { closestDistance = distance; closest = item; }
       });
       bulkDragTarget = closest;
-      if (!closest) return;
-      var targetRect = closest.getBoundingClientRect();
-      bulkDragAfter = e.clientX > targetRect.left + targetRect.width / 2;
-      grid.insertBefore(bulkDragPlaceholder, bulkDragAfter ? closest.nextSibling : closest);
+      if (!closest) {
+        showInsertionIndicator(null);
+        return;
+      }
+      showInsertionIndicator(bulkDragTarget);
     }
 
     function endBulkDrag(card) {
       card.classList.remove('is-dragging');
       card.removeAttribute('style');
-      if (bulkDragPlaceholder) bulkDragPlaceholder.remove();
+      if (bulkDragPlaceholder) {
+        grid.insertBefore(card, bulkDragPlaceholder);
+        bulkDragPlaceholder.remove();
+      }
 
       var order = Array.prototype.slice.call(grid.querySelectorAll('.term')).filter(function (item) {
         return bulkDragCards.indexOf(item) === -1;
@@ -1231,17 +1355,18 @@ document.addEventListener('DOMContentLoaded', function () {
       var insertionIndex = order.length;
       if (bulkDragTarget) {
         insertionIndex = order.indexOf(bulkDragTarget.dataset.id);
-        if (bulkDragAfter) insertionIndex += 1;
         if (insertionIndex < 0) insertionIndex = order.length;
       }
       var movedIds = bulkDragCards.map(function (item) { return item.dataset.id; });
       order.splice.apply(order, [insertionIndex, 0].concat(movedIds));
-      writeJSON(STORAGE_ORDER, descending ? order.slice().reverse() : order);
-      applyOrder(computeOrder('custom'));
+      if (dragIndicator) dragIndicator.remove();
+      saveCustomOrder(descending ? order.slice().reverse() : order);
 
       bulkDragPlaceholder = null;
+      dragIndicator = null;
       bulkDragCards = [];
       bulkDragTarget = null;
+      clearCardSelection();
     }
 
     // ====================================================================
