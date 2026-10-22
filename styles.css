@@ -483,9 +483,13 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   transition-delay: 0.6s;
 }
 .term.is-closing .term-expanded-body { transition-delay: 0s; opacity: 0; }
-.term-expanded-body p { margin: 0 0 12px; }
+.term-expanded-body p { margin: 0 0 6px; }
 .term-expanded-body ul,
 .term-expanded-body ol { margin: 0 0 12px; padding-left: 20px; }
+.term-expanded-body p + ul,
+.term-expanded-body p + ol { margin-top: -2px; }
+:root:not([data-theme="dark"]) .term-expanded-body strong,
+:root:not([data-theme="dark"]) .term-expanded-body b { color: #9affdb; }
 
 /* ---------- Notes / Case Studies toggle ----------
    One long rounded rectangle split into two halves, sitting between the
