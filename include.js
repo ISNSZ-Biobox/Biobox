@@ -316,6 +316,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var body = document.createElement('div');
       body.className = 'term-expanded-body';
 
+      var content = document.createElement('div');
+      content.className = 'term-expanded-content';
+
       // ---- The Notes / Case Studies toggle ----
       // role="group" with two aria-pressed buttons rather than a tablist:
       // these are two independent pressed states, not tabs controlling
@@ -360,9 +363,10 @@ document.addEventListener('DOMContentLoaded', function () {
       card._selectPane = selectPane;
 
       card.appendChild(closeBtn);
-      card.appendChild(image);
-      card.appendChild(switchEl);
-      card.appendChild(body);
+      content.appendChild(image);
+      content.appendChild(switchEl);
+      content.appendChild(body);
+      card.appendChild(content);
 
       selectPane(card, card.getAttribute('data-active-pane') || 'notes');
     }
@@ -398,6 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
       syncCardTools(card);
 
       card.classList.add('is-expanded');
+      document.documentElement.classList.add('term-open');
       backdrop.classList.add('is-open');
       openCard = card;
 
@@ -430,6 +435,7 @@ document.addEventListener('DOMContentLoaded', function () {
         card._placeholder = null;
         card.classList.remove('is-expanded', 'is-closing');
         card.removeAttribute('style');
+        document.documentElement.classList.remove('term-open');
         openCard = null;
       }, 1150);
     }

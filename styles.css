@@ -35,18 +35,14 @@
   --term-column-gap: 40px;
 
   /* ---- expanded card layout ----
-     Stacked, top to bottom: title, image, the Notes/Case Studies toggle,
-     then the body text. The body starts below the toggle, so the offsets
-     have to add up: title, image, toggle block, then a gap, and the body
-     fills whatever is left down to the card's bottom padding. */
+     The title stays fixed while the image, Notes/Case Studies toggle, and
+     body share one scrollable region beneath it. */
   --expand-padding: 24px;
   --expand-title-font: 28px;
   --expand-title-top: 24px;
   --expand-image-top: 82px;
   --expand-image-height: 220px;
-  --expand-toggle-height: 40px;
-  --expand-toggle-top: calc(var(--expand-image-top) + var(--expand-image-height) + 16px);
-  --expand-body-top: calc(var(--expand-toggle-top) + var(--expand-toggle-height) + 16px);
+  --expand-toggle-height: 32px;
 }
 
 :root[data-theme="dark"] {
@@ -321,7 +317,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   position: fixed;
   z-index: 200;
   cursor: default;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .term-icon {
@@ -449,45 +445,49 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .term.is-closing .term-close { transition-delay: 0s; opacity: 0; }
 
 .term-expanded-image {
+  flex: 0 0 auto;
+  width: 100%;
+  height: var(--expand-image-height);
+  border-radius: calc(var(--term-radius) - 4px);
+  background: var(--term-modal-image-bg);
+}
+
+.term-expanded-content {
   position: absolute;
   top: var(--expand-image-top);
   left: var(--expand-padding);
   right: var(--expand-padding);
-  height: var(--expand-image-height);
-  border-radius: calc(var(--term-radius) - 4px);
-  background: var(--term-modal-image-bg);
+  bottom: var(--expand-padding);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-.term.is-expanded:not(.is-closing) .term-expanded-image {
+.term.is-expanded:not(.is-closing) .term-expanded-content {
   opacity: 1;
   transition-delay: 0.55s;
 }
-.term.is-closing .term-expanded-image { transition-delay: 0s; opacity: 0; }
+.term.is-closing .term-expanded-content { transition-delay: 0s; opacity: 0; }
 
 .term-expanded-body {
-  position: absolute;
-  top: var(--expand-body-top);
-  left: var(--expand-padding);
-  right: var(--expand-padding);
-  bottom: var(--expand-padding);
-  overflow-y: auto;
+  flex: 0 0 auto;
+  margin-top: 16px;
   font-size: 16px;
   line-height: 1.5;
   font-weight: 400;
-  opacity: 0;
-  transition: opacity 0.4s ease;
 }
-.term.is-expanded:not(.is-closing) .term-expanded-body {
-  opacity: 1;
-  transition-delay: 0.6s;
-}
-.term.is-closing .term-expanded-body { transition-delay: 0s; opacity: 0; }
 .term-expanded-body p { margin: 0 0 6px; }
 .term-expanded-body ul,
 .term-expanded-body ol { margin: 0 0 12px; padding-left: 20px; }
 .term-expanded-body p + ul,
 .term-expanded-body p + ol { margin-top: -2px; }
+.term-equation {
+  display: block;
+  margin: 12px auto;
+  font-size: 1.4em;
+  text-align: center;
+}
 :root:not([data-theme="dark"]) .term-expanded-body strong,
 :root:not([data-theme="dark"]) .term-expanded-body b { color: #9affdb; }
 
@@ -498,24 +498,17 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
    colour to "light up", and aria-pressed carries the same state for
    assistive tech. */
 .term-switch {
-  position: absolute;
-  top: var(--expand-toggle-top);
-  left: var(--expand-padding);
-  right: var(--expand-padding);
+  flex: 0 0 auto;
+  align-self: center;
+  width: min(75%, 320px);
   height: var(--expand-toggle-height);
+  margin-top: 16px;
   display: flex;
   overflow: hidden;
   border: 2px solid var(--term-frame);
   border-radius: 999px; /* fully rounded ends, hence "long rounded rectangle" */
   background: transparent;
-  opacity: 0;
-  transition: opacity 0.4s ease;
 }
-.term.is-expanded:not(.is-closing) .term-switch {
-  opacity: 1;
-  transition-delay: 0.58s;
-}
-.term.is-closing .term-switch { transition-delay: 0s; opacity: 0; }
 
 .term-switch-option {
   flex: 1 1 50%;
@@ -524,7 +517,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   justify-content: center;
   padding: 0 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.02em;
   color: inherit;
   background: none;
@@ -557,6 +550,10 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .backdrop.is-open {
   background: rgba(0, 0, 0, 0.55);
   pointer-events: auto;
+}
+
+html.term-open {
+  overflow: hidden;
 }
 
 @media (max-width: 900px) {
