@@ -26,23 +26,23 @@
   --sidebar-selected-text: #ffffff;
 
   /* ---- term / card sizing ---- */
-  --term-width: 320px;
+  --term-width: clamp(200px, 22vw, 320px);
   --term-height: 52px;
   --term-radius: 16px;
-  --term-icon-size: 33px;
+  --term-icon-size: clamp(28px, 2.6vw, 33px);
   --term-inner-gap: 11px;
-  --term-row-gap: 28px;
-  --term-column-gap: 40px;
+  --term-row-gap: clamp(18px, 2vw, 28px);
+  --term-column-gap: clamp(20px, 3vw, 40px);
 
   /* ---- expanded card layout ----
      The title stays fixed while the image, Notes/Case Studies toggle, and
      body share one scrollable region beneath it. */
-  --expand-padding: 24px;
-  --expand-title-font: 28px;
-  --expand-title-top: 24px;
-  --expand-image-top: 82px;
-  --expand-image-height: 220px;
-  --expand-toggle-height: 32px;
+  --expand-padding: clamp(16px, 2vw, 24px);
+  --expand-title-font: clamp(20px, 2.2vw, 28px);
+  --expand-title-top: clamp(16px, 2vw, 24px);
+  --expand-image-top: clamp(64px, 6.5vw, 82px);
+  --expand-image-height: clamp(150px, 18vw, 220px);
+  --expand-toggle-height: clamp(30px, 2.5vw, 32px);
 }
 
 :root[data-theme="dark"] {
@@ -131,7 +131,7 @@
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: clamp(15px, calc(14px + 0.25vw), 17px);
   line-height: 1.4;
   background: var(--page-bg);
   color: var(--body-text);
@@ -341,7 +341,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   top: 14px; /* (48px inner height − 24px line box) / 2 */
   left: 55px;
   right: 11px;
-  font-size: 20px;
+  font-size: clamp(16px, calc(14px + 0.45vw), 20px);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -473,7 +473,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .term-expanded-body {
   flex: 0 0 auto;
   margin-top: 16px;
-  font-size: 16px;
+  font-size: clamp(14px, calc(13px + 0.25vw), 16px);
   line-height: 1.5;
   font-weight: 400;
 }
@@ -484,9 +484,10 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .term-expanded-body p + ol { margin-top: -2px; }
 .term-equation {
   display: block;
+  width: fit-content;
+  max-width: 100%;
   margin: 12px auto;
   font-size: 1.4em;
-  text-align: center;
 }
 :root:not([data-theme="dark"]) .term-expanded-body strong,
 :root:not([data-theme="dark"]) .term-expanded-body b { color: #9affdb; }
@@ -556,6 +557,15 @@ html.term-open {
   overflow: hidden;
 }
 
+@media (max-width: 1300px) {
+  :root { --term-width: clamp(200px, 22vw, 280px); }
+
+  .page-grid,
+  .term-grid {
+    grid-template-columns: repeat(2, minmax(0, var(--term-width)));
+  }
+}
+
 @media (max-width: 900px) {
   /* Single column: the cards stack, so the centred three-column track is
      replaced by one full-width track. */
@@ -563,13 +573,20 @@ html.term-open {
     grid-template-columns: minmax(0, 1fr);
     justify-content: stretch;
   }
+  .all-layout .page-grid {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .all-layout .page-grid > .term-grid { grid-column: 1; }
   .term-grid {
     grid-column: auto;
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
 @media (max-width: 480px) {
   .term:not(.is-expanded) { width: 100%; }
+  .term-placeholder { width: 100%; }
 }
 
 /* ==========================================================
@@ -606,6 +623,9 @@ html.term-open {
   border-radius: var(--term-radius);
   overflow-y: auto;
 }
+
+.filters-toggle,
+.filters-backdrop { display: none; }
 
 .sidebar-section {
   padding: 18px;
@@ -991,19 +1011,69 @@ html.term-open {
   .all-layout {
     flex-direction: column;
   }
-  .sidebar {
-    position: static;
-    top: auto;
-    left: auto;
-    height: auto;
-    max-height: none;
-    transform: none;
-    width: 100%;
-    flex-basis: auto;
-    align-self: stretch;
-    margin-left: 0;
-    justify-content: flex-start;
-    overflow: visible;
+
+  .filters-toggle {
+    position: fixed;
+    top: calc(var(--menu-height) + 12px);
+    right: 16px;
+    z-index: 112;
+    min-height: 42px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--body-text);
+    background: var(--sidebar-bg);
+    border: 1px solid var(--term-frame);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
   }
+  .filters-toggle:focus-visible {
+    outline: 2px solid var(--term-frame);
+    outline-offset: 3px;
+  }
+
+  .filters-backdrop:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: block;
+    background: rgba(0, 0, 0, 0.48);
+    touch-action: none;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: var(--menu-height);
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 111;
+    width: min(360px, 88vw);
+    max-height: none;
+    height: calc(100dvh - var(--menu-height));
+    margin: 0;
+    border-radius: var(--term-radius) 0 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
+  }
+
+  html.filters-open,
+  body.filters-open {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   .all-layout .page-grid { margin-left: 0; }
 }

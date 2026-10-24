@@ -20,17 +20,58 @@
     width: 100vw;
   }
 
+  .term-search-panel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 1;
+    width: 60vw;
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    padding: 8px var(--menu-padding);
+    color: var(--dropdown-text);
+    background: var(--dropdown-bg);
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    transform: translateX(-50%);
+  }
+
+  .term-search-option {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  :root:not([data-theme="dark"]) .term-search-option:hover,
+  :root:not([data-theme="dark"]) .term-search-option:focus-visible,
+  :root:not([data-theme="dark"]) .term-search-option[aria-selected="true"] {
+    background: rgba(0, 0, 0, 0.08);
+  }
+  :root[data-theme="dark"] .term-search-option:hover,
+  :root[data-theme="dark"] .term-search-option:focus-visible,
+  :root[data-theme="dark"] .term-search-option[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
   .menu-bar {
     width: 100%;
     min-height: var(--menu-height);
     padding: 0 var(--menu-padding);
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    position: relative;
     background: var(--menu-bg);
     color: var(--menu-text);
     transition: background-color 0.4s ease, color 0.4s ease;
   }
+  :root { --menu-search-width: clamp(180px, 20vw, 240px); }
 
   .logo {
     display: flex;
@@ -73,8 +114,10 @@
   .menu-toggle[aria-expanded="true"] .menu-toggle-close { display: block; }
 
   .main-nav {
-    margin-left: auto;
-
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -82,8 +125,9 @@
        tightening stages above allow, the nav wraps to a second row instead of
        forcing the bar wider than the viewport. */
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     row-gap: 0;
+    padding-left: calc(var(--menu-search-width) / 2 + 12px);
   }
 
   /* min-width:0 + nowrap let a flex item shrink (and, at the wrap point, move
@@ -117,21 +161,27 @@
   .support-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 
   .search {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: var(--menu-search-width);
     align-self: center;
     height: 36px;
     display: flex;
     align-items: center;
     min-width: 0;
-    margin-left: 16px;
+    margin: 0;
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
+    transform: translate(-50%, -50%);
   }
   .search:focus-within { border-color: var(--menu-accent); }
   :root[data-theme="dark"] .search { border-color: var(--menu-accent); }
 
   .search input {
-    width: 140px;
+    width: 100%;
     min-width: 0;
     height: 100%;
     padding: 0 10px;
@@ -153,8 +203,8 @@
      later in the sheet). Three tightening stages give the links back more of
      the bar as the screen narrows:
        <=1400px  links lose their generous padding, logo shrinks
-       <=1180px  link padding and the search field shrink further
-       <=980px   the last stage before the fold at 900px
+       <=1180px  link padding tightens further
+       <=1100px  nav folds into the compact menu
      Even after all three, .main-nav wraps onto a second row rather than
      forcing the bar wider than the viewport — which is what keeps the
      full-bleed 100vw bar honest at every width. */
@@ -163,28 +213,28 @@
     .main-nav { gap: 2px; }
     .main-nav > a,
     .support-toggle { padding: 10px 12px; }
-    .search input { width: 120px; }
   }
 
   @media (max-width: 1180px) {
     .menu-bar { padding: 0 16px; }
     .main-nav { gap: 1px; }
     .main-nav > a,
-    .support-toggle { padding: 8px 9px; }
-    .search { margin-left: 8px; }
-    .search input { width: 96px; }
+    .support-toggle { padding: 8px 6px; }
+    .search { height: 34px; }
+  }
+  @media (max-width: 1300px) {
+    .main-nav > a,
+    .support-toggle {
+      padding: 8px 6px;
+      font-size: clamp(13px, 1.1vw, 15px);
+    }
   }
   @media (max-width: 980px) {
     .logo { width: 96px; }
-    .menu-bar { padding: 0 8px; gap: 6px; }
+    .menu-bar { padding: 0 8px; }
     .main-nav { gap: 0; }
     .main-nav > a,
     .support-toggle { padding: 8px 4px; }
-    /* Nunito is a little wider than the system font it replaced, so the
-       search field gives up more here to keep the bar on one row down to
-       the 900px fold. */
-    .search { margin-left: 4px; }
-    .search input { width: 56px; padding: 0 4px; }
   }
 
   .search button {
@@ -224,6 +274,7 @@
     --support-trigger-h: calc(2 * var(--support-trigger-pad) + 1.4 * 17px);
     display: flex;
     align-items: center;
+    margin-left: auto;
   }
 
   .dropdown {
@@ -346,10 +397,11 @@
      theme toggle move into one panel that drops down under the bar, and the
      theme toggle becomes the last row of that panel (reached by include.js
      toggling .is-open on #main-nav). */
-  @media (max-width: 900px) {
+  @media (max-width: 1100px) {
     :root { --menu-height: 64px; }
 
     .menu-bar {
+      display: flex;
       min-height: var(--menu-height);
       padding: 0 var(--menu-padding);
       gap: 8px;
@@ -364,6 +416,7 @@
 
     .main-nav {
       position: fixed;
+      display: none;
       top: var(--menu-height);
       left: 0;
       /* Anchored to the viewport's right edge with 100% rather than 100vw,
@@ -374,7 +427,6 @@
       max-height: calc(100vh - var(--menu-height));
       overflow-y: auto;
       margin-left: 0;
-      display: none;
       flex-direction: column;
       align-items: stretch;
       gap: 4px;
@@ -382,6 +434,7 @@
       background: var(--menu-bg);
       color: var(--menu-text);
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+      padding-left: var(--menu-padding);
     }
     .main-nav.is-open { display: flex; }
 
@@ -404,6 +457,7 @@
       width: 100%;
       flex-direction: column;
       align-items: stretch;
+      margin-left: 0;
     }
     .dropdown {
       position: static;
@@ -413,6 +467,11 @@
     }
 
     .search {
+      position: static;
+      left: auto;
+      top: auto;
+      transform: none;
+      z-index: auto;
       width: 100%;
       height: 40px;
       margin: 4px 0 0;
@@ -435,6 +494,15 @@
       height: 48px;
       margin-top: 12px;
       border-radius: 10px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .term-search-panel {
+      left: 0;
+      width: 100%;
+      border-radius: 0 0 14px 14px;
+      transform: none;
     }
   }
 </style>
@@ -480,8 +548,11 @@
       </div>
 
       <form class="search" role="search" action="#search">
-        <label class="visually-hidden" for="site-search">Search</label>
-        <input id="site-search" type="search" name="q" placeholder="Search">
+        <label class="visually-hidden" for="site-search">Search terms</label>
+        <input id="site-search" type="search" name="q" placeholder="Search" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+               aria-expanded="false" aria-controls="term-search-options">
+        <span class="visually-hidden" data-search-status aria-live="polite"></span>
         <button type="submit" aria-label="Submit search">
           <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
                stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -508,6 +579,8 @@
       </button>
     </nav>
   </div>
+  <div class="term-search-panel" id="term-search-options" role="listbox"
+       aria-label="Search term suggestions" hidden></div>
 </header>
 
 <!-- The behaviour for the collapsed menu, the Support dropdown and the theme

@@ -21,7 +21,12 @@
     <div class="all-layout">
 
       <!-- ---------- Sidebar ---------- -->
-      <aside class="sidebar">
+      <button type="button" class="filters-toggle" aria-expanded="false"
+              aria-controls="term-filters" aria-label="Open filters">
+        Filters
+      </button>
+      <div class="filters-backdrop" hidden aria-hidden="true"></div>
+      <aside class="sidebar" id="term-filters" aria-label="Term filters">
 
         <div class="sidebar-section sidebar-top">
           <p class="sidebar-eyebrow">Sort</p>
@@ -595,29 +600,36 @@
                 <p>Higher values indicate higher biodiversity.</p>
                 <br>
                 <p><strong>Formula:</strong></p>
-                <math class='term-equation' display='block' aria-label='D equals one divided by the sum of n over N squared'>
-                  <mi>D</mi>
-                  <mo>=</mo>
-                  <mfrac>
-                    <mn>1</mn>
-                    <mrow>
-                      <mo>∑</mo>
-                      <msup>
-                        <mrow>
-                          <mo>(</mo>
-                          <mfrac>
-                            <mi>n</mi>
-                            <mi>N</mi>
-                          </mfrac>
-                          <mo>)</mo>
-                        </mrow>
-                        <mn>2</mn>
-                      </msup>
-                    </mrow>
-                  </mfrac>
+                <math class='term-equation' display='block' aria-label='One over D equals N times the quantity N minus one, divided by the sum of n times the quantity n minus one'>
+                  <mrow>
+                    <mfrac>
+                      <mn>1</mn>
+                      <mi>D</mi>
+                    </mfrac>
+                    <mo>=</mo>
+                    <mfrac>
+                      <mrow>
+                        <mi>N</mi>
+                        <mo>(</mo>
+                        <mi>N</mi>
+                        <mo>−</mo>
+                        <mn>1</mn>
+                        <mo>)</mo>
+                      </mrow>
+                      <mrow>
+                        <mo>∑</mo>
+                        <mi>n</mi>
+                        <mo>(</mo>
+                        <mi>n</mi>
+                        <mo>−</mo>
+                        <mn>1</mn>
+                        <mo>)</mo>
+                      </mrow>
+                    </mfrac>
+                  </mrow>
                 </math>
                 <ul>
-                  <li>D = Simpson’s Reciprocal Index</li>
+                  <li>1/D = Simpson’s Reciprocal Index</li>
                   <li>n = total number of organisms of a particular species</li>
                   <li>N = total number of organisms of all species</li>
                 </ul>
@@ -627,94 +639,250 @@
           <span class="term-text">Simpson’s Reciprocal Index</span>
         </div>
         <div class="term box" data-id="term-23" data-unit="1" data-title="Ecological Succession"
-             data-content="<p>Placeholder description for Ecological Succession.</p>"
+             data-content="
+                <p><strong>Definition:</strong> natural, gradual changes in species composition in an ecosystem over time.</p>
+                <br>
+                <p><strong>Pioneer Species:</strong> the first species to colonize a new habitat</p>
+                <p>Seral/Intermediate Stages: secondary development, new species settle in, ecosystem progresses towards the climax community.</p>
+                <p>Climax Community: a stable, mature ecosystem that has reached a balance with its environment.</p>
+                <br>
+                <p><strong>Types of Succession</strong></p>
+                <ul>
+                  <li><a href='?term=term-24'>Primary Succession</a></li>
+                  <li><a href='?term=term-25'>Secondary Succession</a></li>
+                  <li><a href='?term=term-26'>Cyclical Succession</a></li>
+                  <li><a href='?term=term-27'>Arrested Succession</a></li>
+                </ul>
+
+             "
              data-case-content="<p>Case study for Ecological Succession: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Ecological Succession</span>
         </div>
         <div class="term box" data-id="term-24" data-unit="1" data-title="Primary Succession"
-             data-content="<p>Placeholder description for Primary Succession.</p>"
+             data-content="
+                <p><strong>Definition:</strong> colonization of an area where there was previously no life.</p>
+                <br>
+                <p><strong>Process</strong></p>
+                <ol>
+                  <li>Pioneer species colonize the bare rocks</li>
+                  <li>Soil begins to form as rocks weather and organic matter accumulates</li>
+                  <li>New species arrive as soil quality improves</li>
+                  <li>More complex food webs develop</li>
+                  <li>Climax community is established</li>
+                </ol>
+             "
              data-case-content="<p>Case study for Primary Succession: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Primary Succession</span>
         </div>
         <div class="term box" data-id="term-25" data-unit="1" data-title="Secondary Succession"
-             data-content="<p>Placeholder description for Secondary Succession.</p>"
+             data-content="
+                <p><strong>Definition:</strong> colonization of an area where life previously existed but was removed by a disturbance.</p>
+                <br>
+                <p><strong>Process</strong></p>
+                <ol>
+                  <li>Disturbance removes existing vegetation and soil</li>
+                  <li>Soil remains intact, allowing for faster recovery</li>
+                  <li>Pioneer species colonize the area</li>
+                  <li>New species arrive as soil quality improves</li>
+                  <li>More complex food webs develop</li>
+                  <li>Climax community is re-established</li>
+                </ol>
+             "
              data-case-content="<p>Case study for Secondary Succession: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Secondary Succession</span>
         </div>
         <div class="term box" data-id="term-26" data-unit="1" data-title="Cyclical Succession"
-             data-content="<p>Placeholder description for Cyclical Succession.</p>"
+             data-content="
+                <p><strong>Definition:</strong> a pattern of succession where disturbances occur periodically, and the ecosystem goes through cycles of change.</p>
+                <br>
+                <p><strong>Process</strong></p>
+                <ol>
+                  <li>Disturbances occur at regular intervals</li>
+                  <li>Each disturbance resets the ecosystem to an earlier stage</li>
+                  <li>Succession proceeds through a series of stages</li>
+                  <li>The cycle repeats over time</li>
+                </ol>
+             "
              data-case-content="<p>Case study for Cyclical Succession: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Cyclical Succession</span>
         </div>
         <div class="term box" data-id="term-27" data-unit="1" data-title="Arrested Succession"
-             data-content="<p>Placeholder description for Arrested Succession.</p>"
+             data-content="
+                <p><strong>Definition:</strong> a pattern of succession where the ecosystem is prevented from reaching a climax community due to continuous, repeated disturbances.</p>
+                <br>
+                <p><strong>Process</strong></p>
+                <ol>
+                  <li>Disturbances occur frequently, preventing the establishment of a climax community</li>
+                  <li>The ecosystem remains in a subordinate stage</li>
+                  <li>Species composition remains relatively stable over time</li>
+                </ol>
+             "
              data-case-content="<p>Case study for Arrested Succession: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Arrested Succession</span>
         </div>
         <div class="term box" data-id="term-28" data-unit="1" data-title="Climate Change"
-             data-content="<p>Placeholder description for Climate Change.</p>"
+             data-content="
+                <p><strong>Definition:</strong> a long-term change in the average weather patterns and temperatures globally.</p>
+                <br>
+                <p><strong>Primary Cause:</strong> emission of greenhouse gases</p>
+                <ul>
+                  <li>Carbon dioxide (CO2)</li>
+                  <li>Methane (CH4)</li>
+                  <li>Nitrous oxide (N2O)</li>
+                  <li>Fluorinated gases</li>
+                  <li>Water vapor (H2O)</li>
+                </ul>
+                <br>
+                <p><strong>Process</strong></p>
+                <ul>
+                  <li>UV light enters atmosphere</li>
+                  <li>UV light is reflected off Earth's surface as infrared radiation</li>
+                  <li>Greenhouse gases trap infrared radiation in the atmosphere</li>
+                  <li>Earth's temperature rises</li>
+                </ul>
+             "
              data-case-content="<p>Case study for Climate Change: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Climate Change</span>
         </div>
         <div class="term box" data-id="term-29" data-unit="1" data-title="Ice Cores"
-             data-content="<p>Placeholder description for Ice Cores.</p>"
+             data-content="
+                <p><strong>Definition:</strong> a cylindrical sample of ice drilled from an ice sheet or glacier.</p>
+                <br>
+                <p><strong>How they are used</strong></p>
+                <ul>
+                  <li>Ice cores contain trapped air bubbles that provide a record of past atmospheric composition</li>
+                  <li>Scientists analyze the isotopic composition of the ice to infer past temperatures</li>
+                  <li>Ice cores can provide climate records going back hundreds of thousands of years</li>
+                </ul>
+             "
              data-case-content="<p>Case study for Ice Cores: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Ice Cores</span>
         </div>
         <div class="term box" data-id="term-30" data-unit="1" data-title="Ocean Currents"
-             data-content="<p>Placeholder description for Ocean Currents.</p>"
+             data-content="
+                <p><strong>Ocean Currents:</strong> the large-scale movement of water in the ocean.</p>
+                <p><strong>Upwelling:</strong> the process by which deep, cold, and nutrient-rich water rises to the surface.</p>
+                <br>
+                <p><strong>Significance</strong></p>
+                <ul>
+                  <li>Distribute heat globally, regulate climate patterns.</li>
+                  <li>Upwelling distributes and recycles nutrients, supporting marine ecosystems.</li>
+                </ul>
+                <br>
+                <p><strong>Effects of Climate Change</strong></p>
+                <ul>
+                  <li>Increased temperature: altered upwelling timing and extent.</li>
+                  <li>Increased freshwater (melted ice): reduced nutrient recycling.</li>
+                  <li>Disrupted density gradients: disrupted ecosystem balance.</li>
+                </ul>
+             "
              data-case-content="<p>Case study for Ocean Currents: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Ocean Currents</span>
         </div>
-        <div class="term box" data-id="term-31" data-unit="1" data-title="Species Response to Global Warming"
-             data-content="<p>Placeholder description for Species Response to Global Warming.</p>"
-             data-case-content="<p>Case study for Species Response to Global Warming: a short account of how this idea is applied in practice.</p>">
+        <div class="term box" data-id="term-31" data-unit="1" data-title="Impact of Global Warming"
+             data-content="
+                <p><strong>Migration towards cooler regions</strong></p>
+                <ul>
+                  <li>Northward migration of species in the Northern Hemisphere</li>
+                  <li>Southward migration of species in the Southern Hemisphere</li>
+                  <li>Migration to higher altitudes in mountainous regions</li>
+                </ul>
+                <br>
+                <p>Animals: active migration</p>
+                <p>Plants: passive migration through seed dispersal, the ones closer to the equator do not survive.</p>
+             "
+             data-case-content="<p>Case study for Impact of Global Warming: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
-          <span class="term-text">Species Response to Global Warming</span>
+          <span class="term-text">Impact of Global Warming</span>
         </div>
         <div class="term box" data-id="term-32" data-unit="1" data-title="Loss of Coral Reefs"
-             data-content="<p>Placeholder description for Loss of Coral Reefs.</p>"
+             data-content="
+                <p><strong>Ocean Acidification</strong></p>
+                <ul>
+                  <li>Increase in dissolved CO2, reduced carbonate ions</li>
+                  <li>Reduced calcification rates, weakened coral skeletons</li>
+                </ul>
+                <br>
+                <p><strong>Coral Bleaching</strong></p>
+                <ul>
+                  <li>Temperature stress disrupts coral symbiosis (coral-algae mutualism).</li>
+                  <li>Loss of zoothanellae, photosynthetic microbes that share nutrients.</li>
+                </ul>
+             "
              data-case-content="<p>Case study for Loss of Coral Reefs: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Loss of Coral Reefs</span>
         </div>
         <div class="term box" data-id="term-33" data-unit="1" data-title="Carbon Sequestration"
-             data-content="<p>Placeholder description for Carbon Sequestration.</p>"
+             data-content="
+                <p><strong>Definition:</strong> the process of capturing and storing atmospheric carbon dioxide (CO2) to mitigate climate change.</p>
+                <br>
+                <p><strong>Methods</strong></p>
+                <ul>
+                  <li>Afforestation and reforestation: planting trees to absorb CO2.</li>
+                  <li>Forest regeneration: allowing natural forests to regrow and capture carbon.</li>
+                  <li>Wetland restoration: restoring wetlands to enhance carbon storage in soil and vegetation.</li>
+                  <li>Peat bog conservation: protecting and restoring peatlands to prevent CO2 release.</li>
+                </ul>
+             "
              data-case-content="<p>Case study for Carbon Sequestration: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Carbon Sequestration</span>
         </div>
         <div class="term box" data-id="term-34" data-unit="1" data-title="Phenology"
-             data-content="<p>Placeholder description for Phenology.</p>"
+             data-content="
+                <p><strong>Definition:</strong> the study of the timing of seasonal biological events in relation to climate and environmental changes.</p>
+                <br>
+                <p><strong>Examples of Phenological Events</strong></p>
+                <ul>
+                  <li>Flowering and fruiting of plants</li>
+                  <li>Migration patterns of birds</li>
+                  <li>Breeding and hatching of animals</li>
+                  <li>Leaf emergence and senescence in trees</li>
+                </ul>"
              data-case-content="<p>Case study for Phenology: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Phenology</span>
         </div>
         <div class="term box" data-id="term-35" data-unit="1" data-title="Phenological Disruption"
-             data-content="<p>Placeholder description for Phenological Disruption.</p>"
+             data-content="
+                <p><strong>Definition:</strong> the disruption of the timing of seasonal biological events due to climate change.</p>
+                <br>
+                <p><strong>Effects of climate change</strong></p>
+                <ul>
+                  <li>Early spring flowering in response to warmer temperatures.</li>
+                  <li>Shifts in migration patterns of birds and insects.</li>
+                  <li>Loss of synchronization between species.</li>
+                </ul>
+              "
              data-case-content="<p>Case study for Phenological Disruption: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Phenological Disruption</span>
         </div>
         <div class="term box" data-id="term-36" data-unit="1" data-title="Climate Change - Evolution"
-             data-content="<p>Placeholder description for Climate Change - Evolution.</p>"
+             data-content="
+                <p>Climate change has created new selective pressures on species, leading to evolutionary adaptations.</p>
+                <br>
+                <p>Species that do not adapt fast enough may not survive.</p>
+                <br>
+                <p><strong>Factors Influencing Rate of Evolutionary Adaptation</strong></p>
+                <ul>
+                  <li>Genetic diversity within populations</li>
+                  <li>Generation time: how much time it takes for a new generation to be produced</li>
+                  <li>Density of selective pressures</li>
+                </ul>
+             "
              data-case-content="<p>Case study for Climate Change - Evolution: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Climate Change - Evolution</span>
-        </div>
-        <div class="term box" data-id="term-37" data-unit="1"
-             data-content="<p>Term description goes here.</p>"
-             data-case-content="<p>Case study goes here.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text"></span>
         </div>
         </div>
       </div>

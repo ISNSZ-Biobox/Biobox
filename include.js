@@ -90,6 +90,149 @@ document.addEventListener('DOMContentLoaded', function () {
   // reload) can never stack duplicate listeners.
   function wireMenu() {
 
+    // ---- Search all term cards ----
+    var searchForm = document.querySelector('.search');
+    var searchInput = searchForm && searchForm.querySelector('#site-search');
+    var searchOptions = searchForm && searchForm.querySelector('#term-search-options');
+    if (!searchOptions) searchOptions = document.getElementById('term-search-options');
+    var searchStatus = searchForm && searchForm.querySelector('[data-search-status]');
+
+    if (searchForm && searchInput && searchOptions && searchForm.dataset.wired !== 'true') {
+      searchForm.dataset.wired = 'true';
+      var terms = [];
+      var activeSearchOption = -1;
+      var thisScript = document.querySelector('script[src$="include.js"]');
+      var scriptBase = thisScript
+        ? thisScript.src.replace(/include\.js(\?.*)?$/, '')
+        : window.location.href;
+      var allPageUrl = new URL('Pages/All.html', scriptBase);
+
+      function closeSearchOptions() {
+        searchOptions.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+        searchInput.removeAttribute('aria-activedescendant');
+        activeSearchOption = -1;
+      }
+
+      function renderSearchOptions(query) {
+        var matches = terms.filter(function (term) {
+          return !query || term.title.toLocaleLowerCase().indexOf(query) !== -1;
+        });
+        searchOptions.replaceChildren();
+        activeSearchOption = -1;
+        searchInput.removeAttribute('aria-activedescendant');
+
+        matches.forEach(function (term, index) {
+          var option = document.createElement('div');
+          option.id = 'term-search-option-' + index;
+          option.className = 'term-search-option';
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', 'false');
+          option.textContent = term.title;
+          option.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+          });
+          option.addEventListener('click', function () {
+            searchInput.value = term.title;
+            closeSearchOptions();
+            searchInput.focus();
+          });
+          searchOptions.appendChild(option);
+        });
+
+        searchOptions.hidden = matches.length === 0;
+        searchInput.setAttribute('aria-expanded', matches.length ? 'true' : 'false');
+      }
+
+      function setActiveSearchOption(index) {
+        var options = searchOptions.querySelectorAll('[role="option"]');
+        if (!options.length) return;
+        activeSearchOption = (index + options.length) % options.length;
+        options.forEach(function (option, optionIndex) {
+          var isActive = optionIndex === activeSearchOption;
+          option.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          if (isActive) {
+            searchInput.setAttribute('aria-activedescendant', option.id);
+            option.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      }
+
+      fetch(allPageUrl.href)
+        .then(function (res) {
+          if (!res.ok) throw new Error('All page not found (' + res.status + ')');
+          return res.text();
+        })
+        .then(function (html) {
+          var page = new DOMParser().parseFromString(html, 'text/html');
+          terms = Array.prototype.map.call(page.querySelectorAll('.term.box'), function (card) {
+            var id = card.getAttribute('data-id');
+            var title = (card.getAttribute('data-title') || '').trim();
+            if (!title) title = 'Untitled term (' + id + ')';
+            return { id: id, title: title };
+          }).filter(function (term) { return term.id; });
+
+          if (searchStatus) searchStatus.textContent = terms.length + ' terms available.';
+          if (document.activeElement === searchInput) {
+            renderSearchOptions(searchInput.value.trim().toLocaleLowerCase());
+          }
+          searchInput.addEventListener('focus', function () {
+            renderSearchOptions(searchInput.value.trim().toLocaleLowerCase());
+          });
+
+          searchForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var query = searchInput.value.trim().toLocaleLowerCase();
+            var term = terms.filter(function (item) {
+              return item.title.toLocaleLowerCase() === query;
+            })[0];
+
+            if (!term) {
+              if (searchStatus) {
+                searchStatus.textContent = query
+                  ? 'Choose a term from the suggestions.'
+                  : 'Enter a term to search.';
+              }
+              return;
+            }
+
+            allPageUrl.searchParams.set('term', term.id);
+            window.location.assign(allPageUrl.href);
+          });
+
+          searchInput.addEventListener('input', function () {
+            renderSearchOptions(searchInput.value.trim().toLocaleLowerCase());
+            if (searchStatus) searchStatus.textContent = '';
+          });
+
+          searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown' && !searchOptions.hidden) {
+              e.preventDefault();
+              setActiveSearchOption(activeSearchOption + 1);
+            } else if (e.key === 'ArrowUp' && !searchOptions.hidden) {
+              e.preventDefault();
+              setActiveSearchOption(activeSearchOption < 0
+                ? searchOptions.querySelectorAll('[role="option"]').length - 1
+                : activeSearchOption - 1);
+            } else if (e.key === 'Escape') {
+              closeSearchOptions();
+            } else if (e.key === 'Enter' && activeSearchOption >= 0) {
+              e.preventDefault();
+              var activeOption = searchOptions.querySelectorAll('[role="option"]')[activeSearchOption];
+              searchInput.value = activeOption.textContent;
+              closeSearchOptions();
+              searchForm.requestSubmit();
+            }
+          });
+
+          searchInput.addEventListener('blur', closeSearchOptions);
+        })
+        .catch(function (err) {
+          console.error('Could not load terms for search:', err);
+          if (searchStatus) searchStatus.textContent = 'Term search is unavailable.';
+        });
+    }
+
     // ---- Collapsed menu: the narrow layout's dropdown panel ----
     // The CSS media query in menu.inc is what actually folds the nav into a
     // panel; this only toggles .is-open and keeps the button's state in sync.
@@ -110,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Matches the fold media query in menu.inc. Written as a variable because
     // the resize listener below needs a concrete width; if the CSS breakpoint
     // ever moves, move this with it.
-    var narrowQuery = window.matchMedia('(max-width: 900px)');
+    var narrowQuery = window.matchMedia('(max-width: 1100px)');
 
     if (nav && navToggle && navToggle.dataset.wired !== 'true') {
       navToggle.dataset.wired = 'true';
@@ -270,6 +413,14 @@ document.addEventListener('DOMContentLoaded', function () {
       };
     }
 
+    function setExpandedRect(card) {
+      var target = finalRect();
+      card.style.top = target.top + 'px';
+      card.style.left = target.left + 'px';
+      card.style.width = target.width + 'px';
+      card.style.height = target.height + 'px';
+    }
+
     // Two panes per card, swapped by the toggle: "Notes" and "Case Studies".
     // Each has its own text and its own image treatment; the data-* attributes
     // are per card, so every card can carry different content for each side.
@@ -387,8 +538,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var placeholder = document.createElement('div');
       placeholder.className = 'term-placeholder';
-      placeholder.style.width = cardRect.width + 'px';
-      placeholder.style.height = cardRect.height + 'px';
       card.parentNode.insertBefore(placeholder, card);
       card._placeholder = placeholder;
 
@@ -407,11 +556,7 @@ document.addEventListener('DOMContentLoaded', function () {
       openCard = card;
 
       requestAnimationFrame(function () {
-        var target = finalRect();
-        card.style.top = target.top + 'px';
-        card.style.left = target.left + 'px';
-        card.style.width = target.width + 'px';
-        card.style.height = target.height + 'px';
+        setExpandedRect(card);
       });
     }
 
@@ -439,6 +584,12 @@ document.addEventListener('DOMContentLoaded', function () {
         openCard = null;
       }, 1150);
     }
+
+    window.addEventListener('resize', function () {
+      if (openCard && !openCard.classList.contains('is-closing')) {
+        setExpandedRect(openCard);
+      }
+    });
 
     // Every card opens the popup. There is only one card variant now —
     // `.term.box`. The old `.term.page` variant was a link that navigated
@@ -485,6 +636,15 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
+    var requestedTermId = new URLSearchParams(window.location.search).get('term');
+    if (requestedTermId) {
+      var requestedCard = Array.prototype.filter.call(
+        document.querySelectorAll('.term.box'),
+        function (card) { return card.getAttribute('data-id') === requestedTermId; }
+      )[0];
+      if (requestedCard) expand(requestedCard);
+    }
+
     backdrop.addEventListener('click', function () {
       if (openCard) collapse(openCard);
     });
@@ -500,6 +660,61 @@ document.addEventListener('DOMContentLoaded', function () {
     var grid = document.getElementById('term-grid');
     var sidebar = document.querySelector('.sidebar');
     if (!grid || !sidebar) return; // this page has no sidebar
+
+    var filtersToggle = document.querySelector('.filters-toggle');
+    var filtersBackdrop = document.querySelector('.filters-backdrop');
+    var filtersQuery = window.matchMedia('(max-width: 900px)');
+
+    function closeFilters(restoreFocus) {
+      if (!sidebar.classList.contains('is-open')) return;
+      sidebar.classList.remove('is-open');
+      document.documentElement.classList.remove('filters-open');
+      document.body.classList.remove('filters-open');
+      if (filtersBackdrop) filtersBackdrop.hidden = true;
+      if (filtersToggle) {
+        filtersToggle.setAttribute('aria-expanded', 'false');
+        filtersToggle.setAttribute('aria-label', 'Open filters');
+      }
+      sidebar.removeAttribute('role');
+      sidebar.removeAttribute('aria-modal');
+      if (restoreFocus && filtersToggle) filtersToggle.focus();
+    }
+
+    function openFilters() {
+      if (!filtersQuery.matches) return;
+      sidebar.classList.add('is-open');
+      document.documentElement.classList.add('filters-open');
+      document.body.classList.add('filters-open');
+      if (filtersBackdrop) filtersBackdrop.hidden = false;
+      if (filtersToggle) {
+        filtersToggle.setAttribute('aria-expanded', 'true');
+        filtersToggle.setAttribute('aria-label', 'Close filters');
+      }
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+      var firstControl = sidebar.querySelector('button:not([hidden])');
+      if (firstControl) firstControl.focus();
+    }
+
+    if (filtersToggle) {
+      filtersToggle.addEventListener('click', function () {
+        if (sidebar.classList.contains('is-open')) closeFilters(true);
+        else openFilters();
+      });
+    }
+    if (filtersBackdrop) {
+      filtersBackdrop.addEventListener('click', function () {
+        closeFilters(true);
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+        closeFilters(true);
+      }
+    });
+    filtersQuery.addEventListener('change', function (e) {
+      if (!e.matches) closeFilters(false);
+    });
 
     var STORAGE_ORDER = 'term-custom-order';
     var STORAGE_VISITS = 'term-visits';
