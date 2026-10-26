@@ -14,11 +14,14 @@
      The nav below wraps rather than overflowing, which is what keeps this
      100vw honest at every width. */
   .site-header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
     z-index: 100;
     width: 100vw;
   }
+
+  body { padding-top: var(--menu-height); }
 
   .term-search-panel {
     position: absolute;
@@ -125,7 +128,7 @@
        tightening stages above allow, the nav wraps to a second row instead of
        forcing the bar wider than the viewport. */
     flex-wrap: wrap;
-    justify-content: flex-start;
+    justify-content: center;
     row-gap: 0;
     padding-left: calc(var(--menu-search-width) / 2 + 12px);
   }
@@ -274,7 +277,7 @@
     --support-trigger-h: calc(2 * var(--support-trigger-pad) + 1.4 * 17px);
     display: flex;
     align-items: center;
-    margin-left: auto;
+    margin-left: 0;
   }
 
   .dropdown {
@@ -428,7 +431,7 @@
       overflow-y: auto;
       margin-left: 0;
       flex-direction: column;
-      align-items: stretch;
+      align-items: center;
       gap: 4px;
       padding: 8px var(--menu-padding) var(--menu-padding);
       background: var(--menu-bg);
@@ -442,7 +445,7 @@
     .support-toggle {
       width: 100%;
       padding: 14px 16px;
-      justify-content: space-between;
+      justify-content: center;
       border-bottom: 0;
       border-left: 3px solid transparent;
       border-radius: 8px;

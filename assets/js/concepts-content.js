@@ -1,0 +1,109 @@
+(() => {
+  const stacks = document.getElementById("concept-stacks");
+  if (!stacks) return;
+
+  stacks.querySelectorAll(".concept-item[data-label-prefix][data-label-numbers]").forEach((item) => {
+    const prefix = item.getAttribute("data-label-prefix");
+    const numbers = item.getAttribute("data-label-numbers");
+    const labels = item.querySelector(".concept-item-labels");
+    if (!prefix || !numbers || !labels || !item.id) {
+      console.error(`Incomplete labels for concept item ${item.id || "(missing id)"}.`);
+      return;
+    }
+
+    numbers.split(",").forEach((number, index) => {
+      const trimmedNumber = number.trim();
+      if (!/^\d+$/.test(trimmedNumber)) {
+        console.error(`Invalid section number "${trimmedNumber}" for ${item.id}.`);
+        return;
+      }
+
+      const label = document.createElement("p");
+      label.id = `${item.id}-label-${index + 1}`;
+      label.className = "concept-item-label";
+      label.textContent = `${prefix}.${trimmedNumber}`;
+      labels.append(label);
+    });
+  });
+
+  const sectionLinks = [...document.querySelectorAll('.contents-option[href^="#concept-stack-"]')];
+  const sections = sectionLinks
+    .map((link) => {
+      const section = document.getElementById(link.hash.slice(1));
+      if (!section) {
+        console.error(`Missing concept section for ${link.hash}.`);
+        return null;
+      }
+      return { link, section };
+    })
+    .filter(Boolean);
+
+  const updateCurrentSection = () => {
+    if (!sections.length) return;
+
+    const header = document.querySelector(".site-header");
+    const activeLine = (header?.getBoundingClientRect().bottom ?? 0) + 24;
+    let currentSection = sections[0];
+
+    for (const entry of sections) {
+      if (entry.section.getBoundingClientRect().top > activeLine) break;
+      currentSection = entry;
+    }
+
+    for (const entry of sections) {
+      if (entry === currentSection) {
+        entry.link.setAttribute("aria-current", "location");
+      } else {
+        entry.link.removeAttribute("aria-current");
+      }
+    }
+  };
+
+  let sectionUpdateQueued = false;
+  const scheduleSectionUpdate = () => {
+    if (sectionUpdateQueued) return;
+    sectionUpdateQueued = true;
+    requestAnimationFrame(() => {
+      sectionUpdateQueued = false;
+      updateCurrentSection();
+    });
+  };
+
+  window.addEventListener("scroll", scheduleSectionUpdate, { passive: true });
+  window.addEventListener("resize", scheduleSectionUpdate);
+  updateCurrentSection();
+
+  const toggleItem = (header) => {
+    const contentId = header.getAttribute("aria-controls");
+    const content = contentId ? document.getElementById(contentId) : null;
+    if (!content) {
+      console.error(`Missing expanded content for ${header.id}.`);
+      return;
+    }
+
+    const isExpanded = header.getAttribute("aria-expanded") === "true";
+    header.setAttribute("aria-expanded", String(!isExpanded));
+    content.setAttribute("aria-hidden", String(isExpanded));
+    content.inert = isExpanded;
+  };
+
+  stacks.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const header = target.closest(".concept-item-header[aria-controls]");
+    if (header) toggleItem(header);
+  });
+
+  stacks.addEventListener("keydown", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+
+    const header = target.closest(".concept-item-header[aria-controls]");
+    if (!header) return;
+
+    event.preventDefault();
+    toggleItem(header);
+  });
+})();

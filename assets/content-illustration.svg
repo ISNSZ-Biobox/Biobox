@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="title description">
+  <title id="title">Ecosystem illustration</title>
+  <desc id="description">A simple illustration of a sun, hills, plants, and a winding waterway.</desc>
+  <rect width="960" height="420" rx="24" fill="#e8f0e2"/>
+  <circle cx="760" cy="92" r="42" fill="#90b800"/>
+  <path d="M0 240Q185 150 365 236T730 220T960 205V420H0Z" fill="#76c457"/>
+  <path d="M0 300Q210 230 402 294T780 280T960 270V420H0Z" fill="#2a741d"/>
+  <path d="M390 420Q470 335 553 322T710 420Z" fill="#76c9c3"/>
+  <g fill="#2d5a1e">
+    <path d="M168 304v-82h12v82zm6-50c-34-4-42-24-43-42 24 2 39 13 43 31 4-24 19-37 45-40-2 25-17 46-45 51z"/>
+    <path d="M780 304v-98h12v98zm6-58c-35-4-43-25-44-44 25 2 40 14 44 33 4-26 19-39 46-42-2 26-18 47-46 53z"/>
+    <path d="M270 324v-62h10v62zm5-39c-26-3-33-19-34-34 19 2 30 11 34 25 3-20 14-30 34-32-2 20-13 36-34 41z"/>
+    <path d="M650 328v-62h10v62zm5-39c-26-3-33-19-34-34 19 2 30 11 34 25 3-20 14-30 34-32-2 20-13 36-34 41z"/>
+  </g>
+  <path d="M430 370q48-26 95 0m-76 22q40-20 80 0" fill="none" stroke="#e8f0e2" stroke-linecap="round" stroke-width="8" opacity=".8"/>
+</svg>
