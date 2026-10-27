@@ -6,20 +6,20 @@
     const prefix = item.getAttribute("data-label-prefix");
     const numbers = item.getAttribute("data-label-numbers");
     const labels = item.querySelector(".concept-item-labels");
-    if (!prefix || !numbers || !labels || !item.id) {
-      console.error(`Incomplete labels for concept item ${item.id || "(missing id)"}.`);
+    const itemName = item.querySelector(".concept-item-title")?.textContent.trim() || "(untitled)";
+    if (!prefix || !numbers || !labels) {
+      console.error(`Incomplete labels for concept item ${itemName}.`);
       return;
     }
 
-    numbers.split(",").forEach((number, index) => {
+    numbers.split(",").forEach((number) => {
       const trimmedNumber = number.trim();
       if (!/^\d+$/.test(trimmedNumber)) {
-        console.error(`Invalid section number "${trimmedNumber}" for ${item.id}.`);
+        console.error(`Invalid section number "${trimmedNumber}" for ${itemName}.`);
         return;
       }
 
       const label = document.createElement("p");
-      label.id = `${item.id}-label-${index + 1}`;
       label.className = "concept-item-label";
       label.textContent = `${prefix}.${trimmedNumber}`;
       labels.append(label);
@@ -77,7 +77,8 @@
     const contentId = header.getAttribute("aria-controls");
     const content = contentId ? document.getElementById(contentId) : null;
     if (!content) {
-      console.error(`Missing expanded content for ${header.id}.`);
+      const itemName = header.querySelector(".concept-item-title")?.textContent.trim() || "(untitled)";
+      console.error(`Missing expanded content for ${itemName}.`);
       return;
     }
 

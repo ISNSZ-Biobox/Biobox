@@ -1191,6 +1191,11 @@ html.term-open {
   margin: 0 0 14px;
 }
 
+.concept-item-content-body strong,
+.concept-item-content-body b {
+  color: var(--menu-bg);
+}
+
 .concept-item-image {
   display: block;
   width: min(100%, 640px);
