@@ -1,22 +1,4 @@
-// ---------- Part 1: runs IMMEDIATELY, before the rest of the page parses ----------
-// This script must be loaded with a plain, blocking <script src="include.js">
-// in <head> (no defer/async) for this part to work. Setting the theme here,
-// before <body> exists, is what avoids a flash of the wrong colors on load.
-(function () {
-  var saved = null;
-  try {
-    saved = localStorage.getItem('theme');
-  } catch (e) {
-    // Storage can be unavailable (private mode, blocked cookies). Fall back
-    // to the OS preference instead of letting the whole file stop here.
-  }
-  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var theme = saved || (prefersDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
-})();
-
-// ---------- Part 2: waits for the DOM, since it needs elements that
-// haven't been parsed yet when this script first runs in <head> ----------
+// Wait for the DOM so the page placeholders and controls have been parsed.
 document.addEventListener('DOMContentLoaded', function () {
 
   // ---- Fragment loader: fills every [data-include] placeholder ----
@@ -66,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
           // that inject a live-reload snippet into text/html responses (VS Code
           // Live Server does) rewrite a bare fragment and truncate it — Live
           // Server cut menu.inc's predecessor off mid-file and dropped the
-          // theme button — while a non-HTML extension is served byte-for-byte.
+          // controls — while a non-HTML extension is served byte-for-byte.
           wireMenu();
         })
         .catch(function (err) {
@@ -76,14 +58,13 @@ document.addEventListener('DOMContentLoaded', function () {
   })();
 
   // ---- Menu behaviour: collapsed menu, support dropdown, current-page
-  //      underline, theme toggle ----
+  //      underline ----
   // This lives here, in a script every page loads directly, rather than in
   // menu.inc. An inline <script> that arrives as part of an injected fragment
   // is dropped outright whenever inline script execution is disabled (a page
   // CSP without 'unsafe-inline', a script-blocking extension, …). The menu
-  // still renders in that case, but every control in it would be dead: no
-  // dropdown, no underline, and a theme button that paints as a plain green
-  // square because neither icon ever gets the .is-visible class.
+  // still renders in that case, but its controls would be dead: no dropdown,
+  // no underline, and no search.
   //
   // Safe to call more than once — each section bails out once it has wired,
   // and the viewport listener is tracked on window so re-wiring (a fragment
@@ -355,40 +336,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (linkFile === currentFile) a.setAttribute('aria-current', 'page');
     });
 
-    // ---- Theme toggle button ----
-    var toggleBtn = document.getElementById('theme-toggle');
-    if (!toggleBtn || toggleBtn.dataset.wired === 'true') return;
-
-    var sunIcon = toggleBtn.querySelector('[data-icon="sun"]');
-    var moonIcon = toggleBtn.querySelector('[data-icon="moon"]');
-    if (!sunIcon || !moonIcon) {
-      console.error('include.js: #theme-toggle is missing its sun/moon icons');
-      return;
-    }
-
-    toggleBtn.dataset.wired = 'true';
-
-    function syncIcons(theme) {
-      sunIcon.classList.toggle('is-visible', theme === 'light');
-      moonIcon.classList.toggle('is-visible', theme === 'dark');
-      toggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-      toggleBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    }
-
-    // Match the icon to whatever theme Part 1 already applied on load.
-    syncIcons(document.documentElement.getAttribute('data-theme') || 'light');
-
-    toggleBtn.addEventListener('click', function () {
-      var current = document.documentElement.getAttribute('data-theme') || 'light';
-      var next = current === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem('theme', next);
-      } catch (e) {
-        // Remembering the choice is a nicety — the toggle itself still works.
-      }
-      syncIcons(next);
-    });
   }
 
   // Covers pages that inline the menu markup instead of loading a fragment.

@@ -1,29 +1,25 @@
 /* ==========================================================
-   THEME VARIABLES
-   Light values are the defaults on :root; [data-theme="dark"]
-   overrides them. Everything below reads from these rather than
-   hardcoding a color, so the whole site re-themes at once.
+   SITE VARIABLES
    ========================================================== */
 :root {
-  /* ---- light theme (default) ---- */
-  --page-bg: #b3cf48;
-  --body-text: #2d5a1e;     /* dark text — contrasts against the bright page background */
+  --page-bg: #1d3626;
+  --body-text: #faf8f4;
 
-  --menu-bg: #2a741d;
-  --menu-text: #faf8f4;     /* light text — contrasts against the dark menu background */
+  --menu-bg: #76c457;
+  --menu-text: #2d5a1e;
 
-  --term-bg: #2a741d;       /* card fill — dark, contrasts against the bright page */
-  --term-text: #faf8f4;     /* light text — contrasts against the dark card fill */
-  --term-icon-bg: #f7f0e4;  /* light icon — contrasts against the dark card fill */
+  --term-bg: #e0ffd4;
+  --term-text: #2d5a1e;
+  --term-icon-bg: #29741d;
 
   --dropdown-bg: #90b800;
   --dropdown-text: #062402;
-  --term-frame: #90b800;    /* unchanged across themes — not part of the new palette */
+  --term-frame: #90b800;
   --term-modal-image-bg: #f0f2f5;
-  --menu-accent: #90b800;   /* nav underline + search outline — overridden in dark mode */
-  --sidebar-bg: #c8d6bd;    /* gentle leafy green panel */
-  --sidebar-control-bg: #d5dfca; /* soft grass green for sidebar controls and content boxes */
-  --sidebar-selected-text: #ffffff;
+  --menu-accent: #2d5a1e;
+  --sidebar-bg: #24402c;
+  --sidebar-control-bg: #16281c;
+  --sidebar-selected-text: #2d5a1e;
 
   /* ---- term / card sizing ---- */
   --term-width: clamp(200px, 22vw, 320px);
@@ -43,23 +39,6 @@
   --expand-image-top: clamp(64px, 6.5vw, 82px);
   --expand-image-height: clamp(150px, 18vw, 220px);
   --expand-toggle-height: clamp(30px, 2.5vw, 32px);
-}
-
-:root[data-theme="dark"] {
-  --page-bg: #1d3626;
-  --body-text: #faf8f4;     /* light text — contrasts against the dark page background */
-
-  --menu-bg: #76c457;
-  --menu-text: #2d5a1e;     /* dark text — contrasts against the bright menu background */
-
-  --term-bg: #e0ffd4;       /* card fill — light, contrasts against the dark page */
-  --term-text: #2d5a1e;     /* dark text — contrasts against the light card fill */
-  --term-icon-bg: #29741d;  /* dark icon — contrasts against the light card fill */
-
-  --menu-accent: #2d5a1e;   /* dark green, per your request — same dark green already used elsewhere in the palette */
-  --sidebar-bg: #24402c;    /* lighter than --page-bg, so the sidebar still reads as its own panel in dark mode */
-  --sidebar-control-bg: #16281c;
-  --sidebar-selected-text: #2d5a1e;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -493,9 +472,6 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   margin: 12px auto;
   font-size: 1.4em;
 }
-:root:not([data-theme="dark"]) .term-expanded-body strong,
-:root:not([data-theme="dark"]) .term-expanded-body b { color: #9affdb; }
-
 /* ---------- Notes / Case Studies toggle ----------
    One long rounded rectangle split into two halves, sitting between the
    image and the body text. Both halves are buttons so each is separately

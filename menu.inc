@@ -2,8 +2,8 @@
      Named menu.html for easy opening/editing. One known risk with that: some
      dev servers (VS Code Live Server among them) inject a live-reload snippet
      into text/html responses, which has been seen to truncate a bare .html
-     fragment mid-file — it previously cut off the theme toggle button at the
-     end of this one. If the toggle ever silently stops rendering again,
+     fragment mid-file — it previously cut off menu controls at the
+     end of this one. If menu controls ever stop rendering again,
      renaming this file (and its one data-include reference on each page) to
      menu.inc serves it byte-for-byte instead, since non-HTML extensions
      aren't rewritten the same way. -->
@@ -51,14 +51,9 @@
     border-radius: 10px;
     cursor: pointer;
   }
-  :root:not([data-theme="dark"]) .term-search-option:hover,
-  :root:not([data-theme="dark"]) .term-search-option:focus-visible,
-  :root:not([data-theme="dark"]) .term-search-option[aria-selected="true"] {
-    background: rgba(0, 0, 0, 0.08);
-  }
-  :root[data-theme="dark"] .term-search-option:hover,
-  :root[data-theme="dark"] .term-search-option:focus-visible,
-  :root[data-theme="dark"] .term-search-option[aria-selected="true"] {
+  .term-search-option:hover,
+  .term-search-option:focus-visible,
+  .term-search-option[aria-selected="true"] {
     background: rgba(255, 255, 255, 0.14);
   }
 
@@ -106,7 +101,7 @@
     border-radius: 10px;
     cursor: pointer;
     /* Buttons and inputs do not inherit the page font by default — without
-       this the theme button renders in Arial while everything around it is
+       this the menu button renders in Arial while everything around it is
        Nunito. */
     font: inherit;
     flex-shrink: 0;
@@ -175,13 +170,12 @@
     align-items: center;
     min-width: 0;
     margin: 0;
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--menu-accent);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
     transform: translate(-50%, -50%);
   }
   .search:focus-within { border-color: var(--menu-accent); }
-  :root[data-theme="dark"] .search { border-color: var(--menu-accent); }
 
   .search input {
     width: 100%;
@@ -196,7 +190,7 @@
     outline: 0;
   }
   .search input::placeholder { color: rgba(255, 255, 255, 0.7); }
-  :root[data-theme="dark"] .search input::placeholder {
+  .search input::placeholder {
     color: var(--menu-text);
     opacity: 0.7;
   }
@@ -288,7 +282,7 @@
        the Support button (47px) inside an 80px bar — so the panel opened 17px
        up inside the bar and overlapped it. The offset below moves the panel
        down to the bar's bottom edge and then past it, and is written from the
-       same --menu-height the bar and the theme button already use.
+       same --menu-height as the bar.
 
        The 100% is the .support box height; the bracketed term spans from the
        trigger's bottom to the bar's bottom, then 4px of gap clears the bar. */
@@ -338,68 +332,10 @@
     .support-toggle svg { transition: none; }
   }
 
-  /* ---------- Theme toggle ----------
-     One button, two layouts. Whichever icons are stacked inside it are
-     independently positioned — the one with .is-visible sits at
-     translateY(0), the other is parked at translateY(100%) and clipped by
-     overflow:hidden, so each click slides one out and the other in.
-
-     Wide layout: position:fixed at the top right of the screen, tucked just
-     under the bar, so it stays on screen while the page scrolls, wherever it
-     sits in the DOM. It tracks the viewport's right edge with 100% instead
-     of 100vw, so a visible scrollbar can never push it partly off screen.
-     Narrow layout: the media query below switches it to a normal, full-width
-     row at the bottom of the collapsed menu. */
-  .theme-toggle {
-    position: fixed;
-    top: calc(var(--menu-height) + 16px);
-    right: max(var(--menu-padding), calc(100% - 100vw + var(--menu-padding)));
-    left: auto; /* explicit, so nothing can push this to the left edge */
-    z-index: 60;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    margin: 0;
-    overflow: hidden;
-    border-radius: 14px;
-    border: 2px solid var(--term-frame);
-    background: var(--menu-bg);
-    color: var(--menu-text);
-    cursor: pointer;
-    /* Buttons do not inherit the page font by default — without this the
-       theme button falls back to the UA default (Arial) while every other
-       control around it is Nunito. */
-    font: inherit;
-    transition: background-color 0.4s ease, color 0.4s ease;
-  }
-  .theme-toggle:hover { border-color: #ffffff; }
-  .theme-toggle:focus-visible {
-    outline: 2px solid var(--term-frame);
-    outline-offset: 2px;
-  }
-
-  .theme-toggle-icon {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: translateY(100%);
-    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  .theme-toggle-icon.is-visible { transform: translateY(0); }
-  .theme-toggle-icon svg { width: 22px; height: 22px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .theme-toggle-icon { transition: none; }
-  }
-
   /* ---------- Narrow layout: the nav folds into a dropdown ----------
      The bar keeps its full-bleed width and just shrinks (shorter height,
      smaller logo, tighter padding), the links, support submenu, search and
-     theme toggle move into one panel that drops down under the bar, and the
-     theme toggle becomes the last row of that panel (reached by include.js
-     toggling .is-open on #main-nav). */
+     support dropdown move into one panel that drops down under the bar. */
   @media (max-width: 1100px) {
     :root { --menu-height: 64px; }
 
@@ -481,23 +417,6 @@
     }
     .search input { width: 100%; }
 
-    /* Bottom row of the collapsed menu: normal flow, full width.
-       position must stay `relative`, not `static`. The icon wrappers inside
-       are absolutely positioned, so this button has to keep establishing an
-       abs-pos containing block — otherwise they resolve against the nearest
-       positioned ancestor, which is the position:fixed .main-nav panel, and
-       the icon lands centred in the dropdown instead of inside the button.
-       The viewport offsets are reset so relative positioning doesn't move it. */
-    .theme-toggle {
-      position: relative;
-      top: auto;
-      right: auto;
-      left: auto;
-      width: 100%;
-      height: 48px;
-      margin-top: 12px;
-      border-radius: 10px;
-    }
   }
 
   @media (max-width: 900px) {
@@ -565,29 +484,14 @@
         </button>
       </form>
 
-      <!-- Sits inside the nav so it can be the bottom row of the collapsed
-           menu; in the wide layout CSS pins it to the viewport instead. -->
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
-        <span class="theme-toggle-icon is-visible" data-icon="sun">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5"/>
-            <path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>
-          </svg>
-        </span>
-        <span class="theme-toggle-icon" data-icon="moon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>
-          </svg>
-        </span>
-      </button>
     </nav>
   </div>
   <div class="term-search-panel" id="term-search-options" role="listbox"
        aria-label="Search term suggestions" hidden></div>
 </header>
 
-<!-- The behaviour for the collapsed menu, the Support dropdown and the theme
-     toggle is wired up by include.js, not by an inline script here. An inline
+<!-- The behaviour for the collapsed menu and Support dropdown is wired up by
+     include.js, not by an inline script here. An inline
      script that arrives inside this injected fragment is dropped whenever
      inline script execution is blocked (page CSP without 'unsafe-inline', a
      script-blocking extension, …) and by dev servers that rewrite text/html

@@ -21,9 +21,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page title</title>
 
-  <!-- Must be a plain, blocking script tag (no defer/async) placed
-       here in <head> — this is what lets include.js set the theme
-       before the page paints, avoiding a flash of the wrong colors. -->
+  <!-- Load the shared menu and its behavior before DOMContentLoaded. -->
   <script src="../include.js"></script>
 
   <link rel="stylesheet" href="../styles.css">
