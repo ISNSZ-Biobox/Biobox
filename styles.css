@@ -1137,6 +1137,13 @@ html.term-open {
   text-align: center;
 }
 
+.concept-item-hl-label {
+  color: #5f4300;
+  background: #e8b84a;
+  border-color: #c99624;
+  box-shadow: 0 2px 8px rgba(201, 150, 36, 0.28);
+}
+
 .concept-item-content {
   display: grid;
   grid-template-rows: 0fr;

@@ -24,6 +24,13 @@
       label.textContent = `${prefix}.${trimmedNumber}`;
       labels.append(label);
     });
+
+    if (item.classList.contains("hl")) {
+      const hlLabel = document.createElement("p");
+      hlLabel.className = "concept-item-label concept-item-hl-label";
+      hlLabel.textContent = "HL";
+      labels.append(hlLabel);
+    }
   });
 
   const sectionLinks = [...document.querySelectorAll('.contents-option[href^="#concept-stack-"]')];
