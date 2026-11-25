@@ -1057,6 +1057,7 @@ html.term-open {
   gap: 2px;
   margin: 0;
   padding: 0 0 0 12px;
+  font-size: 16.8px;
   list-style: none;
 }
 
@@ -1065,7 +1066,6 @@ html.term-open {
   padding: 5px 8px;
   color: var(--body-text);
   border-radius: 8px;
-  font-size: 14px;
   text-decoration: none;
 }
 
