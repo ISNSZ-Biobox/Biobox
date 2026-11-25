@@ -77,10 +77,13 @@
     justify-content: center;
     width: 180px;
     height: 64px;
-    border: 2px dashed rgba(255, 255, 255, 0.5);
-    color: var(--menu-text);
     text-decoration: none;
     flex-shrink: 0;
+  }
+  .logo img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   /* ---------- Collapsed-menu button ----------
@@ -431,7 +434,9 @@
 
 <header class="site-header">
   <div class="menu-bar">
-    <a class="logo" href="__BASE__pages/index.html" aria-label="Home">Logo</a>
+    <a class="logo" href="__BASE__pages/index.html" aria-label="Home">
+      <img src="__BASE__assets/logo.png" alt="Biobox" width="880" height="180">
+    </a>
 
     <!-- Collapsed-menu button: only rendered by CSS in the narrow layout -->
     <button class="menu-toggle" type="button"

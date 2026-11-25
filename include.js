@@ -368,14 +368,23 @@ document.addEventListener('DOMContentLoaded', function () {
       card.style.height = target.height + 'px';
     }
 
-    // Two panes per card, swapped by the toggle: "Notes" and "Case Studies".
-    // Each has its own text and its own image treatment; the data-* attributes
-    // are per card, so every card can carry different content for each side.
-    // A card that only supplies Notes falls back to the shared placeholder,
-    // which is what the original single-content cards did.
+    // Cards can show Notes and Case Studies panes, each with its own text and
+    // image. A page can opt out of Case Studies for its term grid.
     var PANES = [
-      { key: 'notes', label: 'Notes', contentAttr: 'data-content', imageAttr: 'data-image' },
-      { key: 'case', label: 'Case Studies', contentAttr: 'data-case-content', imageAttr: 'data-case-image' }
+      {
+        key: 'notes',
+        label: 'Notes',
+        contentAttr: 'data-content',
+        imageAttr: 'data-image',
+        imageContentAttr: 'data-image-content'
+      },
+      {
+        key: 'case',
+        label: 'Case Studies',
+        contentAttr: 'data-case-content',
+        imageAttr: 'data-case-image',
+        imageContentAttr: 'data-case-image-content'
+      }
     ];
 
     function paneContent(card, pane) {
@@ -388,14 +397,15 @@ document.addEventListener('DOMContentLoaded', function () {
         : '<p>No case study has been added for this term yet.</p>';
     }
 
-    // The image is a plain block today; when a card supplies an image it is
-    // set as a background so it can be swapped without an <img> element and
-    // without layout shift.
     function paneImage(card, pane) {
       return card.getAttribute(pane.imageAttr) || '';
     }
 
-    function ensureExpandedContent(card) {
+    function paneImageContent(card, pane) {
+      return card.getAttribute(pane.imageContentAttr) || '';
+    }
+
+    function ensureExpandedContent(card, grid) {
       if (card.querySelector('.term-expanded-body')) return;
 
       var closeBtn = document.createElement('button');
@@ -417,52 +427,60 @@ document.addEventListener('DOMContentLoaded', function () {
       var content = document.createElement('div');
       content.className = 'term-expanded-content';
 
-      // ---- The Notes / Case Studies toggle ----
-      // role="group" with two aria-pressed buttons rather than a tablist:
-      // these are two independent pressed states, not tabs controlling
-      // separate panels, and this keeps them reachable by Tab and by Enter
-      // or Space without arrow-key handling.
-      var switchEl = document.createElement('div');
-      switchEl.className = 'term-switch';
-      switchEl.setAttribute('role', 'group');
-      switchEl.setAttribute('aria-label', 'Notes or Case Studies');
+      var panes = grid && grid.getAttribute('data-case-studies') === 'false'
+        ? PANES.filter(function (pane) { return pane.key !== 'case'; })
+        : PANES;
+      var switchEl = null;
+      var options = [];
 
-      var options = PANES.map(function (pane) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'term-switch-option';
-        btn.setAttribute('data-pane', pane.key);
-        btn.setAttribute('aria-pressed', 'false');
-        btn.textContent = pane.label;
-        btn.addEventListener('click', function (e) {
-          // The card itself is clickable and expands on click; without this
-          // the toggle would re-trigger that on the way up.
-          e.stopPropagation();
-          selectPane(card, pane.key);
+      if (panes.length > 1) {
+        // Keep the pane selector a group of independent pressed-state buttons
+        // rather than a tablist, so each remains reachable with Tab.
+        switchEl = document.createElement('div');
+        switchEl.className = 'term-switch';
+        switchEl.setAttribute('role', 'group');
+        switchEl.setAttribute('aria-label', 'Notes or Case Studies');
+
+        options = panes.map(function (pane) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'term-switch-option';
+          btn.setAttribute('data-pane', pane.key);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = pane.label;
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectPane(card, pane.key);
+          });
+          switchEl.appendChild(btn);
+          return btn;
         });
-        switchEl.appendChild(btn);
-        return btn;
-      });
+      }
 
       function selectPane(target, key) {
-        PANES.forEach(function (pane, i) {
-          var selected = pane.key === key;
-          options[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
-        });
-        var pane = PANES.filter(function (p) { return p.key === key; })[0] || PANES[0];
+        if (switchEl) {
+          panes.forEach(function (pane, i) {
+            var selected = pane.key === key;
+            options[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
+          });
+        }
+        var pane = panes.filter(function (p) { return p.key === key; })[0] || panes[0];
         body.innerHTML = paneContent(card, pane);
         var img = paneImage(card, pane);
+        var imageContent = paneImageContent(card, pane);
+        image.innerHTML = imageContent;
         image.style.backgroundImage = img ? 'url("' + img.replace(/"/g, '\\"') + '")' : '';
         image.classList.toggle('has-image', !!img);
+        image.classList.toggle('has-content', !!imageContent);
         // Remember the choice so reopening a card returns to the last side.
-        card.setAttribute('data-active-pane', key);
+        card.setAttribute('data-active-pane', pane.key);
       }
 
       card._selectPane = selectPane;
 
       card.appendChild(closeBtn);
       content.appendChild(image);
-      content.appendChild(switchEl);
+      if (switchEl) content.appendChild(switchEl);
       content.appendChild(body);
       card.appendChild(content);
 
@@ -477,6 +495,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function expand(card) {
       if (openCard) return;
       clearTimeout(cleanupTimer);
+      var grid = card.closest('.term-grid');
 
       // ---- Visit tracking (for the sidebar's "Visits" sort) ----
       if (window.TermSidebar) window.TermSidebar.recordVisit(card);
@@ -494,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function () {
       card.style.height = cardRect.height + 'px';
       document.body.appendChild(card);
 
-      ensureExpandedContent(card);
+      ensureExpandedContent(card, grid);
       syncCardTools(card);
 
       card.classList.add('is-expanded');

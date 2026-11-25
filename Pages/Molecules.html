@@ -6,6 +6,7 @@
   <title>Molecules</title>
 
   <script src="../include.js"></script>
+  <script src="../assets/js/molecules.js"></script>
 
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../layout.css">
@@ -15,10 +16,150 @@
   <!-- include.js fills this with menu.inc once the DOM is ready -->
   <div data-include="menu.inc"></div>
 
-  <main>
-    <h1>Molecules</h1>
-    <p>Content for the Molecules page goes here.</p>
+  <main class="all-layout">
+    <button type="button" class="filters-toggle" aria-expanded="false"
+            aria-controls="molecule-filters" aria-label="Open filters">
+      Filters
+    </button>
+    <div class="filters-backdrop" hidden aria-hidden="true"></div>
+    <aside class="molecules-sidebar" id="molecule-filters" aria-label="Molecule type filters">
+      <section class="sidebar-section">
+        <p class="sidebar-eyebrow">Molecule type</p>
+        <div class="sidebar-bottom">
+          <div class="sidebar-switch-row">
+            <span class="sidebar-switch-row-label">Carbohydrates</span>
+            <button type="button" class="sidebar-switch" role="switch" aria-checked="true"
+                    data-molecule-filter="carbohydrate" aria-label="Show carbohydrate cards">
+              <span class="sidebar-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="sidebar-switch-row">
+            <span class="sidebar-switch-row-label">Lipids</span>
+            <button type="button" class="sidebar-switch" role="switch" aria-checked="true"
+                    data-molecule-filter="lipid" aria-label="Show lipid cards">
+              <span class="sidebar-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="sidebar-switch-row">
+            <span class="sidebar-switch-row-label">Nucleic Acids</span>
+            <button type="button" class="sidebar-switch" role="switch" aria-checked="true"
+                    data-molecule-filter="nucleic-acid" aria-label="Show nucleic acid cards">
+              <span class="sidebar-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="sidebar-switch-row">
+            <span class="sidebar-switch-row-label">Amino Acids</span>
+            <button type="button" class="sidebar-switch" role="switch" aria-checked="true"
+                    data-molecule-filter="amino-acid" aria-label="Show amino acid cards">
+              <span class="sidebar-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="sidebar-switch-row">
+            <span class="sidebar-switch-row-label">Proteins</span>
+            <button type="button" class="sidebar-switch" role="switch" aria-checked="true"
+                    data-molecule-filter="protein" aria-label="Show protein cards">
+              <span class="sidebar-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="sidebar-switch-row">
+            <span class="sidebar-switch-row-label">Inorganic</span>
+            <button type="button" class="sidebar-switch" role="switch" aria-checked="true"
+                    data-molecule-filter="inorganic" aria-label="Show inorganic molecule cards">
+              <span class="sidebar-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="page-grid">
+      <div class="term-grid" id="term-grid">
+        <div class="term box" data-id="molecule-carbohydrates" data-title="Carbohydrates"
+             data-molecule-type="carbohydrate"
+             data-content="
+               <p><strong>Definition:</strong> organic molecules made from carbon, hydrogen, and oxygen, often with a hydrogen-to-oxygen ratio close to 2:1.</p>
+               <br>
+               <p><strong>Building blocks:</strong> monosaccharides such as glucose.</p>
+               <p>Monosaccharides join by condensation reactions to form disaccharides and polysaccharides through glycosidic bonds.</p>
+               <br>
+               <p><strong>Functions:</strong> provide and store energy, and provide structural support. Examples include glucose, starch, glycogen, and cellulose.</p>
+             ">
+          <div class="term-icon"></div>
+          <span class="term-text">Carbohydrates</span>
+        </div>
+        <div class="term box" data-id="molecule-lipids" data-title="Lipids"
+             data-molecule-type="lipid"
+             data-content="
+               <p><strong>Definition:</strong> a diverse group of mostly hydrophobic organic molecules that are insoluble in water.</p>
+               <br>
+               <p><strong>Triglycerides</strong> consist of glycerol joined to three fatty acids. They are used for long-term energy storage, insulation, and protection.</p>
+               <p><strong>Phospholipids</strong> have a hydrophilic phosphate head and hydrophobic fatty acid tails. They form the bilayers of cell membranes.</p>
+               <p>Other lipids include steroids, such as cholesterol, which is part of animal cell membranes and a precursor to some hormones.</p>
+             ">
+          <div class="term-icon"></div>
+          <span class="term-text">Lipids</span>
+        </div>
+        <div class="term box" data-id="molecule-nucleic-acids" data-title="Nucleic Acids"
+             data-molecule-type="nucleic-acid"
+             data-content="
+               <p><strong>Definition:</strong> polymers of nucleotide monomers that store, transmit, and help express genetic information.</p>
+               <br>
+               <p>Each nucleotide contains a pentose sugar, a phosphate group, and a nitrogenous base.</p>
+               <p><strong>DNA</strong> stores hereditary information, usually as a double strand. <strong>RNA</strong> helps use that information to make proteins and is usually single-stranded.</p>
+               <p>Nucleotides are joined by phosphodiester bonds to form a sugar-phosphate backbone.</p>
+             ">
+          <div class="term-icon"></div>
+          <span class="term-text">Nucleic Acids</span>
+        </div>
+        <div class="term box" data-id="molecule-amino-acids" data-title="Amino Acids"
+             data-molecule-type="amino-acid"
+             data-content="
+               <p><strong>Definition:</strong> organic molecules that serve as the monomers of proteins.</p>
+               <br>
+               <p>A typical amino acid has a central carbon bonded to an amino group, a carboxyl group, a hydrogen atom, and a variable side chain called an <strong>R group</strong>.</p>
+               <p>The R group determines each amino acid's properties. Amino acids join by peptide bonds in condensation reactions.</p>
+             ">
+          <div class="term-icon"></div>
+          <span class="term-text">Amino Acids</span>
+        </div>
+        <div class="term box" data-id="molecule-proteins" data-title="Proteins"
+             data-molecule-type="protein"
+             data-content="
+               <p><strong>Definition:</strong> polymers made from amino acids linked by peptide bonds.</p>
+               <br>
+               <p>A protein's amino acid sequence is its <strong>primary structure</strong>. Folding creates secondary, tertiary, and sometimes quaternary structure.</p>
+               <p>Protein shape is closely related to function. Proteins act as enzymes, transport molecules, receptors, antibodies, and structural components.</p>
+             ">
+          <div class="term-icon"></div>
+          <span class="term-text">Proteins</span>
+        </div>
+        <div class="term box" data-id="molecule-sucrose" data-title="Sucrose"
+             data-molecule-type="carbohydrate"
+             data-content="
+               <p><strong>Definition:</strong> a disaccharide made of one glucose molecule and one fructose molecule.</p>
+               <br>
+               <p>The two monosaccharides are joined by a glycosidic bond in a condensation reaction. Sucrose is commonly known as table sugar and is transported in many plants.</p>
+               <p>Sucrose is a non-reducing sugar because both anomeric carbons are involved in its glycosidic bond.</p>
+             ">
+          <div class="term-icon"></div>
+          <span class="term-text">Sucrose</span>
+        </div>
+        <div class="term box" data-id="molecule-glucose" data-title="Glucose"
+             data-molecule-type="carbohydrate"
+             data-content="
+               <p><strong>Definition:</strong> a six-carbon monosaccharide with the molecular formula C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>.</p>
+               <br>
+               <p>Glucose is a key substrate in cellular respiration and is produced during photosynthesis. It can be stored as starch in plants or glycogen in animals.</p>
+               <p>In aqueous solution, glucose is found mainly in ring forms that can exist as alpha and beta isomers.</p>
+             ">
+          <div class="term-icon"></div>
+          <span class="term-text">Glucose</span>
+        </div>
+      </div>
+    </div>
   </main>
+
+  <div class="backdrop" id="backdrop"></div>
 
 </body>
 </html>

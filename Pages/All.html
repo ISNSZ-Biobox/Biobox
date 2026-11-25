@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../layout.css">
 </head>
-<body>
+<body class="all-page">
 
   <!-- include.js fills this with menu.inc once the DOM is ready. The .inc
        extension matters: menu.html no longer exists, and an include that
@@ -229,8 +229,9 @@
 
       <!-- ---------- Card grid ---------- -->
       <div class="page-grid">
-        <div class="term-grid" id="term-grid">
+        <div class="term-grid" id="term-grid" data-case-studies="false">
         <div class="term box" data-id="term-1" data-unit="1" data-title="Biodiversity"
+            data-image="../Unit_1_Flashcards/Biodiversity.png"
             data-content="
               <p><strong>Definition:</strong> the total variety of life in an environment</p>
               <br>
@@ -258,6 +259,7 @@
           <span class="term-text">Biodiversity</span>
         </div>
         <div class="term box" data-id="term-2" data-unit="1" data-title="Extinction"
+             data-image="../Unit_1_Flashcards/Extinction.png"
              data-content="
                 <p><strong>Definition:</strong> the loss of all members of a species on Earth</p>
                 <br>
@@ -299,6 +301,7 @@
           <span class="term-text">Extinction</span>
         </div>
         <div class="term box" data-id="term-3" data-unit="1" data-title="Extirpation"
+             data-image="../Unit_1_Flashcards/Extirpation.png"
              data-content="
               <p><strong>Definition:</strong> the disappearance of a local population of a species</p>
               <br>
@@ -317,6 +320,7 @@
           <span class="term-text">Extirpation</span>
         </div>
         <div class="term box" data-id="term-4" data-unit="1" data-title="Ecosystem &amp; Stability"
+            data-image="../Unit_1_Flashcards/Ecosystem&amp;Stability.png"
             data-content="
               <p><strong>Definition:</strong> the sum of the interactions between biotic and abiotic factors in an environment</p>
               <br>
@@ -343,6 +347,7 @@
           <span class="term-text">Ecosystem &amp; Stability</span>
         </div>
         <div class="term box" data-id="term-5" data-unit="1" data-title="Resistance &amp; Resilience"
+              data-image="../Unit_1_Flashcards/ResistanceResilience.png"
               data-content="
                 <p>Definitions</p>
                 <p><strong>Disturbance:</strong> a pressure that changes the environment and its conditions</p>
@@ -360,6 +365,7 @@
           <span class="term-text">Resistance &amp; Resilience</span>
         </div>
         <div class="term box" data-id="term-7" data-unit="1" data-title="Invasive Species"
+             data-image="../Unit_1_Flashcards/InvasiveSpecies.png"
              data-content="
                 <p><strong>Definition:</strong> a species that arrive in a new environment and outcompetes native species.</p>
                 <br>
@@ -379,6 +385,7 @@
           <span class="term-text">Invasive Species</span>
         </div>
         <div class="term box" data-id="term-8" data-unit="1" data-title="Niche"
+             data-image="../Unit_1_Flashcards/Niche.png"
              data-content="
                 <p><strong>Definition:</strong> a specific role in an ecosystem occupied by an organism.</p>
                 <p>Each niche is characterized by all the interactions an organism has with the biotic and abiotic factors in its environment.</p>
@@ -394,6 +401,7 @@
           <span class="term-text">Niche</span>
         </div>
         <div class="term box" data-id="term-9" data-unit="1" data-title="Conservation"
+             data-image="../Unit_1_Flashcards/Conservation.png"
              data-content="
                 <p><strong>Definition:</strong> the protection and management of biodiversity to prevent extinction, maintain genetic diversity, and ensure the sustainability of ecosystems.</p>
                 <br>
@@ -416,25 +424,9 @@
           <div class="term-icon"></div>
           <span class="term-text">Conservation</span>
         </div>
-        <div class="term box" data-id="term-10" data-unit="1" data-title="In-situ Conservation"
-             data-content="<p>Placeholder description for In-situ Conservation.</p>"
-             data-case-content="<p>Case study for In-situ Conservation: a short account of how this idea is applied in practice.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">In-situ Conservation</span>
-        </div>
-        <div class="term box" data-id="term-11" data-unit="1" data-title="Ex-situ Conservation"
-             data-content="<p>Placeholder description for Ex-situ Conservation.</p>"
-             data-case-content="<p>Case study for Ex-situ Conservation: a short account of how this idea is applied in practice.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Ex-situ Conservation</span>
-        </div>
-        <div class="term box" data-id="term-12" data-unit="1" data-title="Systems"
-             data-content="<p>Placeholder description for Systems.</p>"
-             data-case-content="<p>Case study for Systems: a short account of how this idea is applied in practice.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Systems</span>
-        </div>
+        
         <div class="term box" data-id="term-13" data-unit="1" data-title="Keystone Species"
+             data-image="../Unit_1_Flashcards/Keystone%20Species.png"
              data-content="
                 <p><strong>Definition:</strong> a species that occupies an important niche in an ecosystem</p>
                 <br>
@@ -462,6 +454,7 @@
           <span class="term-text">Keystone Species</span>
         </div>
         <div class="term box" data-id="term-14" data-unit="1" data-title="Sustainability"
+             data-image="../Unit_1_Flashcards/Sustainability.png"
              data-content="
               <p><strong>Sustainability:</strong> the ability for ecosystems to remain balanced over time.</p>
               <p><strong>Sustainability Yield:</strong> the highest rate at which a resource can be used without reducing its supply.</p>
@@ -477,12 +470,14 @@
           <span class="term-text">Sustainability</span>
         </div>
         <div class="term box" data-id="term-15" data-unit="1" data-title="Mesocosms"
+             data-image="../Unit_1_Flashcards/Mesocosms.png"
              data-content="<p>Placeholder description for Mesocosms.</p>"
              data-case-content="<p>Case study for Mesocosms: a short account of how this idea is applied in practice.</p>">
           <div class="term-icon"></div>
           <span class="term-text">Mesocosms</span>
         </div>
         <div class="term box" data-id="term-16" data-unit="1" data-title="Eutrophication"
+             data-image="../Unit_1_Flashcards/Eutrophication.png"
              data-content="
                 <p><strong>Oligotrophic:</strong> of a body of water containing low plant nutrients and an abundance of oxygen.</p>
                 <p><strong>Eutrophic:</strong> of a body of water enriched with plant nutrients and results in eutrophication.</p>
@@ -505,6 +500,7 @@
           <span class="term-text">Eutrophication</span>
         </div>
         <div class="term box" data-id="term-17" data-unit="1" data-title="Biomagnification"
+             data-image="../Unit_1_Flashcards/Biomagnification.png"
              data-content="
                 <p><strong>Definition:</strong> the accumulation of chemicals in the tissue of living organisms with increasing concentrations at higher trophic levels.</p>
                 <br>
@@ -527,6 +523,7 @@
           <span class="term-text">Biomagnification</span>
         </div>
         <div class="term box" data-id="term-18" data-unit="1" data-title="Bioaccumulation"
+             data-image="../Unit_1_Flashcards/Bioaccumulation.png"
              data-content="
                 <p><strong>Definition:</strong> the accumulation of chemicals in the tissue of an organism throughout its lifespan.</p>
                 <br>
@@ -545,6 +542,7 @@
           <span class="term-text">Bioaccumulation</span>
         </div>
         <div class="term box" data-id="term-19" data-unit="1" data-title="Rewilding"
+             data-image="../Unit_1_Flashcards/Rewilding.png"
              data-content="
                 <p><strong>Definition:</strong> a conservation approach restoring biodiversity by introducing a species into the ecosystem.</p>
                 <p><strong>Type: in-situ</strong></p>
@@ -560,6 +558,7 @@
           <span class="term-text">Rewilding</span>
         </div>
         <div class="term box" data-id="term-20" data-unit="1" data-title="Richness &amp; Evenness"
+             data-image="../Unit_1_Flashcards/RichnessEvenness.png"
              data-content="
                 <p><strong>Richness:</strong> the number of species in an ecosystem</p>
                 <p><strong>Evenness:</strong> the relative abundance of each species in an ecosystem</p>
@@ -578,6 +577,7 @@
           <span class="term-text">Richness &amp; Evenness</span>
         </div>
         <div class="term box" data-id="term-21" data-unit="1" data-title="Quadrat Sampling"
+             data-image="../Unit_1_Flashcards/QuadratSampling.png"
              data-content="
                 <p>Used to sample <strong>sessile</strong> organisms (those that are immobile).</p>
                 <br>
@@ -595,11 +595,7 @@
           <span class="term-text">Quadrat Sampling</span>
         </div>
         <div class="term box" data-id="term-22" data-unit="1" data-title="Simpson’s Reciprocal Index"
-             data-content="
-                <p><strong>Definition:</strong> a measure of biodiversity that takes into account both richness and evenness.</p>
-                <p>Higher values indicate higher biodiversity.</p>
-                <br>
-                <p><strong>Formula:</strong></p>
+             data-image-content="
                 <math class='term-equation' display='block' aria-label='One over D equals N times the quantity N minus one, divided by the sum of n times the quantity n minus one'>
                   <mrow>
                     <mfrac>
@@ -628,6 +624,11 @@
                     </mfrac>
                   </mrow>
                 </math>
+             "
+             data-content="
+                <p><strong>Definition:</strong> a measure of biodiversity that takes into account both richness and evenness.</p>
+                <p>Higher values indicate higher biodiversity.</p>
+                <br>
                 <ul>
                   <li>1/D = Simpson’s Reciprocal Index</li>
                   <li>n = total number of organisms of a particular species</li>
@@ -639,6 +640,7 @@
           <span class="term-text">Simpson’s Reciprocal Index</span>
         </div>
         <div class="term box" data-id="term-23" data-unit="1" data-title="Ecological Succession"
+             data-image="../Unit_1_Flashcards/Succession.png"
              data-content="
                 <p><strong>Definition:</strong> natural, gradual changes in species composition in an ecosystem over time.</p>
                 <br>
@@ -660,6 +662,7 @@
           <span class="term-text">Ecological Succession</span>
         </div>
         <div class="term box" data-id="term-24" data-unit="1" data-title="Primary Succession"
+             data-image="../Unit_1_Flashcards/PrimarySuccession.png"
              data-content="
                 <p><strong>Definition:</strong> colonization of an area where there was previously no life.</p>
                 <br>
@@ -677,6 +680,7 @@
           <span class="term-text">Primary Succession</span>
         </div>
         <div class="term box" data-id="term-25" data-unit="1" data-title="Secondary Succession"
+             data-image="../Unit_1_Flashcards/SecondarySuccession.png"
              data-content="
                 <p><strong>Definition:</strong> colonization of an area where life previously existed but was removed by a disturbance.</p>
                 <br>
@@ -695,6 +699,7 @@
           <span class="term-text">Secondary Succession</span>
         </div>
         <div class="term box" data-id="term-26" data-unit="1" data-title="Cyclical Succession"
+             data-image="../Unit_1_Flashcards/CyclicalSuccession.png"
              data-content="
                 <p><strong>Definition:</strong> a pattern of succession where disturbances occur periodically, and the ecosystem goes through cycles of change.</p>
                 <br>
@@ -711,6 +716,7 @@
           <span class="term-text">Cyclical Succession</span>
         </div>
         <div class="term box" data-id="term-27" data-unit="1" data-title="Arrested Succession"
+             data-image="../Unit_1_Flashcards/ArrestedSuccession.png"
              data-content="
                 <p><strong>Definition:</strong> a pattern of succession where the ecosystem is prevented from reaching a climax community due to continuous, repeated disturbances.</p>
                 <br>
@@ -726,6 +732,7 @@
           <span class="term-text">Arrested Succession</span>
         </div>
         <div class="term box" data-id="term-28" data-unit="1" data-title="Climate Change"
+             data-image="../Unit_1_Flashcards/ClimateChange.png"
              data-content="
                 <p><strong>Definition:</strong> a long-term change in the average weather patterns and temperatures globally.</p>
                 <br>
@@ -751,6 +758,7 @@
           <span class="term-text">Climate Change</span>
         </div>
         <div class="term box" data-id="term-29" data-unit="1" data-title="Ice Cores"
+             data-image="../Unit_1_Flashcards/IceCores.png"
              data-content="
                 <p><strong>Definition:</strong> a cylindrical sample of ice drilled from an ice sheet or glacier.</p>
                 <br>
@@ -766,6 +774,7 @@
           <span class="term-text">Ice Cores</span>
         </div>
         <div class="term box" data-id="term-30" data-unit="1" data-title="Ocean Currents"
+             data-image="../Unit_1_Flashcards/OceanCurrents.png"
              data-content="
                 <p><strong>Ocean Currents:</strong> the large-scale movement of water in the ocean.</p>
                 <p><strong>Upwelling:</strong> the process by which deep, cold, and nutrient-rich water rises to the surface.</p>
@@ -788,6 +797,7 @@
           <span class="term-text">Ocean Currents</span>
         </div>
         <div class="term box" data-id="term-31" data-unit="1" data-title="Impact of Global Warming"
+             data-image="../Unit_1_Flashcards/ImpactGlobalWarming.png"
              data-content="
                 <p><strong>Migration towards cooler regions</strong></p>
                 <ul>
@@ -804,6 +814,7 @@
           <span class="term-text">Impact of Global Warming</span>
         </div>
         <div class="term box" data-id="term-32" data-unit="1" data-title="Loss of Coral Reefs"
+             data-image="../Unit_1_Flashcards/LossCoralReefs.png"
              data-content="
                 <p><strong>Ocean Acidification</strong></p>
                 <ul>
@@ -822,6 +833,7 @@
           <span class="term-text">Loss of Coral Reefs</span>
         </div>
         <div class="term box" data-id="term-33" data-unit="1" data-title="Carbon Sequestration"
+             data-image="../Unit_1_Flashcards/CarbonSequestration.png"
              data-content="
                 <p><strong>Definition:</strong> the process of capturing and storing atmospheric carbon dioxide (CO2) to mitigate climate change.</p>
                 <br>
@@ -838,6 +850,7 @@
           <span class="term-text">Carbon Sequestration</span>
         </div>
         <div class="term box" data-id="term-34" data-unit="1" data-title="Phenology"
+             data-image="../Unit_1_Flashcards/Phenology.png"
              data-content="
                 <p><strong>Definition:</strong> the study of the timing of seasonal biological events in relation to climate and environmental changes.</p>
                 <br>
@@ -853,6 +866,7 @@
           <span class="term-text">Phenology</span>
         </div>
         <div class="term box" data-id="term-35" data-unit="1" data-title="Phenological Disruption"
+             data-image="../Unit_1_Flashcards/PhenologicalChange.png"
              data-content="
                 <p><strong>Definition:</strong> the disruption of the timing of seasonal biological events due to climate change.</p>
                 <br>
@@ -868,6 +882,7 @@
           <span class="term-text">Phenological Disruption</span>
         </div>
         <div class="term box" data-id="term-36" data-unit="1" data-title="Climate Change - Evolution"
+             data-image="../Unit_1_Flashcards/ClimateChangeEvolution.png"
              data-content="
                 <p>Climate change has created new selective pressures on species, leading to evolutionary adaptations.</p>
                 <br>
