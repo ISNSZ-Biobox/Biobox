@@ -260,17 +260,21 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
     transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.25s ease;
 }
-.all-page .term {
+.all-page .term,
+.molecules-page .term {
   background: var(--sidebar-bg);
   color: var(--body-text);
 }
-.all-page .term.is-expanded {
+.all-page .term.is-expanded,
+.molecules-page .term.is-expanded {
   background: var(--sidebar-control-bg);
 }
-.all-page .term-icon {
+.all-page .term-icon,
+.molecules-page .term-icon {
   background: var(--term-frame);
 }
-.all-page .term-bookmark-toggle {
+.all-page .term-bookmark-toggle,
+.molecules-page .term-bookmark-toggle {
   color: var(--body-text);
 }
 .term:hover { border-color: #ffffff; }
@@ -281,6 +285,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .term.is-bookmarked:hover { border-color: #ffe28a; }
 .term:focus-visible { outline: 2px solid var(--term-frame); outline-offset: 2px; }
 .term.is-bookmark-hidden:not(.is-expanded),
+.term.is-level-hidden:not(.is-expanded),
 .term.is-custom-label-hidden:not(.is-expanded) {
   display: none;
 }
@@ -488,7 +493,9 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   font-weight: 400;
 }
 .all-page .term-expanded-body strong,
-.all-page .term-expanded-body b {
+.all-page .term-expanded-body b,
+.molecules-page .term-expanded-body strong,
+.molecules-page .term-expanded-body b {
   color: var(--menu-bg);
 }
 .term-expanded-body p { margin: 0 0 6px; }
@@ -659,6 +666,9 @@ html.term-open {
   text-transform: uppercase;
   opacity: 0.7;
 }
+.molecules-sidebar .sidebar-eyebrow { font-size: 14px; }
+.molecules-sidebar .sidebar-bookmark-filter-label,
+.molecules-sidebar .sidebar-switch-row-label { font-size: 16px; }
 
 /* ---------- Sort row: the dropdown toggle + the ascending/descending button ---------- */
 .sidebar-sort-row {
@@ -1090,6 +1100,17 @@ html.term-open {
   min-width: 0;
 }
 
+.contents-progress-panel {
+  position: fixed;
+  top: var(--menu-height);
+  right: 0;
+  bottom: 0;
+  width: calc(20vw - 88.4px);
+  background: var(--sidebar-bg);
+  pointer-events: none;
+  z-index: 20;
+}
+
 .concept-stack {
   width: 100%;
   margin-bottom: 64px;
@@ -1246,6 +1267,10 @@ html.term-open {
     margin-left: 274px;
   }
 
+  .contents-progress-panel {
+    width: calc(20vw - 94.8px);
+  }
+
   .contents-layout {
     margin-left: 274px;
     padding-right: 16px;
@@ -1327,6 +1352,10 @@ html.term-open {
   .contents-page > h1 {
     margin-left: 196px;
     font-size: 1.5rem;
+  }
+
+  .contents-progress-panel {
+    display: none;
   }
 
   .contents-layout {

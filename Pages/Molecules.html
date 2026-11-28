@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../layout.css">
 </head>
-<body>
+<body class="molecules-page">
 
   <!-- include.js fills this with menu.inc once the DOM is ready -->
   <div data-include="menu.inc"></div>
@@ -22,7 +22,7 @@
       Filters
     </button>
     <div class="filters-backdrop" hidden aria-hidden="true"></div>
-    <aside class="molecules-sidebar" id="molecule-filters" aria-label="Molecule type filters">
+    <aside class="molecules-sidebar" id="molecule-filters" aria-label="Molecule and bookmark filters">
       <section class="sidebar-section">
         <p class="sidebar-eyebrow">Molecule type</p>
         <div class="sidebar-bottom">
@@ -70,10 +70,26 @@
           </div>
         </div>
       </section>
+      <section class="sidebar-section">
+        <div class="sidebar-bookmark-panel">
+          <p class="sidebar-eyebrow">Bookmarks</p>
+          <div class="sidebar-bookmark-filter-row">
+            <span class="sidebar-bookmark-filter-label" aria-hidden="true">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h8a1 1 0 0 1 1 1V18l-5-3-5 3V4.5a1 1 0 0 1 1-1z"/></svg>
+              <span>Only</span>
+            </span>
+            <button type="button" class="sidebar-switch" role="switch" data-bookmarked-only
+                    aria-checked="false" aria-label="Show bookmarked cards only"
+                    title="Show bookmarked cards only">
+              <span class="sidebar-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </section>
     </aside>
 
     <div class="page-grid">
-      <div class="term-grid" id="term-grid">
+      <div class="term-grid" id="term-grid" data-case-studies="false">
         <div class="term box" data-id="molecule-carbohydrates" data-title="Carbohydrates"
              data-molecule-type="carbohydrate"
              data-content="
@@ -154,6 +170,204 @@
              ">
           <div class="term-icon"></div>
           <span class="term-text">Glucose</span>
+        </div>
+        <div class="term box" data-id="molecule-water" data-title="Water"
+             data-molecule-type="inorganic"
+             data-content="<p>Water (H<sub>2</sub>O) is a polar molecule and an important solvent in living systems. It is also produced or consumed in metabolic reactions.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Water</span>
+        </div>
+        <div class="term box" data-id="molecule-carbon-dioxide" data-title="Carbon Dioxide"
+             data-molecule-type="inorganic"
+             data-content="<p>Carbon dioxide (CO<sub>2</sub>) is a small inorganic molecule used in photosynthesis and produced during cellular respiration.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Carbon Dioxide</span>
+        </div>
+        <div class="term box" data-id="molecule-atp" data-title="ATP"
+             data-molecule-type="nucleic-acid"
+             data-content="<p>Adenosine triphosphate (ATP) is a nucleotide that transfers energy to power cellular processes.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">ATP</span>
+        </div>
+        <div class="term box" data-id="molecule-monosaccharides" data-title="Monosaccharides"
+             data-molecule-type="carbohydrate"
+             data-content="<p>The simplest carbohydrates, including glucose, ribose, galactose, and fructose. They can join to form larger carbohydrates.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Monosaccharides</span>
+        </div>
+        <div class="term box" data-id="molecule-disaccharides" data-title="Disaccharides"
+             data-molecule-type="carbohydrate"
+             data-content="<p>Carbohydrates formed when two monosaccharides join by a glycosidic bond. Examples include sucrose, maltose, and lactose.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Disaccharides</span>
+        </div>
+        <div class="term box" data-id="molecule-polysaccharides" data-title="Polysaccharides"
+             data-molecule-type="carbohydrate"
+             data-content="<p>Carbohydrate polymers made of many monosaccharides. Starch and glycogen store energy; cellulose and chitin provide structural support.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Polysaccharides</span>
+        </div>
+        <div class="term box" data-id="molecule-ribose" data-title="Ribose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A five-carbon monosaccharide (C<sub>5</sub>H<sub>10</sub>O<sub>5</sub>) found in RNA and other biological molecules.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Ribose</span>
+        </div>
+        <div class="term box" data-id="molecule-deoxyribose" data-title="Deoxyribose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A five-carbon sugar in DNA. Compared with ribose, it has a hydrogen where ribose has a hydroxyl group at carbon 2.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Deoxyribose</span>
+        </div>
+        <div class="term box" data-id="molecule-galactose" data-title="Galactose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A six-carbon monosaccharide and structural isomer of glucose. It is a component of lactose.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Galactose</span>
+        </div>
+        <div class="term box" data-id="molecule-fructose" data-title="Fructose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A six-carbon monosaccharide (C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>) commonly found in a ring form in solution. It is one of the monosaccharides in sucrose.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Fructose</span>
+        </div>
+        <div class="term box" data-id="molecule-maltose" data-title="Maltose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A disaccharide of two glucose molecules joined by an α-1,4 glycosidic bond. It is produced during starch breakdown.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Maltose</span>
+        </div>
+        <div class="term box" data-id="molecule-lactose" data-title="Lactose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A disaccharide of galactose and glucose joined by a β-1,4 glycosidic bond. It is the main sugar in mammalian milk.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Lactose</span>
+        </div>
+        <div class="term box" data-id="molecule-starch" data-title="Starch"
+             data-molecule-type="carbohydrate"
+             data-content="<p>The main energy-storage polysaccharide in plants. It consists of amylose and amylopectin and is made from α-glucose.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Starch</span>
+        </div>
+        <div class="term box" data-id="molecule-amylose" data-title="Amylose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>An unbranched component of starch made of α-glucose joined by α-1,4 glycosidic bonds. Its chain coils into a helix.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Amylose</span>
+        </div>
+        <div class="term box" data-id="molecule-amylopectin" data-title="Amylopectin"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A branched component of starch. Its α-glucose chains have α-1,4 bonds and α-1,6 bonds at branch points.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Amylopectin</span>
+        </div>
+        <div class="term box" data-id="molecule-glycogen" data-title="Glycogen"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A highly branched energy-storage polysaccharide made from α-glucose. Animals store it mainly in the liver and skeletal muscles.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Glycogen</span>
+        </div>
+        <div class="term box" data-id="molecule-cellulose" data-title="Cellulose"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A structural polysaccharide made from β-glucose joined by β-1,4 glycosidic bonds. Cellulose chains form strong plant cell walls.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Cellulose</span>
+        </div>
+        <div class="term box" data-id="molecule-chitin" data-title="Chitin"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A structural polysaccharide made of N-acetylglucosamine units. It is found in arthropod exoskeletons and fungal cell walls.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Chitin</span>
+        </div>
+        <div class="term box" data-id="molecule-n-acetylglucosamine" data-title="N-acetylglucosamine"
+             data-molecule-type="carbohydrate"
+             data-content="<p>A modified glucose derivative that forms the repeating units of chitin.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">N-acetylglucosamine</span>
+        </div>
+        <div class="term box" data-id="molecule-glycoproteins" data-title="Glycoproteins"
+             data-molecule-type="protein"
+             data-content="<p>Proteins with covalently attached carbohydrate chains. Cell-surface glycoproteins can act as recognition markers.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Glycoproteins</span>
+        </div>
+        <div class="term box" data-id="molecule-glycolipids" data-title="Glycolipids"
+             data-molecule-type="lipid"
+             data-content="<p>Lipids with attached carbohydrate groups. They occur in cell membranes and can contribute to cell recognition.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Glycolipids</span>
+        </div>
+        <div class="term box" data-id="molecule-triglycerides" data-title="Triglycerides"
+             data-molecule-type="lipid"
+             data-content="<p>Lipids formed from one glycerol molecule joined to three fatty acids by ester bonds. They are used for energy storage, insulation, and protection.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Triglycerides</span>
+        </div>
+        <div class="term box" data-id="molecule-phospholipids" data-title="Phospholipids"
+             data-molecule-type="lipid"
+             data-content="<p>Lipids with a hydrophilic phosphate-containing head and hydrophobic fatty-acid tails. They form cell-membrane bilayers.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Phospholipids</span>
+        </div>
+        <div class="term box" data-id="molecule-steroids" data-title="Steroids"
+             data-molecule-type="lipid"
+             data-content="<p>A class of lipids with a characteristic four-ring carbon structure. Steroids include cholesterol and some hormones.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Steroids</span>
+        </div>
+        <div class="term box" data-id="molecule-glycerol" data-title="Glycerol"
+             data-molecule-type="lipid"
+             data-content="<p>A three-carbon alcohol that forms the backbone of triglycerides and many phospholipids.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Glycerol</span>
+        </div>
+        <div class="term box" data-id="molecule-fatty-acids" data-title="Fatty Acids"
+             data-molecule-type="lipid"
+             data-content="<p>Long hydrocarbon-chain carboxylic acids. Fatty acids join to glycerol to form triglycerides and are components of phospholipids.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Fatty Acids</span>
+        </div>
+        <div class="term box" data-id="molecule-nucleotides" data-title="Nucleotides"
+             data-molecule-type="nucleic-acid"
+             data-content="<p>The monomers of nucleic acids. Each nucleotide contains a pentose sugar, a phosphate group, and a nitrogenous base.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Nucleotides</span>
+        </div>
+        <div class="term box" data-id="molecule-dna" data-title="DNA"
+             data-molecule-type="nucleic-acid"
+             data-content="<p>Deoxyribonucleic acid, a nucleic acid that stores hereditary information. DNA is usually double-stranded.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">DNA</span>
+        </div>
+        <div class="term box" data-id="molecule-rna" data-title="RNA"
+             data-molecule-type="nucleic-acid"
+             data-content="<p>Ribonucleic acid, a nucleic acid involved in using genetic information to make proteins. RNA is usually single-stranded.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">RNA</span>
+        </div>
+        <div class="term box" data-id="molecule-polypeptides" data-title="Polypeptides"
+             data-molecule-type="protein"
+             data-content="<p>Chains of amino acids joined by peptide bonds. Polypeptides fold into functional proteins.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Polypeptides</span>
+        </div>
+        <div class="term box" data-id="molecule-antigens" data-title="Antigens"
+             data-molecule-type="protein"
+             data-content="<p>Molecules or molecular structures that can be recognized by antibodies or immune-cell receptors. Cell-surface antigens help identify cells.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Antigens</span>
+        </div>
+        <div class="term box" data-id="molecule-antibodies" data-title="Antibodies"
+             data-molecule-type="protein"
+             data-content="<p>Proteins made by the immune system that bind specific antigens.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Antibodies</span>
+        </div>
+        <div class="term box" data-id="molecule-lactase" data-title="Lactase"
+             data-molecule-type="protein"
+             data-content="<p>An enzyme that hydrolyses lactose into glucose and galactose.</p>">
+          <div class="term-icon"></div>
+          <span class="term-text">Lactase</span>
         </div>
       </div>
     </div>

@@ -625,7 +625,66 @@ document.addEventListener('DOMContentLoaded', function () {
   (function () {
     var grid = document.getElementById('term-grid');
     var sidebar = document.querySelector('.sidebar');
-    if (!grid || !sidebar) return; // this page has no sidebar
+    if (!grid) return;
+    if (!sidebar) {
+      var bookmarksOnlySwitch = document.querySelector('[data-bookmarked-only]');
+      if (!bookmarksOnlySwitch) return;
+
+      var bookmarkStorageKey = 'term-bookmarks';
+      var bookmarksOnlyStorageKey = 'term-bookmarks-only';
+      var cardsWithoutSidebar = Array.prototype.slice.call(grid.querySelectorAll('.term'));
+      function readMoleculeStorage(key, fallback) {
+        try {
+          var value = localStorage.getItem(key);
+          return value ? JSON.parse(value) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      var savedBookmarks = readMoleculeStorage(bookmarkStorageKey, []);
+      var moleculeBookmarks = Array.isArray(savedBookmarks) ? savedBookmarks : [];
+      var moleculeBookmarksOnly = readMoleculeStorage(bookmarksOnlyStorageKey, false) === true;
+
+      function refreshMoleculeCard(card) {
+        var bookmarked = moleculeBookmarks.indexOf(card.dataset.id) !== -1;
+        card.classList.toggle('is-bookmarked', bookmarked);
+        card.classList.toggle('is-bookmark-hidden', moleculeBookmarksOnly && !bookmarked);
+        card._bookmarkButton.setAttribute('aria-pressed', bookmarked ? 'true' : 'false');
+        card._bookmarkButton.setAttribute('aria-label', (bookmarked ? 'Remove bookmark from ' : 'Bookmark ') + (card.dataset.title || 'term'));
+        card._bookmarkButton.title = bookmarked ? 'Remove bookmark' : 'Add bookmark';
+      }
+
+      function applyMoleculeBookmarkFilter() {
+        cardsWithoutSidebar.forEach(refreshMoleculeCard);
+      }
+
+      window.TermSidebar = {
+        toggleBookmark: function (card) {
+          var id = card.dataset.id;
+          if (moleculeBookmarks.indexOf(id) === -1) moleculeBookmarks.push(id);
+          else moleculeBookmarks = moleculeBookmarks.filter(function (savedId) { return savedId !== id; });
+          try { localStorage.setItem(bookmarkStorageKey, JSON.stringify(moleculeBookmarks)); } catch (e) { /* non-fatal */ }
+          applyMoleculeBookmarkFilter();
+        },
+        refreshCard: refreshMoleculeCard,
+        recordVisit: function () {},
+        handleCardClick: function () { return false; }
+      };
+
+      bookmarksOnlySwitch.setAttribute('aria-checked', moleculeBookmarksOnly ? 'true' : 'false');
+      bookmarksOnlySwitch.setAttribute('aria-label', moleculeBookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
+      bookmarksOnlySwitch.title = moleculeBookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
+      bookmarksOnlySwitch.addEventListener('click', function () {
+        moleculeBookmarksOnly = bookmarksOnlySwitch.getAttribute('aria-checked') !== 'true';
+        bookmarksOnlySwitch.setAttribute('aria-checked', moleculeBookmarksOnly ? 'true' : 'false');
+        bookmarksOnlySwitch.setAttribute('aria-label', moleculeBookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
+        bookmarksOnlySwitch.title = moleculeBookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
+        try { localStorage.setItem(bookmarksOnlyStorageKey, JSON.stringify(moleculeBookmarksOnly)); } catch (e) { /* non-fatal */ }
+        applyMoleculeBookmarkFilter();
+      });
+      applyMoleculeBookmarkFilter();
+      return;
+    }
 
     var filtersToggle = document.querySelector('.filters-toggle');
     var filtersBackdrop = document.querySelector('.filters-backdrop');
@@ -687,7 +746,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var STORAGE_VISIT_HISTORY = 'term-visit-history';
     var STORAGE_MODE = 'term-sort-mode';
     var STORAGE_DESCENDING = 'term-sort-descending';
-    var STORAGE_TAGS = 'term-active-tags';
+    var STORAGE_TAGS = 'term-active-tags-v2';
     var STORAGE_UNIT_ORDER = 'term-unit-order';
     var STORAGE_UNIT_HIDDEN = 'term-unit-hidden';
     var STORAGE_VISIT_PERIOD = 'term-visit-period';
@@ -1812,27 +1871,33 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ====================================================================
-    // SL / HL / Ex switches — independent, each adds/removes its own
-    // class name on every card. What .sl/.hl/.ex look like is yours to
-    // define in styles.css; this only manages which cards carry the class.
+    // SL / HL / Ex switches
     // ====================================================================
-    var activeTags = readJSON(STORAGE_TAGS, []);
+    var activeTags = readJSON(STORAGE_TAGS, ['sl', 'hl']);
+    if (!Array.isArray(activeTags)) activeTags = ['sl', 'hl'];
+    activeTags = activeTags.filter(function (tag, index, tags) {
+      return ['sl', 'hl', 'ex'].indexOf(tag) !== -1 && tags.indexOf(tag) === index;
+    });
 
-    function applyTag(tag, on) {
-      cards.forEach(function (card) { card.classList.toggle(tag, on); });
+    function applyLevelVisibility() {
+      cards.forEach(function (card) {
+        var isHL = card.classList.contains('hl');
+        var hidden = (isHL && activeTags.indexOf('hl') === -1)
+          || (!isHL && activeTags.indexOf('sl') === -1);
+        card.classList.toggle('is-level-hidden', hidden);
+      });
     }
-    activeTags.forEach(function (tag) { applyTag(tag, true); });
+    applyLevelVisibility();
 
     sidebar.querySelectorAll('.sidebar-bottom .sidebar-switch').forEach(function (sw) {
       var tag = sw.dataset.tag;
       sw.setAttribute('aria-checked', activeTags.indexOf(tag) !== -1 ? 'true' : 'false');
 
       wireSwitch(sw, function (on) {
-        applyTag(tag, on);
-        activeTags = readJSON(STORAGE_TAGS, []);
         if (on && activeTags.indexOf(tag) === -1) activeTags.push(tag);
         if (!on) activeTags = activeTags.filter(function (t) { return t !== tag; });
         writeJSON(STORAGE_TAGS, activeTags);
+        applyLevelVisibility();
       });
     });
 
