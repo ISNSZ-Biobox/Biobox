@@ -18,6 +18,8 @@ class DnaProgress extends HTMLElement {
           --dna-done-glow: rgba(61, 255, 154, .75);
           --dna-open: #ff9a35;
           --dna-open-glow: rgba(255, 154, 53, .8);
+          --dna-hover: #ffd700;
+          --dna-hover-glow: rgba(255, 215, 0, .8);
           position: absolute;
           top: 0;
           left: 50%;
@@ -26,7 +28,8 @@ class DnaProgress extends HTMLElement {
           transform: translateX(-50%);
           pointer-events: none;
         }
-        .helix { position: absolute; inset: 6vh 0; }
+        :host([hidden]) { display: none; }
+        .helix { position: absolute; inset: 0; }
         .row {
           position: absolute;
           left: 0;
@@ -72,6 +75,8 @@ class DnaProgress extends HTMLElement {
         .row.done .front, .row.done .back { box-shadow: 0 0 9px var(--dna-done-glow); }
         .row.open .f { background: var(--dna-open); }
         .row.open .front, .row.open .back { box-shadow: 0 0 9px var(--dna-open-glow); }
+        .row:hover .f { background: var(--dna-hover); }
+        .row:hover .front, .row:hover .back { box-shadow: 0 0 9px var(--dna-hover-glow); }
       </style>
       <div class="helix" part="helix"></div>`;
 
@@ -80,8 +85,11 @@ class DnaProgress extends HTMLElement {
     this.updateProgress = this.updateProgress.bind(this);
     this.updateOpenMarkers = this.updateOpenMarkers.bind(this);
     this.handleConceptLayoutChange = this.handleConceptLayoutChange.bind(this);
+    this.toggleVisibility = this.toggleVisibility.bind(this);
     this.tick = this.tick.bind(this);
 
+    this.visibilityToggle = this.parentElement?.querySelector(".contents-progress-toggle");
+    this.visibilityToggle?.addEventListener("click", this.toggleVisibility);
     this.readSettings();
     this.conceptStacks = document.getElementById("concept-stacks");
     this.openStateObserver = new MutationObserver(this.handleConceptLayoutChange);
@@ -107,6 +115,7 @@ class DnaProgress extends HTMLElement {
     window.removeEventListener("scroll", this.updateProgress);
     this.openStateObserver?.disconnect();
     this.conceptStacks?.removeEventListener("transitionend", this.handleConceptLayoutChange);
+    this.visibilityToggle?.removeEventListener("click", this.toggleVisibility);
     this._ready = false;
   }
 
@@ -162,11 +171,11 @@ class DnaProgress extends HTMLElement {
       b.style.left = `${(fraction + gap / 2) * 100}%`;
       b.style.width = `${(1 - fraction - gap / 2) * 100}%`;
 
-      row.addEventListener("click", () => this.jumpTo(i));
+      row.addEventListener("click", () => this.jumpToLinkedRow(i));
       row.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
-        this.jumpTo(i);
+        this.jumpToLinkedRow(i);
       });
       this.rows.push({ row, a, b, ca: fraction - 1, cb: fraction });
     }
@@ -177,9 +186,14 @@ class DnaProgress extends HTMLElement {
   layout() {
     const step = this.helix.clientHeight / this.n;
     const height = step * this.thickness;
+    const inset = (step - height) / 2;
     this.rows.forEach((item, index) => {
-      item.row.style.top = `${index * step + (step - height) / 2}px`;
-      item.row.style.height = `${height}px`;
+      item.row.style.top = `${index * step}px`;
+      item.row.style.height = `${step}px`;
+      for (const strand of [item.a, item.b]) {
+        strand.style.top = `${inset}px`;
+        strand.style.height = `${height}px`;
+      }
     });
     this.updateOpenMarkers();
     this.tick(performance.now(), true);
@@ -219,6 +233,7 @@ class DnaProgress extends HTMLElement {
       const fraction = Math.min(1, Math.max(0, pageTop / max));
       openRows.add(Math.min(this.n - 1, Math.floor(fraction * this.n)));
     });
+    this.openRows = openRows;
     this.rows.forEach((item, index) => item.row.classList.toggle("open", openRows.has(index)));
   }
 
@@ -227,10 +242,28 @@ class DnaProgress extends HTMLElement {
     this.updateOpenMarkers();
   }
 
+  toggleVisibility() {
+    const show = this.hasAttribute("hidden");
+    this.toggleAttribute("hidden", !show);
+    this.visibilityToggle.setAttribute("aria-expanded", String(show));
+    this.visibilityToggle.setAttribute("aria-label", `${show ? "Hide" : "Show"} scroll indicator`);
+    this.visibilityToggle.textContent = show ? "−" : "+";
+  }
+
+  jumpToLinkedRow(index) {
+    let targetIndex = index;
+    if (!this.openRows?.has(index)) {
+      if (this.openRows?.has(index - 1)) targetIndex = index - 1;
+      else if (this.openRows?.has(index + 1)) targetIndex = index + 1;
+    }
+    this.jumpTo(targetIndex);
+  }
+
   jumpTo(index) {
     const max = document.documentElement.scrollHeight - window.innerHeight;
+    const top = Math.max(0, max * ((index + 0.5) / this.n) - 150);
     window.scrollTo({
-      top: max * ((index + 0.5) / this.n),
+      top,
       behavior: this.reduce ? "auto" : "smooth"
     });
   }

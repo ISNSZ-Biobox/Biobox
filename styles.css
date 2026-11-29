@@ -1111,6 +1111,33 @@ html.term-open {
   z-index: 20;
 }
 
+.contents-progress-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--body-text);
+  background: var(--sidebar-control-bg);
+  border: 1px solid var(--term-frame);
+  border-radius: 50%;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.contents-progress-toggle:focus-visible {
+  outline: 2px solid var(--term-frame);
+  outline-offset: 3px;
+}
+
 .concept-stack {
   width: 100%;
   margin-bottom: 64px;
