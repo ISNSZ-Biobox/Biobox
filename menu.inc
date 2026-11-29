@@ -117,7 +117,6 @@
   .main-nav {
     grid-column: 2;
     width: 100%;
-    min-width: 0;
     margin-left: 0;
     display: flex;
     align-items: center;
@@ -434,7 +433,7 @@
 
 <header class="site-header">
   <div class="menu-bar">
-    <a class="logo" href="__BASE__pages/index.html" aria-label="Home">
+    <a class="logo" href="__BASE__Pages/index.html" aria-label="Home">
       <img src="__BASE__assets/logo.png" alt="Biobox" width="880" height="180">
     </a>
 
@@ -452,10 +451,10 @@
     </button>
 
     <nav class="main-nav" id="main-nav" aria-label="Main">
-      <a href="__BASE__pages/All.html">All</a>
-      <a href="__BASE__pages/Molecules.html">Molecules</a>
-      <a href="__BASE__pages/Concepts.html">Concepts</a>
-      <a href="__BASE__pages/CaseStudies.html">Case Studies</a>
+      <a href="__BASE__Pages/All.html">All</a>
+      <a href="__BASE__Pages/Molecules.html">Molecules</a>
+      <a href="__BASE__Pages/Concepts.html">Concepts</a>
+      <a href="__BASE__Pages/CaseStudies.html">Case Studies</a>
 
       <div class="support">
         <button class="support-toggle" type="button"
@@ -469,7 +468,7 @@
 
         <div class="dropdown" id="support-menu" hidden>
           <a href="#team">Team</a>
-          <a href="__BASE__pages/Resources.html">Resources</a>
+          <a href="__BASE__Pages/Resources.html">Resources</a>
           <a href="#help">Help</a>
         </div>
       </div>
