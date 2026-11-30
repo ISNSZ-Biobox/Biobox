@@ -12,14 +12,16 @@ class DnaProgress extends HTMLElement {
     root.innerHTML = `
       <style>
         :host {
-          --dna-idle: #e6f3ff;
-          --dna-idle-glow: rgba(150, 205, 255, .55);
-          --dna-done: #3dff9a;
-          --dna-done-glow: rgba(61, 255, 154, .75);
-          --dna-open: #ff9a35;
-          --dna-open-glow: rgba(255, 154, 53, .8);
-          --dna-hover: #ffd700;
-          --dna-hover-glow: rgba(255, 215, 0, .8);
+          --dna-idle: #93bb05;
+          --dna-idle-glow: rgba(147, 187, 5, .85);
+          --dna-idle-secondary: #76c457;
+          --dna-idle-secondary-glow: rgba(118, 196, 87, .85);
+          --dna-done: #e0ffd4;
+          --dna-done-glow: rgba(224, 255, 212, .95);
+          --dna-open: #ff7000;
+          --dna-open-glow: rgba(255, 112, 0, .95);
+          --dna-hover: #e0ffd4;
+          --dna-hover-glow: rgba(224, 255, 212, 1);
           position: absolute;
           top: 0;
           left: 50%;
@@ -45,6 +47,10 @@ class DnaProgress extends HTMLElement {
           transform-style: preserve-3d;
           --shade: 1;
         }
+        .nt:nth-child(2) {
+          --dna-idle: var(--dna-idle-secondary);
+          --dna-idle-glow: var(--dna-idle-secondary-glow);
+        }
         .f {
           position: absolute;
           background: var(--dna-idle);
@@ -56,7 +62,7 @@ class DnaProgress extends HTMLElement {
           inset: 0;
           --lit: 1;
           border-radius: 1px;
-          box-shadow: 0 0 6px var(--dna-idle-glow);
+          box-shadow: 0 0 10px var(--dna-idle-glow);
         }
         .front { transform: translateZ(calc(var(--d) / 2)); }
         .back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
@@ -64,19 +70,19 @@ class DnaProgress extends HTMLElement {
           top: 0;
           height: 100%;
           width: var(--d);
-          --lit: .72;
+          --lit: .9;
         }
         .left { left: 0; transform: translateX(calc(var(--d) / -2)) rotateY(-90deg); }
         .right { right: 0; transform: translateX(calc(var(--d) / 2)) rotateY(90deg); }
         .top, .bottom { left: 0; width: 100%; height: var(--d); }
-        .top { top: 0; --lit: .88; transform: translateY(calc(var(--d) / -2)) rotateX(90deg); }
-        .bottom { bottom: 0; --lit: .55; transform: translateY(calc(var(--d) / 2)) rotateX(-90deg); }
+        .top { top: 0; --lit: .95; transform: translateY(calc(var(--d) / -2)) rotateX(90deg); }
+        .bottom { bottom: 0; --lit: .82; transform: translateY(calc(var(--d) / 2)) rotateX(-90deg); }
         .row.done .f { background: var(--dna-done); }
-        .row.done .front, .row.done .back { box-shadow: 0 0 9px var(--dna-done-glow); }
+        .row.done .front, .row.done .back { box-shadow: 0 0 14px var(--dna-done-glow); }
         .row.open .f { background: var(--dna-open); }
-        .row.open .front, .row.open .back { box-shadow: 0 0 9px var(--dna-open-glow); }
+        .row.open .front, .row.open .back { box-shadow: 0 0 14px var(--dna-open-glow); }
         .row:hover .f { background: var(--dna-hover); }
-        .row:hover .front, .row:hover .back { box-shadow: 0 0 9px var(--dna-hover-glow); }
+        .row:hover .front, .row:hover .back { box-shadow: 0 0 14px var(--dna-hover-glow); }
       </style>
       <div class="helix" part="helix"></div>`;
 
@@ -206,8 +212,8 @@ class DnaProgress extends HTMLElement {
       const angle = i * this.twist + rotation;
       item.row.style.transform = `perspective(260px) rotateY(${angle}rad)`;
       const depth = Math.sin(angle);
-      item.a.style.setProperty("--shade", (0.68 - 0.32 * item.ca * depth).toFixed(3));
-      item.b.style.setProperty("--shade", (0.68 - 0.32 * item.cb * depth).toFixed(3));
+      item.a.style.setProperty("--shade", (0.92 - 0.12 * item.ca * depth).toFixed(3));
+      item.b.style.setProperty("--shade", (0.92 - 0.12 * item.cb * depth).toFixed(3));
     }
     if (once !== true && !this.reduce) this.raf = requestAnimationFrame(this.tick);
   }

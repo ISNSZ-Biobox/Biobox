@@ -272,6 +272,9 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .all-page .term-icon,
 .molecules-page .term-icon {
   background: var(--term-frame);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 .all-page .term-bookmark-toggle,
 .molecules-page .term-bookmark-toggle {
@@ -329,7 +332,34 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   height: var(--term-icon-size);
   border-radius: 50%;
   background: var(--term-icon-bg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
   transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.4s ease;
+}
+.all-page .term[data-unit="1"] .term-icon {
+  background-image: url("assets/icons/Concepts.png");
+}
+.all-page .term[data-unit="3"] .term-icon,
+.molecules-page .term .term-icon {
+  background-image: url("assets/icons/SimpleMolecules.png");
+}
+.all-page .term[data-title="Proteins"] .term-icon,
+.all-page .term[data-title="Nucleic Acids"] .term-icon,
+.molecules-page .term[data-title="Proteins"] .term-icon,
+.molecules-page .term[data-title="Nucleic Acids"] .term-icon {
+  background-image: none;
+}
+.all-page .term[data-title="Diffusion & Osmosis"] .term-icon {
+  background-image: url("assets/icons/DiffusionOsmosis.png");
+}
+.all-page .term[data-molecule-type="carbohydrate"] .term-icon,
+.molecules-page .term[data-molecule-type="carbohydrate"] .term-icon {
+  background-image: url("assets/icons/Carbohydrates.png");
+}
+.all-page .term[data-molecule-type="lipid"] .term-icon,
+.molecules-page .term[data-molecule-type="lipid"] .term-icon {
+  background-image: url("assets/icons/Lipids.png");
 }
 .term.is-expanded:not(.is-closing) .term-icon {
   opacity: 0;
@@ -491,11 +521,15 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   font-size: clamp(14px, calc(13px + 0.25vw), 16px);
   line-height: 1.5;
   font-weight: 400;
+  text-align: left;
 }
+.term-expanded-body:has(h3) { text-align: center; }
 .all-page .term-expanded-body strong,
 .all-page .term-expanded-body b,
+.all-page .term-expanded-body h3,
 .molecules-page .term-expanded-body strong,
-.molecules-page .term-expanded-body b {
+.molecules-page .term-expanded-body b,
+.molecules-page .term-expanded-body h3 {
   color: var(--menu-bg);
 }
 .term-expanded-body p { margin: 0 0 6px; }

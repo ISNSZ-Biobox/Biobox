@@ -45,6 +45,7 @@
     padding: 10px 16px;
     color: inherit;
     font: inherit;
+    font-weight: 700;
     text-align: left;
     background: transparent;
     border: 0;
@@ -141,6 +142,7 @@
     white-space: nowrap;
     padding: 10px 16px;
     font: inherit;
+    font-weight: 700;
     color: var(--menu-text);
     text-decoration: none;
     background: none;
@@ -311,6 +313,7 @@
 
   .dropdown a {
     padding: 10px 12px;
+    font-weight: 700;
     color: var(--dropdown-text);
     text-decoration: none;
     border-radius: 4px;
@@ -451,7 +454,7 @@
     </button>
 
     <nav class="main-nav" id="main-nav" aria-label="Main">
-      <a href="__BASE__Pages/All.html">All</a>
+      <a href="__BASE__Pages/All.html">Notes</a>
       <a href="__BASE__Pages/Molecules.html">Molecules</a>
       <a href="__BASE__Pages/Concepts.html">Concepts</a>
       <a href="__BASE__Pages/CaseStudies.html">Case Studies</a>
@@ -491,7 +494,7 @@
     </nav>
   </div>
   <div class="term-search-panel" id="term-search-options" role="listbox"
-       aria-label="Search term suggestions" hidden></div>
+       aria-label="Search suggestions" hidden></div>
 </header>
 
 <!-- The behaviour for the collapsed menu and Support dropdown is wired up by

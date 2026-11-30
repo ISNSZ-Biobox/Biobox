@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // reload) can never stack duplicate listeners.
   function wireMenu() {
 
-    // ---- Search all term cards ----
+    // ---- Search note cards and concept explanations ----
     var searchForm = document.querySelector('.search');
     var searchInput = searchForm && searchForm.querySelector('#site-search');
     var searchOptions = searchForm && searchForm.querySelector('#term-search-options');
@@ -80,13 +80,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (searchForm && searchInput && searchOptions && searchForm.dataset.wired !== 'true') {
       searchForm.dataset.wired = 'true';
-      var terms = [];
+      var searchEntries = [];
+      var visibleSearchEntries = [];
       var activeSearchOption = -1;
       var thisScript = document.querySelector('script[src$="include.js"]');
       var scriptBase = thisScript
         ? thisScript.src.replace(/include\.js(\?.*)?$/, '')
         : window.location.href;
-      var allPageUrl = new URL('Pages/All.html', scriptBase);
+      var notesPageUrl = new URL('Pages/All.html', scriptBase);
+      var conceptsPageUrl = new URL('Pages/Concepts.html', scriptBase);
 
       function closeSearchOptions() {
         searchOptions.hidden = true;
@@ -95,34 +97,49 @@ document.addEventListener('DOMContentLoaded', function () {
         activeSearchOption = -1;
       }
 
+      function selectSearchEntry(entry) {
+        if (!entry) return;
+        closeSearchOptions();
+
+        if (entry.kind === 'note') {
+          var noteUrl = new URL(notesPageUrl.href);
+          noteUrl.searchParams.set('term', entry.id);
+          noteUrl.searchParams.set('term-title', entry.title);
+          window.location.assign(noteUrl.href);
+          return;
+        }
+
+        var conceptUrl = new URL(conceptsPageUrl.href);
+        conceptUrl.searchParams.set('concept', entry.id);
+        window.location.assign(conceptUrl.href);
+      }
+
       function renderSearchOptions(query) {
-        var matches = terms.filter(function (term) {
-          return !query || term.title.toLocaleLowerCase().indexOf(query) !== -1;
+        visibleSearchEntries = searchEntries.filter(function (entry) {
+          return !query || entry.title.toLocaleLowerCase().indexOf(query) !== -1;
         });
         searchOptions.replaceChildren();
         activeSearchOption = -1;
         searchInput.removeAttribute('aria-activedescendant');
 
-        matches.forEach(function (term, index) {
+        visibleSearchEntries.forEach(function (entry, index) {
           var option = document.createElement('div');
           option.id = 'term-search-option-' + index;
           option.className = 'term-search-option';
           option.setAttribute('role', 'option');
           option.setAttribute('aria-selected', 'false');
-          option.textContent = term.title;
+          option.textContent = entry.label + ' - ' + entry.title;
           option.addEventListener('pointerdown', function (e) {
             e.preventDefault();
           });
           option.addEventListener('click', function () {
-            searchInput.value = term.title;
-            closeSearchOptions();
-            searchInput.focus();
+            selectSearchEntry(entry);
           });
           searchOptions.appendChild(option);
         });
 
-        searchOptions.hidden = matches.length === 0;
-        searchInput.setAttribute('aria-expanded', matches.length ? 'true' : 'false');
+        searchOptions.hidden = visibleSearchEntries.length === 0;
+        searchInput.setAttribute('aria-expanded', visibleSearchEntries.length ? 'true' : 'false');
       }
 
       function setActiveSearchOption(index) {
@@ -139,21 +156,42 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       }
 
-      fetch(allPageUrl.href)
-        .then(function (res) {
-          if (!res.ok) throw new Error('All page not found (' + res.status + ')');
+      Promise.all([notesPageUrl, conceptsPageUrl].map(function (url) {
+        return fetch(url.href).then(function (res) {
+          if (!res.ok) throw new Error(url.pathname + ' not found (' + res.status + ')');
           return res.text();
-        })
-        .then(function (html) {
-          var page = new DOMParser().parseFromString(html, 'text/html');
-          terms = Array.prototype.map.call(page.querySelectorAll('.term.box'), function (card) {
+        });
+      }))
+        .then(function (pages) {
+          var notePage = new DOMParser().parseFromString(pages[0], 'text/html');
+          var conceptsPage = new DOMParser().parseFromString(pages[1], 'text/html');
+          var noteEntries = Array.prototype.map.call(notePage.querySelectorAll('.term.box'), function (card) {
             var id = card.getAttribute('data-id');
             var title = (card.getAttribute('data-title') || '').trim();
             if (!title) title = 'Untitled term (' + id + ')';
-            return { id: id, title: title };
+            return { id: id, title: title, kind: 'note', label: 'Notes' };
           }).filter(function (term) { return term.id; });
 
-          if (searchStatus) searchStatus.textContent = terms.length + ' terms available.';
+          var conceptEntries = Array.prototype.map.call(
+            conceptsPage.querySelectorAll('.concept-item'),
+            function (item) {
+              var header = item.querySelector('.concept-item-header[aria-controls]');
+              var id = header && header.getAttribute('aria-controls');
+              var titleElement = item.querySelector('.concept-item-title');
+              var title = titleElement ? titleElement.textContent.trim() : '';
+              if (!id || !title) {
+                console.error('Could not index a concept explanation for search.');
+                return null;
+              }
+              return { id: id, title: title, kind: 'concept', label: 'Concept' };
+            }
+          ).filter(function (entry) { return entry; });
+
+          searchEntries = noteEntries.concat(conceptEntries);
+          if (searchStatus) {
+            searchStatus.textContent = noteEntries.length + ' note cards and '
+              + conceptEntries.length + ' concept explanations available.';
+          }
           if (document.activeElement === searchInput) {
             renderSearchOptions(searchInput.value.trim().toLocaleLowerCase());
           }
@@ -164,21 +202,25 @@ document.addEventListener('DOMContentLoaded', function () {
           searchForm.addEventListener('submit', function (e) {
             e.preventDefault();
             var query = searchInput.value.trim().toLocaleLowerCase();
-            var term = terms.filter(function (item) {
+            var matches = searchEntries.filter(function (item) {
               return item.title.toLocaleLowerCase() === query;
-            })[0];
+            });
 
-            if (!term) {
+            if (matches.length === 1) {
+              selectSearchEntry(matches[0]);
+              return;
+            }
+            if (matches.length > 1) {
+              if (searchStatus) searchStatus.textContent = 'Choose a result from the suggestions.';
+              return;
+            }
+            if (!query) {
               if (searchStatus) {
-                searchStatus.textContent = query
-                  ? 'Choose a term from the suggestions.'
-                  : 'Enter a term to search.';
+                searchStatus.textContent = 'Enter a term to search.';
               }
               return;
             }
-
-            allPageUrl.searchParams.set('term', term.id);
-            window.location.assign(allPageUrl.href);
+            if (searchStatus) searchStatus.textContent = 'Choose a result from the suggestions.';
           });
 
           searchInput.addEventListener('input', function () {
@@ -199,18 +241,15 @@ document.addEventListener('DOMContentLoaded', function () {
               closeSearchOptions();
             } else if (e.key === 'Enter' && activeSearchOption >= 0) {
               e.preventDefault();
-              var activeOption = searchOptions.querySelectorAll('[role="option"]')[activeSearchOption];
-              searchInput.value = activeOption.textContent;
-              closeSearchOptions();
-              searchForm.requestSubmit();
+              selectSearchEntry(visibleSearchEntries[activeSearchOption]);
             }
           });
 
           searchInput.addEventListener('blur', closeSearchOptions);
         })
         .catch(function (err) {
-          console.error('Could not load terms for search:', err);
-          if (searchStatus) searchStatus.textContent = 'Term search is unavailable.';
+          console.error('Could not load search entries:', err);
+          if (searchStatus) searchStatus.textContent = 'Search is unavailable.';
         });
     }
 
@@ -602,11 +641,16 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
-    var requestedTermId = new URLSearchParams(window.location.search).get('term');
+    var requestedTermParams = new URLSearchParams(window.location.search);
+    var requestedTermId = requestedTermParams.get('term');
+    var requestedTermTitle = requestedTermParams.get('term-title');
     if (requestedTermId) {
       var requestedCard = Array.prototype.filter.call(
         document.querySelectorAll('.term.box'),
-        function (card) { return card.getAttribute('data-id') === requestedTermId; }
+        function (card) {
+          return card.getAttribute('data-id') === requestedTermId
+            && (!requestedTermTitle || card.getAttribute('data-title') === requestedTermTitle);
+        }
       )[0];
       if (requestedCard) expand(requestedCard);
     }
@@ -981,8 +1025,8 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
 
-    var currentMode = readJSON(STORAGE_MODE, 'default');
-    if (['default', 'unit', 'visits', 'custom'].indexOf(currentMode) === -1) currentMode = 'default';
+    var currentMode = readJSON(STORAGE_MODE, 'unit');
+    if (['unit', 'visits', 'custom'].indexOf(currentMode) === -1) currentMode = 'unit';
     var descending = readJSON(STORAGE_DESCENDING, false);
     var bookmarks = readJSON(STORAGE_BOOKMARKS, []);
     if (!Array.isArray(bookmarks)) bookmarks = [];
@@ -1030,12 +1074,13 @@ document.addEventListener('DOMContentLoaded', function () {
       if (currentMode === 'custom') applyOrder(computeOrder('custom'));
     }
 
-    var modeLabels = { default: 'Default', unit: 'Unit', visits: 'Visits', custom: 'Custom' };
+    var modeLabels = { unit: 'Unit', visits: 'Visits', custom: 'Custom' };
 
     function applyBookmarkFilter() {
       cards.forEach(function (card) {
-        card.classList.toggle('is-bookmarked', currentMode === 'default' && bookmarks.indexOf(card.dataset.id) !== -1);
-        var hidden = currentMode === 'default' && bookmarksOnly && bookmarks.indexOf(card.dataset.id) === -1;
+        var bookmarked = bookmarks.indexOf(card.dataset.id) !== -1;
+        card.classList.toggle('is-bookmarked', bookmarked);
+        var hidden = bookmarksOnly && !bookmarked;
         card.classList.toggle('is-bookmark-hidden', hidden);
         refreshCard(card);
       });
@@ -1056,7 +1101,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function refreshCard(card) {
       var bookmarked = bookmarks.indexOf(card.dataset.id) !== -1;
       var title = card.dataset.title || 'term';
-      card.classList.toggle('is-bookmarked', currentMode === 'default' && bookmarked);
+      card.classList.toggle('is-bookmarked', bookmarked);
       card._bookmarkButton.setAttribute('aria-pressed', bookmarked ? 'true' : 'false');
       card._bookmarkButton.setAttribute('aria-label', (bookmarked ? 'Remove bookmark from ' : 'Bookmark ') + title);
       card._bookmarkButton.title = bookmarked ? 'Remove bookmark' : 'Add bookmark';
@@ -1075,14 +1120,13 @@ document.addEventListener('DOMContentLoaded', function () {
       applyOrder(computeOrder(mode));
 
       grid.classList.toggle('is-custom-sort', mode === 'custom');
-      sortLabel.textContent = modeLabels[mode] || modeLabels.default;
+      sortLabel.textContent = modeLabels[mode] || modeLabels.unit;
       sortOptions.forEach(function (opt) {
         opt.setAttribute('aria-selected', opt.dataset.mode === mode ? 'true' : 'false');
       });
       unitPanel.hidden = mode !== 'unit';
       visitsPanel.hidden = mode !== 'visits';
       labelPanel.hidden = mode !== 'custom';
-      bookmarkPanel.hidden = mode !== 'default';
       showLabelsSwitch.setAttribute('aria-checked', labelsVisible ? 'true' : 'false');
       syncClearLabelsButton();
       applyBookmarkFilter();
@@ -1185,7 +1229,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var clearLabelsButton = sidebar.querySelector('[data-clear-labels]');
     var bulkMoveToggle = sidebar.querySelector('[data-bulk-move]');
     var labelPriority = sidebar.querySelector('[data-label-priority]');
-    var bookmarkPanel = document.getElementById('bookmark-panel');
     var orderToggle = sidebar.querySelector('.sidebar-order-toggle');
     var selectionMode = null;
     var selectedCards = [];
@@ -1243,12 +1286,12 @@ document.addEventListener('DOMContentLoaded', function () {
       bookmarksOnlySwitch.setAttribute('aria-label', bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
       bookmarksOnlySwitch.title = bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
       bookmarksOnlySwitch.addEventListener('click', function () {
-        bookmarksOnly = bookmarksOnlySwitch.getAttribute('aria-checked') !== 'true';
+        bookmarksOnly = !bookmarksOnly;
+        writeJSON(STORAGE_BOOKMARKS_ONLY, bookmarksOnly);
+        applyBookmarkFilter();
         bookmarksOnlySwitch.setAttribute('aria-checked', bookmarksOnly ? 'true' : 'false');
         bookmarksOnlySwitch.setAttribute('aria-label', bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only');
         bookmarksOnlySwitch.title = bookmarksOnly ? 'Show all cards' : 'Show bookmarked cards only';
-        writeJSON(STORAGE_BOOKMARKS_ONLY, bookmarksOnly);
-        applyBookmarkFilter();
       });
     }
 
@@ -1632,7 +1675,8 @@ document.addEventListener('DOMContentLoaded', function () {
     applyUnitBlockOrder(readUnitOrder());
 
     // Restore saved hidden units, switches reflect that on load.
-    var hiddenUnits = readJSON(STORAGE_UNIT_HIDDEN, []);
+    var hiddenUnits = readJSON(STORAGE_UNIT_HIDDEN, [2, 4, 5, 6]);
+    if (!Array.isArray(hiddenUnits)) hiddenUnits = [2, 4, 5, 6];
     hiddenUnits.forEach(function (unit) {
       cards.filter(function (c) { return c.dataset.unit === String(unit); })
            .forEach(function (c) { c.classList.add('is-unit-hidden'); });
@@ -1646,11 +1690,10 @@ document.addEventListener('DOMContentLoaded', function () {
       wireSwitch(sw, function (visible) {
         setUnitVisible(unit, visible);
 
-        var hidden = readJSON(STORAGE_UNIT_HIDDEN, []);
         var unitNum = parseInt(unit, 10);
-        if (!visible && hidden.indexOf(unitNum) === -1) hidden.push(unitNum);
-        if (visible) hidden = hidden.filter(function (u) { return u !== unitNum; });
-        writeJSON(STORAGE_UNIT_HIDDEN, hidden);
+        if (!visible && hiddenUnits.indexOf(unitNum) === -1) hiddenUnits.push(unitNum);
+        if (visible) hiddenUnits = hiddenUnits.filter(function (u) { return u !== unitNum; });
+        writeJSON(STORAGE_UNIT_HIDDEN, hiddenUnits);
       });
 
       // ---- Drag reorder for this block (vertical list — nearest by Y) ----
@@ -1889,7 +1932,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     applyLevelVisibility();
 
-    sidebar.querySelectorAll('.sidebar-bottom .sidebar-switch').forEach(function (sw) {
+    sidebar.querySelectorAll('.sidebar-bottom .sidebar-switch[data-tag]').forEach(function (sw) {
       var tag = sw.dataset.tag;
       sw.setAttribute('aria-checked', activeTags.indexOf(tag) !== -1 ? 'true' : 'false');
 

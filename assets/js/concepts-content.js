@@ -114,4 +114,18 @@
     event.preventDefault();
     toggleItem(header);
   });
+
+  const requestedConceptId = new URLSearchParams(window.location.search).get("concept");
+  if (requestedConceptId) {
+    const content = document.getElementById(requestedConceptId);
+    const item = content?.closest(".concept-item");
+    const header = item?.querySelector(".concept-item-header[aria-controls]");
+    if (!content || !item || !header) {
+      console.error(`Missing concept section for search target ${requestedConceptId}.`);
+      return;
+    }
+
+    if (header.getAttribute("aria-expanded") !== "true") toggleItem(header);
+    header.scrollIntoView({ block: "center" });
+  }
 })();
