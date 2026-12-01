@@ -3,22 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home</title>
-
+  <meta name="theme-color" content="#00231a">
+  <title>Biobox</title>
+  <link rel="stylesheet" href="../assets/css/home.css">
   <script src="../include.js"></script>
-
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../layout.css">
+  <script src="../assets/js/home-parallax.js" defer></script>
 </head>
-<body>
-
-  <!-- include.js fills this with menu.inc once the DOM is ready -->
+<body class="landing-home">
   <div data-include="menu.inc"></div>
-
-  <main>
-    <h1>Home</h1>
-    <p>Content for the Home page goes here.</p>
+  <main class="landing-scene" aria-label="Biobox home">
+    <img class="landing-layer" src="../assets/images/home-background.png"
+         alt="" aria-hidden="true" draggable="false" data-parallax-depth="0.10">
+    <img class="landing-layer" src="../assets/images/home-midground.png"
+         alt="" aria-hidden="true" draggable="false" data-parallax-depth="0.30">
+    <img class="landing-layer" src="../assets/images/home-foreground.png"
+         alt="" aria-hidden="true" draggable="false" data-parallax-depth="0.55">
+    <div class="landing-brand">
+      <img class="landing-logo" src="../assets/logo.png" alt="Biobox" width="468" height="96">
+      <div class="landing-search-shell">
+        <form class="home-search" role="search" action="#search">
+          <label class="visually-hidden" for="home-site-search">Search notes and concepts</label>
+          <div class="home-search-field">
+            <input id="home-site-search" type="search" name="q" placeholder=" "
+                   autocomplete="off" role="combobox" aria-autocomplete="list"
+                   aria-haspopup="listbox" aria-expanded="false"
+                   aria-controls="home-term-search-options">
+            <span class="home-search-prompt" aria-hidden="true">
+              <span class="home-search-caret"></span>What would you like to explore today
+            </span>
+          </div>
+          <span class="visually-hidden" data-search-status aria-live="polite"></span>
+          <button type="submit" aria-label="Search">
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="8.5" cy="8.5" r="5.5"/>
+              <path d="M13 13l4.5 4.5"/>
+            </svg>
+          </button>
+        </form>
+        <div class="home-term-search-panel" id="home-term-search-options" role="listbox"
+             aria-label="Search suggestions" hidden></div>
+      </div>
+    </div>
   </main>
-
+  <div class="landing-after" aria-hidden="true"></div>
 </body>
 </html>

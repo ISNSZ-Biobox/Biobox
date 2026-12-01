@@ -72,13 +72,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function wireMenu() {
 
     // ---- Search note cards and concept explanations ----
-    var searchForm = document.querySelector('.search');
-    var searchInput = searchForm && searchForm.querySelector('#site-search');
-    var searchOptions = searchForm && searchForm.querySelector('#term-search-options');
-    if (!searchOptions) searchOptions = document.getElementById('term-search-options');
-    var searchStatus = searchForm && searchForm.querySelector('[data-search-status]');
+    document.querySelectorAll('form[role="search"]').forEach(function (searchForm) {
+      var searchInput = searchForm.querySelector('input[role="combobox"]');
+      var searchOptions = searchInput
+        && document.getElementById(searchInput.getAttribute('aria-controls'));
+      var searchStatus = searchForm.querySelector('[data-search-status]');
 
-    if (searchForm && searchInput && searchOptions && searchForm.dataset.wired !== 'true') {
+      if (!searchInput || !searchOptions || searchForm.dataset.wired === 'true') return;
       searchForm.dataset.wired = 'true';
       var searchEntries = [];
       var visibleSearchEntries = [];
@@ -115,9 +115,12 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       function renderSearchOptions(query) {
-        visibleSearchEntries = searchEntries.filter(function (entry) {
-          return !query || entry.title.toLocaleLowerCase().indexOf(query) !== -1;
-        });
+        var normalizedQuery = query.trim().toLocaleLowerCase();
+        visibleSearchEntries = normalizedQuery
+          ? searchEntries.filter(function (entry) {
+            return entry.title.toLocaleLowerCase().indexOf(normalizedQuery) !== -1;
+          })
+          : [];
         searchOptions.replaceChildren();
         activeSearchOption = -1;
         searchInput.removeAttribute('aria-activedescendant');
@@ -251,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function () {
           console.error('Could not load search entries:', err);
           if (searchStatus) searchStatus.textContent = 'Search is unavailable.';
         });
-    }
+    });
 
     // ---- Collapsed menu: the narrow layout's dropdown panel ----
     // The CSS media query in menu.inc is what actually folds the nav into a
