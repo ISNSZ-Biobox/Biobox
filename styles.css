@@ -1084,7 +1084,23 @@ html.term-open {
   background: var(--sidebar-bg);
 }
 
+.contents-active-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 8px;
+  background: var(--term-bg);
+  box-shadow: inset 0 0 0 2px var(--term-frame);
+  pointer-events: none;
+  transition: transform 0.4s cubic-bezier(0.2, 0.75, 0.25, 1),
+              width 0.25s ease,
+              height 0.25s ease;
+}
+
 .contents-units {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1113,8 +1129,8 @@ html.term-open {
   text-decoration: none;
 }
 
-.contents-option:hover,
-.contents-option:focus-visible {
+.contents-option:hover:not([aria-current]),
+.contents-option:focus-visible:not([aria-current]) {
   background: var(--sidebar-control-bg);
 }
 
@@ -1126,8 +1142,6 @@ html.term-open {
 .contents-option[aria-current="step"],
 .contents-option[aria-current="location"] {
   color: var(--sidebar-selected-text);
-  background: var(--term-bg);
-  box-shadow: inset 0 0 0 2px var(--term-frame);
 }
 
 .contents-main {
@@ -1310,7 +1324,8 @@ html.term-open {
 
   .concept-item,
   .concept-item-header,
-  .concept-item-content {
+  .concept-item-content,
+  .contents-active-indicator {
     transition: none;
   }
 

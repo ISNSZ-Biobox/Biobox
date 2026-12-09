@@ -34,6 +34,12 @@
   });
 
   const sectionLinks = [...document.querySelectorAll('.contents-option[href^="#concept-stack-"]')];
+  const sidebar = document.querySelector(".contents-sidebar");
+  const activeIndicator = document.createElement("span");
+  activeIndicator.className = "contents-active-indicator";
+  activeIndicator.setAttribute("aria-hidden", "true");
+  sidebar?.prepend(activeIndicator);
+
   const sections = sectionLinks
     .map((link) => {
       const section = document.getElementById(link.hash.slice(1));
@@ -64,6 +70,15 @@
         entry.link.removeAttribute("aria-current");
       }
     }
+
+    if (sidebar) {
+      const sidebarRect = sidebar.getBoundingClientRect();
+      const linkRect = currentSection.link.getBoundingClientRect();
+      activeIndicator.style.width = `${linkRect.width}px`;
+      activeIndicator.style.height = `${linkRect.height}px`;
+      activeIndicator.style.transform =
+        `translate(${linkRect.left - sidebarRect.left}px, ${linkRect.top - sidebarRect.top}px)`;
+    }
   };
 
   let sectionUpdateQueued = false;
@@ -80,7 +95,7 @@
   window.addEventListener("resize", scheduleSectionUpdate);
   updateCurrentSection();
 
-  const toggleItem = (header) => {
+  const setItemExpanded = (header, expanded) => {
     const contentId = header.getAttribute("aria-controls");
     const content = contentId ? document.getElementById(contentId) : null;
     if (!content) {
@@ -89,10 +104,13 @@
       return;
     }
 
-    const isExpanded = header.getAttribute("aria-expanded") === "true";
-    header.setAttribute("aria-expanded", String(!isExpanded));
-    content.setAttribute("aria-hidden", String(isExpanded));
-    content.inert = isExpanded;
+    header.setAttribute("aria-expanded", String(expanded));
+    content.setAttribute("aria-hidden", String(!expanded));
+    content.inert = !expanded;
+  };
+
+  const toggleItem = (header) => {
+    setItemExpanded(header, header.getAttribute("aria-expanded") !== "true");
   };
 
   stacks.addEventListener("click", (event) => {
@@ -101,6 +119,15 @@
 
     const header = target.closest(".concept-item-header[aria-controls]");
     if (header) toggleItem(header);
+  });
+
+  stacks.addEventListener("dblclick", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const item = target.closest(".concept-item");
+    const header = item?.querySelector(".concept-item-header[aria-controls]");
+    if (header?.getAttribute("aria-expanded") === "true") setItemExpanded(header, false);
   });
 
   stacks.addEventListener("keydown", (event) => {
