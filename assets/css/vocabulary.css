@@ -1,0 +1,329 @@
+.vocabulary-page {
+  --vocabulary-width: 1480px;
+  --vocabulary-muted: rgba(250, 248, 244, 0.72);
+  --vocabulary-divider: rgba(224, 255, 212, 0.22);
+}
+
+.vocabulary-main {
+  width: min(calc(100% - 96px), var(--vocabulary-width));
+  margin: 0 auto;
+  padding: clamp(38px, 4vw, 64px) 0 100px;
+}
+
+.vocabulary-intro h1 {
+  margin: 0 0 10px;
+  font-size: clamp(42px, 4.4vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.vocabulary-intro p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--vocabulary-muted);
+  font-size: clamp(17px, 1.35vw, 20px);
+}
+
+.vocabulary-controls {
+  position: sticky;
+  top: var(--menu-height);
+  z-index: 20;
+  margin-top: 34px;
+  padding: 16px 0 12px;
+  background: var(--page-bg);
+  border-bottom: 1px solid var(--vocabulary-divider);
+}
+
+.vocabulary-search {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 20px;
+  color: var(--term-text);
+  background: var(--term-bg);
+  border: 1px solid rgba(224, 255, 212, 0.7);
+  border-radius: 14px;
+}
+
+.vocabulary-search svg {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+}
+
+.vocabulary-search input {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  color: var(--term-text);
+  font: inherit;
+  font-size: 17px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.vocabulary-search input::placeholder {
+  color: var(--term-text);
+  opacity: 0.68;
+}
+
+.vocabulary-search:focus-within {
+  outline: 3px solid rgba(144, 184, 0, 0.55);
+  outline-offset: 2px;
+}
+
+.unit-selector {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.unit-tab {
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding: 8px 18px;
+  color: var(--body-text);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.unit-tab:hover {
+  border-color: var(--vocabulary-divider);
+}
+
+.unit-tab[aria-pressed="true"] {
+  color: var(--term-text);
+  background: var(--term-bg);
+}
+
+.unit-tab:focus-visible,
+.listen-button:focus-visible {
+  outline: 3px solid var(--dropdown-bg);
+  outline-offset: 3px;
+}
+
+.vocabulary-results {
+  padding-top: 12px;
+}
+
+.vocabulary-status {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--vocabulary-muted);
+  font-size: 14px;
+}
+
+.vocabulary-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 56px;
+}
+
+.vocabulary-column {
+  min-width: 0;
+}
+
+.vocabulary-column:first-child {
+  padding-right: 56px;
+  border-right: 1px solid var(--vocabulary-divider);
+}
+
+.vocabulary-column:last-child {
+  padding-left: 0;
+}
+
+.vocabulary-entry {
+  padding: 24px 0 25px;
+  border-bottom: 1px solid var(--vocabulary-divider);
+}
+
+.vocabulary-entry[hidden] {
+  display: none;
+}
+
+.vocabulary-entry-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.vocabulary-term-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vocabulary-term {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 1.65vw, 26px);
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.part-of-speech {
+  padding: 2px 8px;
+  color: var(--vocabulary-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  border: 1px solid var(--vocabulary-divider);
+  border-radius: 999px;
+}
+
+.listen-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 112px;
+  min-height: 42px;
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  color: var(--term-text);
+  font: inherit;
+  font-weight: 800;
+  background: var(--term-bg);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.listen-button:hover {
+  background: #d1f6c2;
+  transform: translateY(-1px);
+}
+
+.listen-button svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+}
+
+.listen-button[aria-pressed="true"] {
+  color: #fff;
+  background: #4b8c2f;
+}
+
+.vocabulary-definition {
+  max-width: 760px;
+  margin: 11px 0 0;
+  color: var(--vocabulary-muted);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.vocabulary-empty {
+  margin: 28px 0;
+  color: var(--vocabulary-muted);
+  text-align: center;
+}
+
+.vocabulary-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .vocabulary-main {
+    width: calc(100% - 36px);
+    padding-top: 32px;
+    padding-bottom: 72px;
+  }
+
+  .vocabulary-controls {
+    margin-top: 24px;
+    padding-top: 12px;
+  }
+
+  .vocabulary-search {
+    min-height: 52px;
+    padding: 0 14px;
+  }
+
+  .vocabulary-search input {
+    height: 50px;
+    font-size: 15px;
+  }
+
+  .unit-tab {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .vocabulary-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vocabulary-column:first-child {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .vocabulary-column:last-child {
+    padding-left: 0;
+  }
+
+  .vocabulary-entry {
+    padding: 20px 0 22px;
+  }
+
+  .vocabulary-term {
+    font-size: 21px;
+  }
+
+  .listen-button {
+    min-width: 100px;
+    min-height: 40px;
+    padding: 7px 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .vocabulary-entry-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .listen-button {
+    min-width: 42px;
+    padding: 9px;
+  }
+
+  .listen-button .listen-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-tab,
+  .listen-button {
+    transition: none;
+  }
+}

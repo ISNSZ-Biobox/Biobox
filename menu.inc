@@ -9,10 +9,8 @@
      aren't rewritten the same way. -->
 <style>
   /* ---------- Menu bar ----------
-     Full-bleed across the viewport, always. min-height rather than a fixed
-     height, so the bar grows if a link ever wraps instead of clipping it.
-     The nav below wraps rather than overflowing, which is what keeps this
-     100vw honest at every width. */
+     The logo, search, and single-row navigation share one desktop row.
+     Narrow layouts fold the navigation and search into the menu panel. */
   .site-header {
     position: fixed;
     top: 0;
@@ -63,20 +61,25 @@
     min-height: var(--menu-height);
     padding: 0 var(--menu-padding);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: var(--menu-logo-width) minmax(0, 1fr);
+    column-gap: var(--menu-column-gap);
     align-items: center;
     position: relative;
     background: var(--menu-bg);
     color: var(--menu-text);
     transition: background-color 0.4s ease, color 0.4s ease;
   }
-  :root { --menu-search-width: clamp(180px, 20vw, 240px); }
+  :root {
+    --menu-search-width: clamp(180px, 20vw, 240px);
+    --menu-logo-width: 180px;
+    --menu-column-gap: clamp(12px, 1.25vw, 24px);
+  }
 
   .logo {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 180px;
+    width: var(--menu-logo-width);
     height: 64px;
     text-decoration: none;
     flex-shrink: 0;
@@ -122,13 +125,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    /* Last-resort safety valve: if the bar is ever squeezed tighter than the
-       tightening stages above allow, the nav wraps to a second row instead of
-       forcing the bar wider than the viewport. */
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 0;
-    padding-left: calc(var(--menu-search-width) / 2 + 12px);
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    padding-left: calc(var(--menu-search-width) + var(--menu-column-gap));
   }
 
   .nav-active-indicator {
@@ -150,8 +149,7 @@
 
   /* min-width:0 + nowrap let a flex item shrink (and, at the wrap point, move
      to the next row) instead of forcing the bar wider than the viewport. */
-  .main-nav > a,
-  .support-toggle {
+  .main-nav > a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -166,8 +164,13 @@
     border: 0;
     border-bottom: 3px solid transparent;
     cursor: pointer;
+    transition: transform 140ms ease;
+    transform-origin: center;
   }
 
+  @media (hover: hover) {
+    .main-nav > a:hover { transform: scale(1.04); }
+  }
   .main-nav > a:hover { border-bottom-color: var(--menu-accent); }
   .main-nav > a[aria-current="page"] { border-bottom-color: var(--menu-accent); }
   .main-nav.has-active-indicator > a:hover,
@@ -175,18 +178,10 @@
     border-bottom-color: transparent;
   }
 
-  .support-toggle svg {
-    width: 12px;
-    height: 12px;
-    flex-shrink: 0;
-    transition: transform 0.15s ease;
-  }
-  .support-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-
   .search {
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: calc(var(--menu-padding) + var(--menu-logo-width) + var(--menu-column-gap));
     z-index: 1;
     width: var(--menu-search-width);
     align-self: center;
@@ -198,7 +193,7 @@
     border: 1px solid var(--menu-accent);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
-    transform: translate(-50%, -50%);
+    transform: translateY(-50%);
   }
   .search:focus-within { border-color: var(--menu-accent); }
 
@@ -221,42 +216,29 @@
   }
 
   /* ---------- Wide layout: shrink before folding ----------
-     Placed after the base rules above so these actually win (same specificity,
-     later in the sheet). Three tightening stages give the links back more of
-     the bar as the screen narrows:
-       <=1400px  links lose their generous padding, logo shrinks
-       <=1180px  link padding tightens further
-       <=1100px  nav folds into the compact menu
-     Even after all three, .main-nav wraps onto a second row rather than
-     forcing the bar wider than the viewport — which is what keeps the
-     full-bleed 100vw bar honest at every width. */
+     Tightening stages preserve one navigation row until it folds into the
+     compact menu at 1100px. */
   @media (max-width: 1400px) {
-    .logo { width: 140px; height: 52px; }
-    .main-nav { gap: 2px; }
-    .main-nav > a,
-    .support-toggle { padding: 10px 12px; }
+    :root { --menu-logo-width: 140px; }
+    .logo { height: 52px; }
+    .main-nav > a { padding: 10px 12px; }
   }
 
   @media (max-width: 1180px) {
     .menu-bar { padding: 0 16px; }
-    .main-nav { gap: 1px; }
-    .main-nav > a,
-    .support-toggle { padding: 8px 6px; }
+    .main-nav > a { padding: 8px 6px; }
     .search { height: 34px; }
   }
   @media (max-width: 1300px) {
-    .main-nav > a,
-    .support-toggle {
+    .main-nav > a {
       padding: 8px 6px;
       font-size: clamp(13px, 1.1vw, 15px);
     }
   }
   @media (max-width: 980px) {
-    .logo { width: 96px; }
+    :root { --menu-logo-width: 96px; }
     .menu-bar { padding: 0 8px; }
-    .main-nav { gap: 0; }
-    .main-nav > a,
-    .support-toggle { padding: 8px 4px; }
+    .main-nav > a { padding: 8px 4px; }
   }
 
   .search button {
@@ -276,73 +258,10 @@
 
   .logo:focus-visible,
   .main-nav a:focus-visible,
-  .main-nav a:focus-visible,
-  .support-toggle:focus-visible,
   .menu-toggle:focus-visible,
   .search button:focus-visible {
     outline: 2px solid var(--dropdown-bg);
     outline-offset: 2px;
-  }
-
-  .support {
-    position: relative;
-    /* The trigger's own height, derived rather than hardcoded: padding on
-       both sides plus one line of the trigger's text (1.4 line-height at the
-       17px root font size). The tightening stages change the padding, and
-       --support-trigger-pad below tracks that, so this stays correct if the
-       font or the padding changes. .dropdown uses it to find the bar's
-       bottom edge from inside this box. */
-    --support-trigger-pad: 10px;
-    --support-trigger-h: calc(2 * var(--support-trigger-pad) + 1.4 * 17px);
-    display: flex;
-    align-items: center;
-    margin-left: 0;
-  }
-
-  .dropdown {
-
-    position: absolute;
-    /* Anchored to the menu bar's bottom edge, not to the trigger's box.
-       `top: 100%` used to resolve against .support, which is only as tall as
-       the Support button (47px) inside an 80px bar — so the panel opened 17px
-       up inside the bar and overlapped it. The offset below moves the panel
-       down to the bar's bottom edge and then past it, and is written from the
-       same --menu-height as the bar.
-
-       The 100% is the .support box height; the bracketed term spans from the
-       trigger's bottom to the bar's bottom, then 4px of gap clears the bar. */
-    top: calc(100% + (var(--menu-height) - var(--support-trigger-h)) / 2 + 4px);
-    left: 0;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    min-width: 160px;
-    padding: 8px;
-    background: var(--dropdown-bg);
-    color: var(--dropdown-text);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-  }
-  .dropdown[hidden] { display: none; }
-
-  /* The tightening stages above shrink the Support trigger's padding, which
-     changes its height. Re-declaring the variable here — after .support and
-     .dropdown — is what keeps the dropdown flush with the bar's bottom edge
-     at those widths instead of drifting up by (10 - 8) = 2px. */
-  @media (max-width: 1180px) {
-    .support { --support-trigger-pad: 8px; }
-  }
-
-  .dropdown a {
-    padding: 10px 12px;
-    font-weight: 700;
-    color: var(--dropdown-text);
-    text-decoration: none;
-    border-radius: 4px;
-  }
-  .dropdown a:hover { background: rgba(6, 36, 2, 0.12); }
-  .dropdown a:focus-visible {
-    outline: 2px solid var(--dropdown-text);
-    outline-offset: -2px;
   }
 
   .visually-hidden {
@@ -355,16 +274,18 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .support-toggle svg { transition: none; }
     .main-nav.has-active-indicator .nav-active-indicator { transition: none; }
   }
 
   /* ---------- Narrow layout: the nav folds into a dropdown ----------
      The bar keeps its full-bleed width and just shrinks (shorter height,
-     smaller logo, tighter padding), the links, support submenu, search and
-     support dropdown move into one panel that drops down under the bar. */
+     smaller logo, tighter padding); links and search move into one panel
+     that drops down under the bar. */
   @media (max-width: 1100px) {
-    :root { --menu-height: 64px; }
+    :root {
+      --menu-height: 64px;
+      --menu-logo-width: 140px;
+    }
 
     .menu-bar {
       display: flex;
@@ -373,10 +294,7 @@
       gap: 8px;
     }
 
-    .logo {
-      width: 140px;
-      height: 48px;
-    }
+    .logo { height: 48px; }
 
     .menu-toggle { display: inline-flex; }
 
@@ -384,28 +302,26 @@
       position: fixed;
       display: none;
       top: var(--menu-height);
-      left: 0;
-      /* Anchored to the viewport's right edge with 100% rather than 100vw,
-         so a visible scrollbar cannot push the panel off screen. */
-      right: auto;
-      width: 100%;
+      right: var(--menu-padding);
+      left: auto;
+      width: min(340px, calc(100vw - 32px));
       height: auto;
       max-height: calc(100vh - var(--menu-height));
       overflow-y: auto;
       margin-left: 0;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       gap: 4px;
       padding: 8px var(--menu-padding) var(--menu-padding);
       background: var(--menu-bg);
+      border-radius: 0 0 14px 14px;
       color: var(--menu-text);
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
       padding-left: var(--menu-padding);
     }
     .main-nav.is-open { display: flex; }
 
-    .main-nav > a,
-    .support-toggle {
+    .main-nav > a {
       width: 100%;
       padding: 14px 16px;
       justify-content: center;
@@ -421,19 +337,6 @@
     .main-nav.has-active-indicator > a:hover,
     .main-nav.has-active-indicator > a[aria-current="page"] {
       border-left-color: transparent;
-    }
-
-    .support {
-      width: 100%;
-      flex-direction: column;
-      align-items: stretch;
-      margin-left: 0;
-    }
-    .dropdown {
-      position: static;
-      min-width: 0;
-      box-shadow: none;
-      border-radius: 8px;
     }
 
     .search {
@@ -483,25 +386,9 @@
       <a href="__BASE__Pages/All.html">Notes</a>
       <a href="__BASE__Pages/Molecules.html">Molecules</a>
       <a href="__BASE__Pages/Concepts.html">Concepts</a>
+      <a href="__BASE__Pages/Vocabulary.html">Vocabulary</a>
       <a href="__BASE__Pages/CaseStudies.html">Case Studies</a>
       <span class="nav-active-indicator" aria-hidden="true"></span>
-
-      <div class="support">
-        <button class="support-toggle" type="button"
-                aria-expanded="false" aria-controls="support-menu">
-          Support
-          <svg viewBox="0 0 12 12" aria-hidden="true" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 4l4 4 4-4"/>
-          </svg>
-        </button>
-
-        <div class="dropdown" id="support-menu" hidden>
-          <a href="#team">Team</a>
-          <a href="__BASE__Pages/Resources.html">Resources</a>
-          <a href="#help">Help</a>
-        </div>
-      </div>
 
       <form class="search" role="search" action="#search">
         <label class="visually-hidden" for="site-search">Search terms</label>
@@ -524,8 +411,8 @@
        aria-label="Search suggestions" hidden></div>
 </header>
 
-<!-- The behaviour for the collapsed menu and Support dropdown is wired up by
-     include.js, not by an inline script here. An inline
+<!-- The behaviour for the collapsed menu is wired up by include.js, not by an
+     inline script here. An inline
      script that arrives inside this injected fragment is dropped whenever
      inline script execution is blocked (page CSP without 'unsafe-inline', a
      script-blocking extension, …) and by dev servers that rewrite text/html
