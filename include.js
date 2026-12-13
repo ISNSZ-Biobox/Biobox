@@ -1,3 +1,28 @@
+// Restore the direction requested by the previous page's navigation before
+// the incoming page can paint.
+(function initializePageEntryTransition() {
+  var direction;
+  try {
+    direction = window.sessionStorage.getItem('biobox-page-transition');
+    window.sessionStorage.removeItem('biobox-page-transition');
+  } catch (error) {
+    console.error('Could not restore page transition:', error);
+    return;
+  }
+
+  if ((direction !== 'left' && direction !== 'right')
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  document.documentElement.dataset.pageEnter = direction;
+  document.addEventListener('animationend', function clearPageEntry(event) {
+    if (event.target.matches('body > main')
+        && event.animationName === 'page-enter-from-' + direction) {
+      document.documentElement.removeAttribute('data-page-enter');
+      document.removeEventListener('animationend', clearPageEntry);
+    }
+  });
+})();
+
 // Wait for the DOM so the page placeholders and controls have been parsed.
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -271,6 +296,9 @@ document.addEventListener('DOMContentLoaded', function () {
       nav.classList.toggle('is-open', open);
       navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (open && activeNavLink) {
+        requestAnimationFrame(function () { moveNavIndicator(activeNavLink); });
+      }
     }
 
     // Matches the fold media query in menu.inc. Written as a variable because
@@ -378,6 +406,82 @@ document.addEventListener('DOMContentLoaded', function () {
       if (linkFile === currentFile) a.setAttribute('aria-current', 'page');
     });
 
+    var topLevelNavLinks = nav
+      ? Array.prototype.slice.call(nav.querySelectorAll(':scope > a[href$=".html"]'))
+      : [];
+    var activeNavLink = topLevelNavLinks.find(function (link) {
+      return link.getAttribute('aria-current') === 'page';
+    }) || null;
+    var navIndicator = nav && nav.querySelector('.nav-active-indicator');
+
+    function moveNavIndicator(link) {
+      if (!nav || !navIndicator || !link) return;
+      var isCollapsed = narrowQuery.matches;
+      var container = isCollapsed ? nav : nav.parentElement;
+      if (!container) return;
+      var containerRect = container.getBoundingClientRect();
+      var linkRect = link.getBoundingClientRect();
+      if (!containerRect.width || !linkRect.width) return;
+
+      var x = linkRect.left - containerRect.left;
+      var y = isCollapsed
+        ? linkRect.top - containerRect.top
+        : linkRect.bottom - containerRect.top - 3;
+      navIndicator.style.width = isCollapsed ? '3px' : linkRect.width + 'px';
+      navIndicator.style.height = isCollapsed ? linkRect.height + 'px' : '3px';
+      navIndicator.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
+    }
+
+    if (nav && navIndicator && nav.dataset.indicatorWired !== 'true') {
+      nav.dataset.indicatorWired = 'true';
+      if (activeNavLink) {
+        moveNavIndicator(activeNavLink);
+        requestAnimationFrame(function () {
+          nav.classList.add('has-active-indicator');
+        });
+      }
+
+      window.addEventListener('resize', function () {
+        moveNavIndicator(activeNavLink);
+      });
+    }
+
+    if (nav && nav.dataset.pageTransitionWired !== 'true') {
+      nav.dataset.pageTransitionWired = 'true';
+      nav.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0
+            || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+            || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            || document.documentElement.classList.contains('page-exiting')) return;
+        if (!(event.target instanceof Element)) return;
+
+        var link = event.target.closest('a[href$=".html"]');
+        if (!link || link.parentElement !== nav || link.hasAttribute('download')
+            || (link.target && link.target !== '_self')) return;
+
+        var destination = new URL(link.href, window.location.href);
+        if (destination.origin !== window.location.origin
+            || (destination.pathname === window.location.pathname
+                && destination.search === window.location.search)) return;
+
+        var targetIndex = topLevelNavLinks.indexOf(link);
+        var currentIndex = topLevelNavLinks.indexOf(activeNavLink);
+        var direction = targetIndex > currentIndex ? 'right' : 'left';
+        try {
+          window.sessionStorage.setItem('biobox-page-transition', direction);
+        } catch (error) {
+          console.error('Could not save page transition:', error);
+        }
+
+        moveNavIndicator(link);
+        document.documentElement.classList.add('page-exiting');
+        event.preventDefault();
+        window.setTimeout(function () {
+          window.location.assign(destination.href);
+        }, 260);
+      });
+    }
+
   }
 
   // Covers pages that inline the menu markup instead of loading a fragment.
@@ -429,14 +533,14 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     ];
 
-    function paneContent(card, pane) {
+    function paneContent(card, pane, grid) {
       var html = card.getAttribute(pane.contentAttr);
       if (html) return html;
-      // Only the Notes side has a sensible generic fallback; Case Studies
-      // says so explicitly rather than showing the Notes text twice.
-      return pane.key === 'notes'
-        ? '<p>Content goes here.</p>'
-        : '<p>No case study has been added for this term yet.</p>';
+      if (pane.key === 'notes') {
+        if (grid && grid.getAttribute('data-content-placeholder') === 'false') return '';
+        return '<p>Content goes here.</p>';
+      }
+      return '<p>No case study has been added for this term yet.</p>';
     }
 
     function paneImage(card, pane) {
@@ -507,7 +611,7 @@ document.addEventListener('DOMContentLoaded', function () {
           });
         }
         var pane = panes.filter(function (p) { return p.key === key; })[0] || panes[0];
-        body.innerHTML = paneContent(card, pane);
+        body.innerHTML = paneContent(card, pane, grid);
         var img = paneImage(card, pane);
         var imageContent = paneImageContent(card, pane);
         image.innerHTML = imageContent;
@@ -599,9 +703,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    // Every card opens the popup. There is only one card variant now —
-    // `.term.box`. The old `.term.page` variant was a link that navigated
-    // away to another page; those four cards are Term boxes like the rest.
     document.querySelectorAll('.term.box').forEach(function (card) {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
@@ -735,7 +836,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var filtersToggle = document.querySelector('.filters-toggle');
     var filtersBackdrop = document.querySelector('.filters-backdrop');
-    var filtersQuery = window.matchMedia('(max-width: 900px)');
+    var filtersQuery = window.matchMedia('(max-width: 1400px)');
 
     function closeFilters(restoreFocus) {
       if (!sidebar.classList.contains('is-open')) return;

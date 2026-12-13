@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var backdrop = document.querySelector('.filters-backdrop');
   if (!sidebar || !toggle || !backdrop) return;
 
-  var mobileFilters = window.matchMedia('(max-width: 900px)');
+  var responsiveFilters = window.matchMedia('(max-width: 1400px)');
 
   function closeFilters(restoreFocus) {
     if (!sidebar.classList.contains('is-open')) return;
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function openFilters() {
-    if (!mobileFilters.matches) return;
+    if (!responsiveFilters.matches) return;
     sidebar.classList.add('is-open');
     document.documentElement.classList.add('filters-open');
     document.body.classList.add('filters-open');
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
       closeFilters(true);
     }
   });
-  mobileFilters.addEventListener('change', function (event) {
+  responsiveFilters.addEventListener('change', function (event) {
     if (!event.matches) closeFilters(false);
   });
 });

@@ -131,6 +131,23 @@
     padding-left: calc(var(--menu-search-width) / 2 + 12px);
   }
 
+  .nav-active-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--menu-accent);
+    pointer-events: none;
+  }
+  .main-nav.has-active-indicator .nav-active-indicator {
+    transition: width 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+                height 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+                transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
   /* min-width:0 + nowrap let a flex item shrink (and, at the wrap point, move
      to the next row) instead of forcing the bar wider than the viewport. */
   .main-nav > a,
@@ -153,6 +170,10 @@
 
   .main-nav > a:hover { border-bottom-color: var(--menu-accent); }
   .main-nav > a[aria-current="page"] { border-bottom-color: var(--menu-accent); }
+  .main-nav.has-active-indicator > a:hover,
+  .main-nav.has-active-indicator > a[aria-current="page"] {
+    border-bottom-color: transparent;
+  }
 
   .support-toggle svg {
     width: 12px;
@@ -335,6 +356,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .support-toggle svg { transition: none; }
+    .main-nav.has-active-indicator .nav-active-indicator { transition: none; }
   }
 
   /* ---------- Narrow layout: the nav folds into a dropdown ----------
@@ -395,6 +417,10 @@
     .main-nav > a[aria-current="page"] {
       border-left-color: var(--menu-accent);
       background: rgba(255, 255, 255, 0.08);
+    }
+    .main-nav.has-active-indicator > a:hover,
+    .main-nav.has-active-indicator > a[aria-current="page"] {
+      border-left-color: transparent;
     }
 
     .support {
@@ -458,6 +484,7 @@
       <a href="__BASE__Pages/Molecules.html">Molecules</a>
       <a href="__BASE__Pages/Concepts.html">Concepts</a>
       <a href="__BASE__Pages/CaseStudies.html">Case Studies</a>
+      <span class="nav-active-indicator" aria-hidden="true"></span>
 
       <div class="support">
         <button class="support-toggle" type="button"

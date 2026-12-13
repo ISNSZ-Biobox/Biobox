@@ -166,6 +166,7 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, var(--term-width)));
   grid-auto-flow: row;
+  justify-content: center;
   justify-items: center;
   gap: var(--term-row-gap) var(--term-column-gap);
 }
@@ -340,7 +341,6 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
 .all-page .term[data-unit="1"] .term-icon {
   background-image: url("assets/icons/Concepts.png");
 }
-.all-page .term[data-unit="3"] .term-icon,
 .molecules-page .term .term-icon {
   background-image: url("assets/icons/SimpleMolecules.png");
 }
@@ -619,8 +619,9 @@ html.term-open {
 }
 
 @media (max-width: 900px) {
-  /* Single column: the cards stack, so the centred three-column track is
-     replaced by one full-width track. */
+  :root { --term-width: clamp(260px, 40vw, 360px); }
+
+  /* The page grid has one track; the term grid keeps two wider card columns. */
   .page-grid {
     grid-template-columns: minmax(0, 1fr);
     justify-content: stretch;
@@ -632,7 +633,7 @@ html.term-open {
   .all-layout .page-grid > .term-grid { grid-column: 1; }
   .term-grid {
     grid-column: auto;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, var(--term-width)));
   }
 }
 
@@ -1340,22 +1341,60 @@ html.term-open {
 
 @media (max-width: 900px) {
   .contents-page > h1 {
-    margin-left: 274px;
-  }
-
-  .contents-progress-panel {
-    width: calc(20vw - 94.8px);
+    margin-left: 24px;
   }
 
   .contents-layout {
-    margin-left: 274px;
+    margin-left: 0;
     padding-right: 16px;
+  }
+
+  .contents-sidebar,
+  .contents-progress-panel {
+    display: none;
   }
 
   .all-layout {
     flex-direction: column;
   }
 
+  .all-layout .page-grid { margin-left: 0; }
+}
+
+@media (max-width: 600px) {
+  .term-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contents-page > h1 {
+    font-size: 1.5rem;
+  }
+
+  .contents-layout {
+    padding-right: 12px;
+  }
+
+  .concept-stack > h2 {
+    font-size: 20px;
+  }
+
+  .concept-item-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .concept-item-labels {
+    align-self: flex-end;
+    justify-content: flex-end;
+  }
+
+  .concept-item {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1400px) {
   .filters-toggle {
     position: fixed;
     top: calc(var(--menu-height) + 12px);
@@ -1375,6 +1414,7 @@ html.term-open {
     font-weight: 700;
     cursor: pointer;
   }
+
   .filters-toggle:focus-visible {
     outline: 2px solid var(--term-frame);
     outline-offset: 3px;
@@ -1408,6 +1448,7 @@ html.term-open {
     visibility: hidden;
     transition: transform 0.25s ease, visibility 0s linear 0.25s;
   }
+
   .sidebar.is-open,
   .molecules-sidebar.is-open {
     transform: translateX(0);
@@ -1421,46 +1462,94 @@ html.term-open {
     overscroll-behavior: none;
   }
 
-  .all-layout .page-grid { margin-left: 0; }
+  .all-layout .page-grid {
+    margin-left: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .all-layout .page-grid > .term-grid {
+    grid-column: 1;
+  }
 }
 
-@media (max-width: 600px) {
-  .contents-page > h1 {
-    margin-left: 196px;
-    font-size: 1.5rem;
-  }
+@keyframes page-fade-out {
+  to { opacity: 0; }
+}
 
-  .contents-progress-panel {
-    display: none;
-  }
+@keyframes page-enter-from-left {
+  from { opacity: 0; transform: translateX(-1.5rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
 
-  .contents-layout {
-    margin-left: 196px;
-    padding-right: 12px;
-  }
+@keyframes page-enter-from-right {
+  from { opacity: 0; transform: translateX(1.5rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
 
-  .contents-sidebar {
-    width: 180px;
-    padding-right: 22px;
-    padding-left: 22px;
-  }
+@keyframes contents-progress-wipe-in {
+  from { clip-path: inset(100% 0 0); }
+  to { clip-path: inset(0); }
+}
 
-  .concept-stack > h2 {
-    font-size: 20px;
-  }
+@keyframes sidebar-content-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
-  .concept-item-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
+body > .contents-progress-panel > dna-progress {
+  animation: contents-progress-wipe-in 600ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
 
-  .concept-item-labels {
-    align-self: flex-end;
-    justify-content: flex-end;
-  }
+html[data-page-enter] body > .sidebar > *,
+html[data-page-enter] body > .molecules-sidebar > *,
+html[data-page-enter] body > .contents-sidebar > :not(.contents-active-indicator),
+html[data-page-enter] body > .contents-progress-panel > .contents-progress-toggle {
+  animation: sidebar-content-fade-in 420ms ease both;
+}
 
-  .concept-item {
-    width: 100%;
+html[data-page-enter] body > .contents-progress-panel > dna-progress {
+  animation: contents-progress-wipe-in 600ms cubic-bezier(0.2, 0.75, 0.25, 1) both,
+             sidebar-content-fade-in 420ms ease both;
+}
+
+html[data-page-enter="left"] body > main,
+html[data-page-enter="left"] body > .backdrop,
+html[data-page-enter="left"] body > .landing-after {
+  animation: page-enter-from-left 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+html[data-page-enter="right"] body > main,
+html[data-page-enter="right"] body > .backdrop,
+html[data-page-enter="right"] body > .landing-after {
+  animation: page-enter-from-right 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+html.page-exiting body > main,
+html.page-exiting body > .backdrop,
+html.page-exiting body > .landing-after,
+html.page-exiting body > .sidebar,
+html.page-exiting body > .molecules-sidebar,
+html.page-exiting body > .contents-sidebar,
+html.page-exiting body > .contents-progress-panel {
+  animation: page-fade-out 260ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.page-exiting body > main,
+  html.page-exiting body > .backdrop,
+  html.page-exiting body > .landing-after,
+  html.page-exiting body > .sidebar,
+  html.page-exiting body > .molecules-sidebar,
+  html.page-exiting body > .contents-sidebar,
+  html.page-exiting body > .contents-progress-panel,
+  html[data-page-enter] body > main,
+  html[data-page-enter] body > .backdrop,
+  html[data-page-enter] body > .landing-after,
+  html[data-page-enter] body > .sidebar > *,
+  html[data-page-enter] body > .molecules-sidebar > *,
+  html[data-page-enter] body > .contents-sidebar > :not(.contents-active-indicator),
+  html[data-page-enter] body > .contents-progress-panel > *,
+  body > .contents-progress-panel > dna-progress {
+    animation: none;
   }
 }

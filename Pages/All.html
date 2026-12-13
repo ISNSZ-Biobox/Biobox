@@ -26,199 +26,7 @@
         Filters
       </button>
       <div class="filters-backdrop" hidden aria-hidden="true"></div>
-      <aside class="sidebar" id="term-filters" aria-label="Term filters">
 
-        <div class="sidebar-section sidebar-top">
-          <p class="sidebar-eyebrow">Sort</p>
-
-          <div class="sidebar-sort-row">
-            <button type="button" class="sidebar-sort-toggle" aria-expanded="false" aria-haspopup="listbox">
-              <span class="sidebar-sort-label">Unit</span>
-              <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 4l4 4 4-4"/>
-              </svg>
-            </button>
-
-            <button type="button" class="sidebar-order-toggle" aria-pressed="false" aria-label="Sort descending">
-              <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 13V3M4 7l4-4 4 4"/>
-              </svg>
-            </button>
-          </div>
-
-          <div class="sidebar-sort-panel" role="listbox" hidden>
-            <button type="button" class="sidebar-sort-option" role="option" data-mode="unit" aria-selected="true">Unit</button>
-            <button type="button" class="sidebar-sort-option" role="option" data-mode="visits" aria-selected="false">Visits</button>
-            <button type="button" class="sidebar-sort-option" role="option" data-mode="custom" aria-selected="false">Custom</button>
-          </div>
-
-          <!-- Shown only while "Unit" is the active sort mode -->
-          <div class="sidebar-unit-panel" id="unit-panel" hidden>
-            <div class="sidebar-unit-block" data-unit="1" draggable="false" tabindex="0">
-              <span class="sidebar-unit-block-label">Unit 1</span>
-              <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-unit-switch="1" aria-label="Show Unit 1 cards">
-                <span class="sidebar-switch-thumb"></span>
-              </button>
-            </div>
-            <div class="sidebar-unit-block" data-unit="2" draggable="false" tabindex="0">
-              <span class="sidebar-unit-block-label">Unit 2</span>
-              <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="2" aria-label="Show Unit 2 cards">
-                <span class="sidebar-switch-thumb"></span>
-              </button>
-            </div>
-            <div class="sidebar-unit-block" data-unit="3" draggable="false" tabindex="0">
-              <span class="sidebar-unit-block-label">Unit 3</span>
-              <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-unit-switch="3" aria-label="Show Unit 3 cards">
-                <span class="sidebar-switch-thumb"></span>
-              </button>
-            </div>
-            <div class="sidebar-unit-block" data-unit="4" draggable="false" tabindex="0">
-              <span class="sidebar-unit-block-label">Unit 4</span>
-              <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="4" aria-label="Show Unit 4 cards">
-                <span class="sidebar-switch-thumb"></span>
-              </button>
-            </div>
-            <div class="sidebar-unit-block" data-unit="5" draggable="false" tabindex="0">
-              <span class="sidebar-unit-block-label">Unit 5</span>
-              <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="5" aria-label="Show Unit 5 cards">
-                <span class="sidebar-switch-thumb"></span>
-              </button>
-            </div>
-            <div class="sidebar-unit-block" data-unit="6" draggable="false" tabindex="0">
-              <span class="sidebar-unit-block-label">Unit 6</span>
-              <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="6" aria-label="Show Unit 6 cards">
-                <span class="sidebar-switch-thumb"></span>
-              </button>
-            </div>
-          </div>
-
-          <div class="sidebar-visits-panel" id="visits-panel" hidden>
-            <p class="sidebar-eyebrow">Most Visited:</p>
-            <div class="sidebar-period-options" role="group" aria-label="Visit period">
-              <button type="button" class="sidebar-period-option" data-period="week" aria-pressed="false">This week</button>
-              <button type="button" class="sidebar-period-option" data-period="month" aria-pressed="false">This Month</button>
-              <button type="button" class="sidebar-period-option" data-period="total" aria-pressed="true">Total</button>
-            </div>
-          </div>
-
-          <div class="sidebar-label-panel" id="label-panel" hidden>
-            <div class="sidebar-custom-order-actions" aria-label="Custom order history">
-              <button type="button" data-restore-order aria-label="Restore default order" title="Restore default order">
-                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 7a5 5 0 1 1 .8 4.7M3 3v4h4"/>
-                </svg>
-                <span>Default</span>
-              </button>
-              <button type="button" data-undo-order aria-label="Undo order change" title="Undo order change" disabled>
-                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 4 2.5 7.5 6 11M3 7.5h6a4 4 0 0 1 4 4"/>
-                </svg>
-                <span>Undo</span>
-              </button>
-              <button type="button" data-redo-order aria-label="Redo order change" title="Redo order change" disabled>
-                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m10 4 3.5 3.5L10 11m3-3.5H7a4 4 0 0 0-4 4"/>
-                </svg>
-                <span>Redo</span>
-              </button>
-            </div>
-            <div class="sidebar-label-controls" data-label-controls hidden>
-              <p class="sidebar-eyebrow sidebar-label-heading">Labels</p>
-              <div class="sidebar-label-actions">
-                <button type="button" class="sidebar-action-toggle" data-add-labels aria-pressed="false">Add</button>
-                <button type="button" class="sidebar-action-toggle" data-remove-labels aria-pressed="false">Remove</button>
-                <button type="button" class="sidebar-action-toggle sidebar-clear-labels" data-clear-labels aria-label="Clear all labels">
-                  <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 4h10M6 4V2.5h4V4m2 0-.6 9H4.6L4 4m2.5 2.5v4m3-4v4"/>
-                  </svg>
-                  <span>Clear</span>
-                </button>
-              </div>
-            </div>
-            <div class="sidebar-label-options" data-label-options hidden>
-              <button type="button" data-label-value="1">1</button>
-              <button type="button" data-label-value="2">2</button>
-              <button type="button" data-label-value="3">3</button>
-              <button type="button" data-label-value="4">4</button>
-              <button type="button" data-label-value="5">5</button>
-            </div>
-            <p class="sidebar-help" data-label-selection-help hidden>Choose term cards, then choose a label.</p>
-            <p class="sidebar-help" data-remove-labels-help hidden>Choose term cards, then select Remove again to remove their labels.</p>
-            <button type="button" class="sidebar-action-toggle sidebar-bulk-move-toggle" data-bulk-move aria-pressed="false">Move in Bulk</button>
-            <p class="sidebar-help" data-bulk-move-help hidden>Choose cards, then drag any selected card to move them together.</p>
-            <div class="sidebar-switch-row sidebar-show-labels">
-              <span class="sidebar-switch-row-label">Show labels</span>
-              <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-show-labels aria-label="Show card labels">
-                <span class="sidebar-switch-thumb"></span>
-              </button>
-            </div>
-            <div data-label-priority>
-              <p class="sidebar-eyebrow sidebar-label-priority-title">Label priority</p>
-              <div class="sidebar-label-blocks">
-                <div class="sidebar-unit-block" data-label="1" draggable="false" tabindex="0" role="group" aria-label="Label 1; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
-                  <span class="sidebar-unit-block-label">Label 1</span>
-                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="1" aria-label="Show Label 1 cards">
-                    <span class="sidebar-switch-thumb"></span>
-                  </button>
-                </div>
-                <div class="sidebar-unit-block" data-label="2" draggable="false" tabindex="0" role="group" aria-label="Label 2; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
-                  <span class="sidebar-unit-block-label">Label 2</span>
-                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="2" aria-label="Show Label 2 cards">
-                    <span class="sidebar-switch-thumb"></span>
-                  </button>
-                </div>
-                <div class="sidebar-unit-block" data-label="3" draggable="false" tabindex="0" role="group" aria-label="Label 3; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
-                  <span class="sidebar-unit-block-label">Label 3</span>
-                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="3" aria-label="Show Label 3 cards">
-                    <span class="sidebar-switch-thumb"></span>
-                  </button>
-                </div>
-                <div class="sidebar-unit-block" data-label="4" draggable="false" tabindex="0" role="group" aria-label="Label 4; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
-                  <span class="sidebar-unit-block-label">Label 4</span>
-                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="4" aria-label="Show Label 4 cards">
-                    <span class="sidebar-switch-thumb"></span>
-                  </button>
-                </div>
-                <div class="sidebar-unit-block" data-label="5" draggable="false" tabindex="0" role="group" aria-label="Label 5; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
-                  <span class="sidebar-unit-block-label">Label 5</span>
-                  <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="5" aria-label="Show Label 5 cards">
-                    <span class="sidebar-switch-thumb"></span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="sidebar-section sidebar-bottom">
-          <div class="sidebar-switch-row">
-            <span class="sidebar-switch-row-label">Bookmarks</span>
-            <button type="button" class="sidebar-switch" role="switch" data-bookmarked-only aria-checked="false" aria-label="Show bookmarked cards only" title="Show bookmarked cards only">
-              <span class="sidebar-switch-thumb"></span>
-            </button>
-          </div>
-          <div class="sidebar-switch-row">
-            <span class="sidebar-switch-row-label">Standard Level</span>
-            <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-tag="sl" aria-label="Toggle SL tag">
-              <span class="sidebar-switch-thumb"></span>
-            </button>
-          </div>
-          <div class="sidebar-switch-row">
-            <span class="sidebar-switch-row-label">Higher Level</span>
-            <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-tag="hl" aria-label="Toggle HL tag">
-              <span class="sidebar-switch-thumb"></span>
-            </button>
-          </div>
-          <div class="sidebar-switch-row">
-            <span class="sidebar-switch-row-label">Extended (Outside IB Syllabus)</span>
-            <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-tag="ex" aria-label="Toggle Ex tag">
-              <span class="sidebar-switch-thumb"></span>
-            </button>
-          </div>
-        </div>
-
-      </aside>
 
       <!-- ---------- Card grid ---------- -->
       <div class="page-grid">
@@ -892,156 +700,199 @@
           <div class="term-icon"></div>
           <span class="term-text">Climate Change - Evolution</span>
         </div>
-        <div class="term box" data-id="term-38" data-unit="3" data-title="Diffusion &amp; Osmosis"
-             data-content="
-               <p><strong>Diffusion:</strong> the net movement of molecules from an area of higher concentration to an area of lower concentration.</p>
-               <p><strong>Concentration gradient:</strong> the difference in concentration across a distance.</p>
-               <p><strong>Equilibrium:</strong> a state in which net movement stops while molecules continue to move.</p>
-               <br>
-               <p><strong>Osmosis:</strong> the diffusion of water across a semi-permeable membrane.</p>
-               <p>Diffusion and osmosis are passive processes and require no direct energy input.</p>
-             "
-             data-case-content="<p>Case study for Diffusion &amp; Osmosis: a short account of how water and solutes move across membranes.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Diffusion &amp; Osmosis</span>
-        </div>
-        <div class="term box" data-id="term-39" data-unit="3" data-title="Tonicity"
-             data-content="
-               <p><strong>Definition:</strong> the effect of a surrounding solution on osmosis in a cell.</p>
-               <p>Tonicity is always relative to the solute concentration inside the cell.</p>
-               <br>
-               <p><strong>Hypertonic:</strong> higher external solute concentration; water moves out of the cell.</p>
-               <p><strong>Hypotonic:</strong> lower external solute concentration; water moves into the cell.</p>
-               <p><strong>Isotonic:</strong> equal solute concentrations; there is no net movement of water.</p>
-             "
-             data-case-content="<p>Case study for Tonicity: a short account of how tonicities affect cells.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Tonicity</span>
-        </div>
-        <div class="term box" data-id="term-42" data-unit="3" data-title="Cells in Different Tonicities"
-             data-content="
-              <p><strong>Isotonic:</strong> there is no net movement of water; cells are turgid.</p>
-              <p><strong>Hypertonic:</strong> water moves out of the cell, causing it to become <strong>crenated</strong> in animal cells and <strong>plasmolyzed</strong> in plant cells.</p>
-              <p><strong>Hypotonic:</strong> water moves into the cell, causing it to lyse in animal cells.</p>
-              <br>
-              <p>Cell walls in plant cells prevent lysis, and the cell becomes <strong>turgid</strong>.</p> 
-             "
-             data-case-content="<p>Case study for Cells in Different Tonicities: a short account of how different tonicities affect cells.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Cells in Different Tonicities</span>
-        </div>
-        <div class="term box" data-id="term-40" data-unit="3" data-title="Isotonic Solutions"
-             data-content="
-               <p><strong>Definition:</strong> a solution with the same solute concentration as the reference fluid.</p>
-               <br>
-               <p>There is no net movement of water across the membrane because water moves equally in both directions.</p>
-               <p>Isotonic solutions are used medically to match blood plasma, preventing harmful swelling or shrinking of red blood cells.</p>
-             "
-             data-case-content="<p>Case study for Isotonic Solutions: a short account of their use in intravenous fluids.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Isotonic Solutions</span>
-        </div>
-        <div class="term box hl" data-id="term-41" data-unit="3" data-title="Water Potential" data-tags="hl"
-             data-content="
-               <p><strong>Definition:</strong> the potential energy of water per unit volume relative to pure water.</p>
-               <p>Water moves from areas of higher water potential to areas of lower water potential.</p>
-               <p><strong>Increasing solute concentration decreases water potential.</strong></p>
-               <br>
-               <p><strong>Equation:</strong> Ψ = Ψs + Ψp</p>
-               <ul>
-                 <li>Ψs is <strong>solute potential</strong>; adding solutes makes it more negative.</li>
-                 <li>Ψp is <strong>pressure potential</strong>; it can be positive, zero, or negative.</li>
-                 <li>Pure water at atmospheric pressure has a water potential of zero.</li>
-                 <li>Water potential is measured in kilopascals (kPa) or megapascals (MPa).</li>
-               </ul>
-             "
-             data-case-content="<p>Case study for Water Potential: a short account of water movement through plant tissues.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Water Potential</span>
-        </div>
-        <div class="term box functional-group-card" data-id="term-42" data-unit="3" data-title="Hydroxyl"
-             data-content="
-               <h3>Polar Functional Group</h3>
-               <h3>Can form hydrogen bonds</h3>
-               <h3>Water soluble</h3>
-               <p>Participates in condensation and hydrolysis reactions.</p>
-             "
-             data-case-content="<p>Case study for Hydroxyl: a short account of its role in sugars and other biological molecules.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Hydroxyl</span>
-        </div>
-        <div class="term box functional-group-card" data-id="term-43" data-unit="3" data-title="Carbonyl"
-             data-content="
-               <h3>Polar Functional Group</h3>
-               <h3>Found in aldehydes and ketones</h3>
-               <h3>Affects molecular reactivity</h3>
-               <p>Contains a carbon atom double-bonded to oxygen (C=O), creating a polar bond that can increase the acidity of adjacent C-H bonds.</p>
-             "
-             data-case-content="<p>Case study for Carbonyl: a short account of carbonyl groups in organic compounds.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Carbonyl</span>
-        </div>
-        <div class="term box functional-group-card" data-id="term-44" data-unit="3" data-title="Carboxyl"
-             data-content="
-               <h3>Acidic Functional Group</h3>
-               <h3>Can donate a proton (H⁺)</h3>
-               <h3>Can form hydrogen bonds</h3>
-               <p>Contains both a carbonyl and a hydroxyl group, and is found in molecules such as amino acids and fatty acids.</p>
-             "
-             data-case-content="<p>Case study for Carboxyl: a short account of carboxyl groups in amino acids and fatty acids.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Carboxyl</span>
-        </div>
-        <div class="term box functional-group-card" data-id="term-45" data-unit="3" data-title="Amino"
-             data-content="
-               <h3>Basic Functional Group</h3>
-               <h3>Can accept a proton (H⁺)</h3>
-               <h3>Can form hydrogen bonds</h3>
-               <p>Contains nitrogen and hydrogen atoms; when it accepts H⁺ it becomes -NH₃⁺, which can increase solubility in water.</p>
-             "
-             data-case-content="<p>Case study for Amino: a short account of amino groups in amino acids.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Amino</span>
-        </div>
-        <div class="term box functional-group-card" data-id="term-46" data-unit="3" data-title="Sulfhydryl"
-             data-content="
-               <h3>Sulfur-Containing Functional Group</h3>
-               <h3>Weakly polar and mildly acidic</h3>
-               <h3>Can form disulfide bonds</h3>
-               <h3>Helps stabilize protein structure</h3>
-               <p>Contains a sulfur atom bonded to a hydrogen atom (-SH); two sulfhydryl groups can form a covalent disulfide bond (-S-S-) that contributes to protein tertiary structure.</p>
-             "
-             data-case-content="<p>Case study for Sulfhydryl: a short account of disulfide bonds in proteins.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Sulfhydryl</span>
-        </div>
-        <div class="term box functional-group-card" data-id="term-47" data-unit="3" data-title="Phosphate"
-             data-content="
-               <h3>Acidic Functional Group</h3>
-               <h3>Negatively charged and water soluble</h3>
-               <h3>Important in energy transfer</h3>
-               <p>Phosphate groups are found in molecules such as ATP and nucleic acids, where they contribute to energy transfer and regulation.</p>
-             "
-             data-case-content="<p>Case study for Phosphate: a short account of phosphate groups in ATP and nucleic acids.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Phosphate</span>
-        </div>
-        <div class="term box functional-group-card" data-id="term-48" data-unit="3" data-title="Methyl"
-             data-content="
-               <h3>Nonpolar Functional Group</h3>
-               <h3>Hydrophobic</h3>
-               <h3>Can affect molecular shape and solubility</h3>
-               <p>Consists of one carbon bonded to three hydrogen atoms (-CH₃); its nonpolar character generally prevents hydrogen bonding or ionic interactions and can affect molecular solubility and packing.</p>
-             "
-             data-case-content="<p>Case study for Methyl: a short account of methyl groups modifying biological molecules.</p>">
-          <div class="term-icon"></div>
-          <span class="term-text">Methyl</span>
-        </div>
         </div>
       </div>
 
     </div>
   </main>
+
+  <aside class="sidebar" id="term-filters" aria-label="Term filters">
+
+    <div class="sidebar-section sidebar-top">
+      <p class="sidebar-eyebrow">Sort</p>
+
+      <div class="sidebar-sort-row">
+        <button type="button" class="sidebar-sort-toggle" aria-expanded="false" aria-haspopup="listbox">
+          <span class="sidebar-sort-label">Unit</span>
+          <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4l4 4 4-4"/>
+          </svg>
+        </button>
+
+        <button type="button" class="sidebar-order-toggle" aria-pressed="false" aria-label="Sort descending">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 13V3M4 7l4-4 4 4"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-sort-panel" role="listbox" hidden>
+        <button type="button" class="sidebar-sort-option" role="option" data-mode="unit" aria-selected="true">Unit</button>
+        <button type="button" class="sidebar-sort-option" role="option" data-mode="visits" aria-selected="false">Visits</button>
+        <button type="button" class="sidebar-sort-option" role="option" data-mode="custom" aria-selected="false">Custom</button>
+      </div>
+
+      <!-- Shown only while "Unit" is the active sort mode -->
+      <div class="sidebar-unit-panel" id="unit-panel" hidden>
+        <div class="sidebar-unit-block" data-unit="1" draggable="false" tabindex="0">
+          <span class="sidebar-unit-block-label">Unit 1</span>
+          <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-unit-switch="1" aria-label="Show Unit 1 cards">
+            <span class="sidebar-switch-thumb"></span>
+          </button>
+        </div>
+        <div class="sidebar-unit-block" data-unit="2" draggable="false" tabindex="0">
+          <span class="sidebar-unit-block-label">Unit 2</span>
+          <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="2" aria-label="Show Unit 2 cards">
+            <span class="sidebar-switch-thumb"></span>
+          </button>
+        </div>
+        <div class="sidebar-unit-block" data-unit="4" draggable="false" tabindex="0">
+          <span class="sidebar-unit-block-label">Unit 4</span>
+          <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="4" aria-label="Show Unit 4 cards">
+            <span class="sidebar-switch-thumb"></span>
+          </button>
+        </div>
+        <div class="sidebar-unit-block" data-unit="5" draggable="false" tabindex="0">
+          <span class="sidebar-unit-block-label">Unit 5</span>
+          <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="5" aria-label="Show Unit 5 cards">
+            <span class="sidebar-switch-thumb"></span>
+          </button>
+        </div>
+        <div class="sidebar-unit-block" data-unit="6" draggable="false" tabindex="0">
+          <span class="sidebar-unit-block-label">Unit 6</span>
+          <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-unit-switch="6" aria-label="Show Unit 6 cards">
+            <span class="sidebar-switch-thumb"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-visits-panel" id="visits-panel" hidden>
+        <p class="sidebar-eyebrow">Most Visited:</p>
+        <div class="sidebar-period-options" role="group" aria-label="Visit period">
+          <button type="button" class="sidebar-period-option" data-period="week" aria-pressed="false">This week</button>
+          <button type="button" class="sidebar-period-option" data-period="month" aria-pressed="false">This Month</button>
+          <button type="button" class="sidebar-period-option" data-period="total" aria-pressed="true">Total</button>
+        </div>
+      </div>
+
+      <div class="sidebar-label-panel" id="label-panel" hidden>
+        <div class="sidebar-custom-order-actions" aria-label="Custom order history">
+          <button type="button" data-restore-order aria-label="Restore default order" title="Restore default order">
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a5 5 0 1 1 .8 4.7M3 3v4h4"/>
+            </svg>
+            <span>Default</span>
+          </button>
+          <button type="button" data-undo-order aria-label="Undo order change" title="Undo order change" disabled>
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 4 2.5 7.5 6 11M3 7.5h6a4 4 0 0 1 4 4"/>
+            </svg>
+            <span>Undo</span>
+          </button>
+          <button type="button" data-redo-order aria-label="Redo order change" title="Redo order change" disabled>
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m10 4 3.5 3.5L10 11m3-3.5H7a4 4 0 0 0-4 4"/>
+            </svg>
+            <span>Redo</span>
+          </button>
+        </div>
+        <div class="sidebar-label-controls" data-label-controls hidden>
+          <p class="sidebar-eyebrow sidebar-label-heading">Labels</p>
+          <div class="sidebar-label-actions">
+            <button type="button" class="sidebar-action-toggle" data-add-labels aria-pressed="false">Add</button>
+            <button type="button" class="sidebar-action-toggle" data-remove-labels aria-pressed="false">Remove</button>
+            <button type="button" class="sidebar-action-toggle sidebar-clear-labels" data-clear-labels aria-label="Clear all labels">
+              <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 4h10M6 4V2.5h4V4m2 0-.6 9H4.6L4 4m2.5 2.5v4m3-4v4"/>
+              </svg>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+        <div class="sidebar-label-options" data-label-options hidden>
+          <button type="button" data-label-value="1">1</button>
+          <button type="button" data-label-value="2">2</button>
+          <button type="button" data-label-value="3">3</button>
+          <button type="button" data-label-value="4">4</button>
+          <button type="button" data-label-value="5">5</button>
+        </div>
+        <p class="sidebar-help" data-label-selection-help hidden>Choose term cards, then choose a label.</p>
+        <p class="sidebar-help" data-remove-labels-help hidden>Choose term cards, then select Remove again to remove their labels.</p>
+        <button type="button" class="sidebar-action-toggle sidebar-bulk-move-toggle" data-bulk-move aria-pressed="false">Move in Bulk</button>
+        <p class="sidebar-help" data-bulk-move-help hidden>Choose cards, then drag any selected card to move them together.</p>
+        <div class="sidebar-switch-row sidebar-show-labels">
+          <span class="sidebar-switch-row-label">Show labels</span>
+          <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-show-labels aria-label="Show card labels">
+            <span class="sidebar-switch-thumb"></span>
+          </button>
+        </div>
+        <div data-label-priority>
+          <p class="sidebar-eyebrow sidebar-label-priority-title">Label priority</p>
+          <div class="sidebar-label-blocks">
+            <div class="sidebar-unit-block" data-label="1" draggable="false" tabindex="0" role="group" aria-label="Label 1; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+              <span class="sidebar-unit-block-label">Label 1</span>
+              <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="1" aria-label="Show Label 1 cards">
+                <span class="sidebar-switch-thumb"></span>
+              </button>
+            </div>
+            <div class="sidebar-unit-block" data-label="2" draggable="false" tabindex="0" role="group" aria-label="Label 2; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+              <span class="sidebar-unit-block-label">Label 2</span>
+              <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="2" aria-label="Show Label 2 cards">
+                <span class="sidebar-switch-thumb"></span>
+              </button>
+            </div>
+            <div class="sidebar-unit-block" data-label="3" draggable="false" tabindex="0" role="group" aria-label="Label 3; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+              <span class="sidebar-unit-block-label">Label 3</span>
+              <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="3" aria-label="Show Label 3 cards">
+                <span class="sidebar-switch-thumb"></span>
+              </button>
+            </div>
+            <div class="sidebar-unit-block" data-label="4" draggable="false" tabindex="0" role="group" aria-label="Label 4; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+              <span class="sidebar-unit-block-label">Label 4</span>
+              <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="4" aria-label="Show Label 4 cards">
+                <span class="sidebar-switch-thumb"></span>
+              </button>
+            </div>
+            <div class="sidebar-unit-block" data-label="5" draggable="false" tabindex="0" role="group" aria-label="Label 5; use the Up and Down Arrow keys to change its priority" aria-keyshortcuts="ArrowUp ArrowDown">
+              <span class="sidebar-unit-block-label">Label 5</span>
+              <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-label-switch="5" aria-label="Show Label 5 cards">
+                <span class="sidebar-switch-thumb"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sidebar-section sidebar-bottom">
+      <div class="sidebar-switch-row">
+        <span class="sidebar-switch-row-label">Bookmarks</span>
+        <button type="button" class="sidebar-switch" role="switch" data-bookmarked-only aria-checked="false" aria-label="Show bookmarked cards only" title="Show bookmarked cards only">
+          <span class="sidebar-switch-thumb"></span>
+        </button>
+      </div>
+      <div class="sidebar-switch-row">
+        <span class="sidebar-switch-row-label">Standard Level</span>
+        <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-tag="sl" aria-label="Toggle SL tag">
+          <span class="sidebar-switch-thumb"></span>
+        </button>
+      </div>
+      <div class="sidebar-switch-row">
+        <span class="sidebar-switch-row-label">Higher Level</span>
+        <button type="button" class="sidebar-switch" role="switch" aria-checked="true" data-tag="hl" aria-label="Toggle HL tag">
+          <span class="sidebar-switch-thumb"></span>
+        </button>
+      </div>
+      <div class="sidebar-switch-row">
+        <span class="sidebar-switch-row-label">Extended (Outside IB Syllabus)</span>
+        <button type="button" class="sidebar-switch" role="switch" aria-checked="false" data-tag="ex" aria-label="Toggle Ex tag">
+          <span class="sidebar-switch-thumb"></span>
+        </button>
+      </div>
+    </div>
+
+  </aside>
 
   <div class="backdrop" id="backdrop"></div>
 
