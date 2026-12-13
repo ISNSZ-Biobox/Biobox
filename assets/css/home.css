@@ -47,6 +47,13 @@ body.landing-home {
   padding: 0;
 }
 
+.landing-home .main-nav > .search {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
 .landing-home .main-nav > a,
 .landing-home .main-nav > .support {
   justify-self: center;
@@ -135,7 +142,7 @@ html.scroll-locked body {
   object-position: center bottom;
   pointer-events: none;
   user-select: none;
-  transform: translate3d(var(--parallax-x, 0), var(--parallax-y, 0), 0) scale(1.035);
+  transform: translate3d(var(--parallax-x, 0), 0, 0) scale(1.035);
   transition: transform 180ms ease-out;
   will-change: transform;
 }

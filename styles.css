@@ -47,6 +47,15 @@ html {
   scroll-behavior: smooth;
 }
 
+html.concepts-page {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+html.concepts-page::-webkit-scrollbar {
+  display: none;
+}
+
 /* ==========================================================
    SELF-HOSTED FONTS
    Both are SIL Open Font License 1.1, so they are safe to

@@ -127,7 +127,6 @@
     gap: 8px;
     flex-wrap: nowrap;
     justify-content: flex-end;
-    padding-left: calc(var(--menu-search-width) + var(--menu-column-gap));
   }
 
   .nav-active-indicator {
@@ -179,10 +178,7 @@
   }
 
   .search {
-    position: absolute;
-    top: 50%;
-    left: calc(var(--menu-padding) + var(--menu-logo-width) + var(--menu-column-gap));
-    z-index: 1;
+    position: static;
     width: var(--menu-search-width);
     align-self: center;
     height: 36px;
@@ -190,10 +186,10 @@
     align-items: center;
     min-width: 0;
     margin: 0;
+    flex-shrink: 0;
     border: 1px solid var(--menu-accent);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
-    transform: translateY(-50%);
   }
   .search:focus-within { border-color: var(--menu-accent); }
 

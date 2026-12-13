@@ -70,14 +70,12 @@
   }));
   const maxOffset = 22;
   let pointerX = 0;
-  let pointerY = 0;
   let animationFrame = 0;
 
   const updateLayers = () => {
     animationFrame = 0;
     for (const { element, depth } of layers) {
       element.style.setProperty("--parallax-x", `${-pointerX * maxOffset * depth}px`);
-      element.style.setProperty("--parallax-y", `${-pointerY * maxOffset * depth}px`);
     }
   };
 
@@ -89,13 +87,11 @@
     if (!canHover.matches || event.pointerType !== "mouse") return;
     const bounds = scene.getBoundingClientRect();
     pointerX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
-    pointerY = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
     scheduleUpdate();
   }, { passive: true });
 
   scene.addEventListener("pointerleave", () => {
     pointerX = 0;
-    pointerY = 0;
     scheduleUpdate();
   }, { passive: true });
 })();
