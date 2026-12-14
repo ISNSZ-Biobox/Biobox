@@ -132,6 +132,7 @@ body {
 
 /* Google Sans Flex heads the headings; Nunito carries the body text. */
 h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
+h3 { color: var(--menu-bg); }
 
 /* ==========================================================
    TERM CARDS
@@ -1310,6 +1311,12 @@ html.term-open {
 
 .concept-item-content p {
   margin: 0 0 14px;
+  font-size: 1.2em;
+}
+
+.concept-item-content ol,
+.concept-item-content ul {
+  font-family: inherit;
   font-size: 1.2em;
 }
 
