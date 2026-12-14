@@ -17,6 +17,12 @@
     left: 0;
     z-index: 100;
     width: 100vw;
+    transition: transform 220ms ease;
+  }
+  .site-header.is-hidden { transform: translateY(-100%); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header { transition: none; }
   }
 
   body { padding-top: var(--menu-height); }

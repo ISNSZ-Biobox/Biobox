@@ -52,6 +52,38 @@ document.addEventListener('DOMContentLoaded', function () {
           var injectedHeader = placeholder.querySelector(':scope > .site-header');
           if (injectedHeader) {
             placeholder.parentNode.insertBefore(injectedHeader, placeholder.nextSibling);
+
+            if (!document.documentElement.classList.contains('concepts-page')) {
+              var menuNav = injectedHeader.querySelector('.main-nav');
+              var previousScrollY = window.scrollY;
+              var upwardScroll = 0;
+
+              window.addEventListener('scroll', function () {
+                var currentScrollY = Math.max(0, window.scrollY);
+                var scrollDelta = currentScrollY - previousScrollY;
+                previousScrollY = currentScrollY;
+
+                if (currentScrollY <= 8 || (menuNav && menuNav.classList.contains('is-open'))) {
+                  injectedHeader.classList.remove('is-hidden');
+                  upwardScroll = 0;
+                } else if (scrollDelta > 0) {
+                  upwardScroll = 0;
+                  injectedHeader.classList.add('is-hidden');
+                } else if (scrollDelta < 0) {
+                  upwardScroll += Math.abs(scrollDelta);
+                  if (upwardScroll >= 48) {
+                    injectedHeader.classList.remove('is-hidden');
+                    upwardScroll = 0;
+                  }
+                }
+              }, { passive: true });
+
+              injectedHeader.addEventListener('focusin', function () {
+                injectedHeader.classList.remove('is-hidden');
+                upwardScroll = 0;
+                previousScrollY = Math.max(0, window.scrollY);
+              });
+            }
           }
 
           // <script> tags inserted via innerHTML never run on their own —

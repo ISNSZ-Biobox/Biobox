@@ -25,9 +25,6 @@
 }
 
 .vocabulary-controls {
-  position: sticky;
-  top: var(--menu-height);
-  z-index: 20;
   margin-top: 34px;
   padding: 16px 0 12px;
   background: var(--page-bg);
