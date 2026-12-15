@@ -8,20 +8,26 @@
   width: min(calc(100% - 96px), var(--vocabulary-width));
   margin: 0 auto;
   padding: clamp(38px, 4vw, 64px) 0 100px;
+  font-family: var(--font-body);
+  color: var(--body-text);
 }
 
 .vocabulary-intro h1 {
   margin: 0 0 10px;
+  color: var(--body-text);
+  font-family: var(--font-body);
   font-size: clamp(42px, 4.4vw, 64px);
   font-weight: 800;
   letter-spacing: -0.035em;
+  text-align: center;
 }
 
 .vocabulary-intro p {
   max-width: 680px;
-  margin: 0;
+  margin: 0 auto;
   color: var(--vocabulary-muted);
   font-size: clamp(17px, 1.35vw, 20px);
+  text-align: center;
 }
 
 .vocabulary-controls {
@@ -57,6 +63,7 @@
   padding: 0;
   color: var(--term-text);
   font: inherit;
+  font-family: var(--font-body);
   font-size: 17px;
   background: transparent;
   border: 0;
@@ -89,6 +96,7 @@
   padding: 8px 18px;
   color: var(--body-text);
   font: inherit;
+  font-family: var(--font-body);
   font-weight: 700;
   white-space: nowrap;
   background: transparent;
@@ -107,8 +115,34 @@
   background: var(--term-bg);
 }
 
+.voice-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--vocabulary-muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.voice-control select {
+  max-width: 280px;
+  min-height: 38px;
+  padding: 7px 34px 7px 12px;
+  color: var(--term-text);
+  font: inherit;
+  font-family: var(--font-body);
+  background: var(--term-bg);
+  border: 1px solid rgba(224, 255, 212, 0.7);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .unit-tab:focus-visible,
-.listen-button:focus-visible {
+.listen-button:focus-visible,
+.voice-control select:focus-visible {
   outline: 3px solid var(--dropdown-bg);
   outline-offset: 3px;
 }
@@ -146,6 +180,7 @@
 .vocabulary-entry {
   padding: 24px 0 25px;
   border-bottom: 1px solid var(--vocabulary-divider);
+  color: var(--body-text);
 }
 
 .vocabulary-entry[hidden] {
@@ -169,6 +204,7 @@
 
 .vocabulary-term {
   margin: 0;
+  color: var(--body-text);
   font-family: var(--font-heading);
   font-size: clamp(20px, 1.65vw, 26px);
   font-weight: 750;
@@ -272,6 +308,14 @@
   .unit-tab {
     padding-right: 15px;
     padding-left: 15px;
+  }
+
+  .voice-control {
+    justify-content: space-between;
+  }
+
+  .voice-control select {
+    max-width: calc(100% - 70px);
   }
 
   .vocabulary-columns {
