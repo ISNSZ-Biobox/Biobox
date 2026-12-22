@@ -554,6 +554,10 @@ h3 { color: var(--menu-bg); }
   background-repeat: no-repeat;
   background-size: cover;
 }
+.molecules-page .term[data-molecule-type="simple-molecule"] .term-expanded-image.has-image {
+  background-color: #fff;
+  background-size: contain;
+}
 .term-expanded-image.has-content {
   display: grid;
   place-items: center;
@@ -1270,6 +1274,7 @@ html.term-open {
 }
 
 .concept-item {
+  position: relative;
   width: 80%;
   margin-top: 16px;
   overflow: hidden;
@@ -1279,9 +1284,35 @@ html.term-open {
   transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 
+.concept-item-close-strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: rgba(210, 76, 76, 0.52);
+  cursor: pointer;
+}
+
+.concept-item-close-strip:hover {
+  background: rgba(148, 42, 42, 0.82);
+}
+
+.concept-item-close-strip:focus-visible {
+  outline: 2px solid var(--body-text);
+  outline-offset: -2px;
+}
+
 .concept-item:hover {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
   transform: translateY(-2px);
+}
+
+.concept-item.is-gap-hovered {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
 }
 
 .concept-item-header {
@@ -1297,7 +1328,8 @@ html.term-open {
   transition: background-color 0.25s ease;
 }
 
-.concept-item-header:hover {
+.concept-item-header:hover,
+.concept-item.is-gap-hovered .concept-item-header {
   background: var(--sidebar-control-bg);
 }
 
@@ -1353,9 +1385,9 @@ html.term-open {
   grid-template-rows: 0fr;
   opacity: 0;
   transform: translateY(-8px);
-  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.75, 0.25, 1),
-              opacity 0.3s ease,
-              transform 0.45s cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition: grid-template-rows 0.6s ease-in-out,
+              opacity 0.45s ease-in-out,
+              transform 0.6s ease-in-out;
 }
 
 .concept-item-header[aria-expanded="true"] + .concept-item-content {
@@ -1392,9 +1424,9 @@ html.term-open {
 
 .concept-item-image {
   display: block;
-  width: min(100%, 640px);
-  max-height: 360px;
-  margin-top: 18px;
+  width: min(66.666%, 426px);
+  max-height: 240px;
+  margin: 18px auto 36px;
   object-fit: cover;
   border-radius: 10px;
 }
