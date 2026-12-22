@@ -526,6 +526,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var openCard = null;
     var cleanupTimer = null;
+    var navigationFrame = null;
 
     function finalRect() {
       var width = Math.min(480, window.innerWidth - 40);
@@ -670,7 +671,140 @@ document.addEventListener('DOMContentLoaded', function () {
       if (sidebar) sidebar.refreshCard(card);
     }
 
-    function expand(card) {
+    function removeCardNavigation(card) {
+      stopNavigationTracking();
+      if (card._navPrev) card._navPrev.remove();
+      if (card._navNext) card._navNext.remove();
+      card._navPrev = null;
+      card._navNext = null;
+    }
+
+    function syncCardNavigation(card) {
+      if (!document.body.classList.contains('all-page')) return;
+      removeCardNavigation(card);
+
+      var prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'term-gallery-nav term-gallery-nav-prev';
+      prevBtn.setAttribute('aria-label', 'Previous term card');
+      prevBtn.innerHTML = '&#8249;';
+
+      var nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'term-gallery-nav term-gallery-nav-next';
+      nextBtn.setAttribute('aria-label', 'Next term card');
+      nextBtn.innerHTML = '&#8250;';
+
+      prevBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        switchCard(card, -1);
+      });
+      nextBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        switchCard(card, 1);
+      });
+
+      document.body.appendChild(prevBtn);
+      document.body.appendChild(nextBtn);
+      card._navPrev = prevBtn;
+      card._navNext = nextBtn;
+      positionCardNavigation(card);
+    }
+
+    function positionCardNavigation(card) {
+      if (!card) return;
+      var rect = card.getBoundingClientRect();
+      var top = rect.top + (rect.height / 2) - 24;
+      if (card._navPrev) {
+        card._navPrev.style.top = top + 'px';
+        card._navPrev.style.left = Math.max(8, rect.left - 60) + 'px';
+        card._navPrev.style.right = 'auto';
+      }
+      if (card._navNext) {
+        card._navNext.style.top = top + 'px';
+        card._navNext.style.right = Math.max(8, window.innerWidth - rect.left - rect.width - 60) + 'px';
+        card._navNext.style.left = 'auto';
+      }
+    }
+
+    function startNavigationTracking(card) {
+      if (navigationFrame) cancelAnimationFrame(navigationFrame);
+      function track() {
+        if (!openCard || openCard !== card) {
+          navigationFrame = null;
+          return;
+        }
+        positionCardNavigation(card);
+        navigationFrame = requestAnimationFrame(track);
+      }
+      navigationFrame = requestAnimationFrame(track);
+    }
+
+    function stopNavigationTracking() {
+      if (navigationFrame) cancelAnimationFrame(navigationFrame);
+      navigationFrame = null;
+    }
+
+    function galleryCards() {
+      var grid = openCard && openCard._galleryGrid
+        ? openCard._galleryGrid
+        : document.getElementById('term-grid');
+      if (!grid) return [];
+
+      var sequence = [];
+      Array.prototype.forEach.call(grid.children, function (child) {
+        if (child.classList && child.classList.contains('term-placeholder')) {
+          if (openCard) sequence.push(openCard);
+        } else if (child.classList && child.classList.contains('term')) {
+          sequence.push(child);
+        }
+      });
+
+      if (openCard && sequence.indexOf(openCard) < 0) sequence.push(openCard);
+
+      return sequence.filter(function (card) {
+        var style = window.getComputedStyle(card);
+        return style.display !== 'none'
+          && !card.classList.contains('is-popped-out')
+          && !card.classList.contains('is-unit-hidden');
+      });
+    }
+
+    function switchCard(card, direction) {
+      if (!openCard || openCard !== card || card._switching) return;
+      var cards = galleryCards();
+      var currentIndex = cards.indexOf(card);
+      if (currentIndex < 0 || cards.length < 2) return;
+
+      var nextIndex = (currentIndex + direction + cards.length) % cards.length;
+      var nextCard = cards[nextIndex];
+      card._switching = true;
+
+      if (card._navPrev) card._navPrev.hidden = true;
+      if (card._navNext) card._navNext.hidden = true;
+
+      card.classList.add('is-switching-out');
+      card.style.opacity = '0';
+      card.style.transform = 'translate3d(' + (direction > 0 ? '-115vw' : '115vw') + ', 0, 0)';
+
+      clearTimeout(cleanupTimer);
+      cleanupTimer = setTimeout(function () {
+        var placeholder = card._placeholder;
+        if (placeholder && placeholder.parentNode) {
+          placeholder.parentNode.insertBefore(card, placeholder);
+          placeholder.remove();
+        }
+        card._placeholder = null;
+        card._switching = false;
+        card.classList.remove('is-expanded', 'is-closing', 'is-switching-out');
+        card.removeAttribute('style');
+        removeCardNavigation(card);
+        openCard = null;
+        expand(nextCard, direction);
+      }, 420);
+    }
+
+    function expand(card, incomingDirection) {
       if (openCard) return;
       clearTimeout(cleanupTimer);
       var grid = card.closest('.term-grid');
@@ -684,6 +818,7 @@ document.addEventListener('DOMContentLoaded', function () {
       placeholder.className = 'term-placeholder';
       card.parentNode.insertBefore(placeholder, card);
       card._placeholder = placeholder;
+      card._galleryGrid = grid;
 
       card.style.top = cardRect.top + 'px';
       card.style.left = cardRect.left + 'px';
@@ -699,8 +834,22 @@ document.addEventListener('DOMContentLoaded', function () {
       backdrop.classList.add('is-open');
       openCard = card;
 
+      if (incomingDirection) {
+        var target = finalRect();
+        card.style.top = target.top + 'px';
+        card.style.left = (target.left + (incomingDirection > 0 ? window.innerWidth : -window.innerWidth)) + 'px';
+        card.style.width = target.width + 'px';
+        card.style.height = target.height + 'px';
+        card.style.opacity = '0';
+        card.classList.add('is-switching-in');
+      }
+
       requestAnimationFrame(function () {
         setExpandedRect(card);
+        card.style.opacity = '1';
+        card.classList.remove('is-switching-in');
+        syncCardNavigation(card);
+        startNavigationTracking(card);
       });
     }
 
@@ -710,6 +859,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var originalRect = card._placeholder.getBoundingClientRect();
 
       backdrop.classList.remove('is-open');
+      removeCardNavigation(card);
       card.classList.add('is-closing');
 
       card.style.top = originalRect.top + 'px';
@@ -732,6 +882,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('resize', function () {
       if (openCard && !openCard.classList.contains('is-closing')) {
         setExpandedRect(openCard);
+        positionCardNavigation(openCard);
       }
     });
 
@@ -797,6 +948,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && openCard) collapse(openCard);
+      if (openCard && (!(e.target instanceof Element) || !e.target.closest('input, textarea, select'))
+          && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        switchCard(openCard, e.key === 'ArrowRight' ? 1 : -1);
+      }
     });
   })();
 
