@@ -526,7 +526,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var openCard = null;
     var cleanupTimer = null;
-    var navigationFrame = null;
 
     function finalRect() {
       var width = Math.min(480, window.innerWidth - 40);
@@ -553,26 +552,21 @@ document.addEventListener('DOMContentLoaded', function () {
       {
         key: 'notes',
         label: 'Notes',
-        contentAttr: 'data-content',
         imageAttr: 'data-image',
         imageContentAttr: 'data-image-content'
       },
       {
         key: 'case',
         label: 'Case Studies',
-        contentAttr: 'data-case-content',
         imageAttr: 'data-case-image',
         imageContentAttr: 'data-case-image-content'
       }
     ];
 
-    function paneContent(card, pane, grid) {
-      var html = card.getAttribute(pane.contentAttr);
-      if (html) return html;
-      if (pane.key === 'notes') {
-        if (grid && grid.getAttribute('data-content-placeholder') === 'false') return '';
-        return '<p>Content goes here.</p>';
-      }
+    function paneContent(card, pane) {
+      var template = card.querySelector('template[data-pane="' + pane.key + '"]');
+      if (template) return template.innerHTML;
+      if (pane.key === 'notes') return '<p>Content goes here.</p>';
       return '<p>No case study has been added for this term yet.</p>';
     }
 
@@ -644,7 +638,7 @@ document.addEventListener('DOMContentLoaded', function () {
           });
         }
         var pane = panes.filter(function (p) { return p.key === key; })[0] || panes[0];
-        body.innerHTML = paneContent(card, pane, grid);
+        body.innerHTML = paneContent(card, pane);
         var img = paneImage(card, pane);
         var imageContent = paneImageContent(card, pane);
         image.innerHTML = imageContent;
@@ -672,7 +666,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function removeCardNavigation(card) {
-      stopNavigationTracking();
+      if (card._navRevealHandler) {
+        card.removeEventListener('transitionend', card._navRevealHandler);
+        card._navRevealHandler = null;
+      }
       if (card._navPrev) card._navPrev.remove();
       if (card._navNext) card._navNext.remove();
       card._navPrev = null;
@@ -681,68 +678,81 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function syncCardNavigation(card) {
       if (!document.body.classList.contains('all-page')) return;
+      var reuseNavigation = !!(card._navPrev && card._navNext);
+      if (reuseNavigation) {
+        positionCardNavigation(card);
+        return;
+      }
       removeCardNavigation(card);
 
-      var prevBtn = document.createElement('button');
-      prevBtn.type = 'button';
-      prevBtn.className = 'term-gallery-nav term-gallery-nav-prev';
-      prevBtn.setAttribute('aria-label', 'Previous term card');
-      prevBtn.innerHTML = '&#8249;';
+      if (!reuseNavigation) {
+        var prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'term-gallery-nav term-gallery-nav-prev is-entering';
+        prevBtn.disabled = true;
+        prevBtn.setAttribute('aria-label', 'Previous term card');
+        prevBtn.innerHTML = '&#8593;';
 
-      var nextBtn = document.createElement('button');
-      nextBtn.type = 'button';
-      nextBtn.className = 'term-gallery-nav term-gallery-nav-next';
-      nextBtn.setAttribute('aria-label', 'Next term card');
-      nextBtn.innerHTML = '&#8250;';
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'term-gallery-nav term-gallery-nav-next is-entering';
+        nextBtn.disabled = true;
+        nextBtn.setAttribute('aria-label', 'Next term card');
+        nextBtn.innerHTML = '&#8595;';
 
-      prevBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        switchCard(card, -1);
-      });
-      nextBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        switchCard(card, 1);
-      });
+        prevBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          switchCard(openCard, -1);
+        });
+        nextBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          switchCard(openCard, 1);
+        });
 
-      document.body.appendChild(prevBtn);
-      document.body.appendChild(nextBtn);
-      card._navPrev = prevBtn;
-      card._navNext = nextBtn;
+        document.body.appendChild(prevBtn);
+        document.body.appendChild(nextBtn);
+        card._navPrev = prevBtn;
+        card._navNext = nextBtn;
+      }
       positionCardNavigation(card);
+
+      card._navRevealHandler = function (event) {
+        if (event.target !== card || event.propertyName !== 'height') return;
+        card.removeEventListener('transitionend', card._navRevealHandler);
+        card._navRevealHandler = null;
+        [card._navPrev, card._navNext].forEach(function (button) {
+          function enableAfterSlide(slideEvent) {
+            if (slideEvent.target !== button || slideEvent.propertyName !== 'transform') return;
+            button.removeEventListener('transitionend', enableAfterSlide);
+            button.disabled = false;
+          }
+          button.addEventListener('transitionend', enableAfterSlide);
+          button.classList.remove('is-entering');
+        });
+      };
+      card.addEventListener('transitionend', card._navRevealHandler);
     }
 
     function positionCardNavigation(card) {
-      if (!card) return;
-      var rect = card.getBoundingClientRect();
-      var top = rect.top + (rect.height / 2) - 24;
+      if (!card || !card._navPrev || !card._navNext) return;
+      var rect = finalRect();
+      var gap = 8;
+      var buttonsHeight = card._navPrev.offsetHeight + card._navNext.offsetHeight + gap;
+      var top = rect.top + (rect.height - buttonsHeight) / 2;
+      var right = Math.max(
+        8,
+        window.innerWidth - rect.left - rect.width - 12 - card._navPrev.offsetWidth
+      );
       if (card._navPrev) {
         card._navPrev.style.top = top + 'px';
-        card._navPrev.style.left = Math.max(8, rect.left - 60) + 'px';
-        card._navPrev.style.right = 'auto';
+        card._navPrev.style.right = right + 'px';
+        card._navPrev.style.left = 'auto';
       }
       if (card._navNext) {
-        card._navNext.style.top = top + 'px';
-        card._navNext.style.right = Math.max(8, window.innerWidth - rect.left - rect.width - 60) + 'px';
+        card._navNext.style.top = (top + card._navPrev.offsetHeight + gap) + 'px';
+        card._navNext.style.right = right + 'px';
         card._navNext.style.left = 'auto';
       }
-    }
-
-    function startNavigationTracking(card) {
-      if (navigationFrame) cancelAnimationFrame(navigationFrame);
-      function track() {
-        if (!openCard || openCard !== card) {
-          navigationFrame = null;
-          return;
-        }
-        positionCardNavigation(card);
-        navigationFrame = requestAnimationFrame(track);
-      }
-      navigationFrame = requestAnimationFrame(track);
-    }
-
-    function stopNavigationTracking() {
-      if (navigationFrame) cancelAnimationFrame(navigationFrame);
-      navigationFrame = null;
     }
 
     function galleryCards() {
@@ -780,15 +790,17 @@ document.addEventListener('DOMContentLoaded', function () {
       var nextCard = cards[nextIndex];
       card._switching = true;
 
-      if (card._navPrev) card._navPrev.hidden = true;
-      if (card._navNext) card._navNext.hidden = true;
+      if (card._navPrev) card._navPrev.disabled = true;
+      if (card._navNext) card._navNext.disabled = true;
 
       card.classList.add('is-switching-out');
       card.style.opacity = '0';
-      card.style.transform = 'translate3d(' + (direction > 0 ? '-115vw' : '115vw') + ', 0, 0)';
+      card.style.transform = 'translate3d(0, ' + (direction > 0 ? '115vh' : '-115vh') + ', 0)';
 
       clearTimeout(cleanupTimer);
       cleanupTimer = setTimeout(function () {
+        var navPrev = card._navPrev;
+        var navNext = card._navNext;
         var placeholder = card._placeholder;
         if (placeholder && placeholder.parentNode) {
           placeholder.parentNode.insertBefore(card, placeholder);
@@ -798,8 +810,13 @@ document.addEventListener('DOMContentLoaded', function () {
         card._switching = false;
         card.classList.remove('is-expanded', 'is-closing', 'is-switching-out');
         card.removeAttribute('style');
-        removeCardNavigation(card);
+        card._navPrev = null;
+        card._navNext = null;
         openCard = null;
+        if (navPrev && navNext) {
+          nextCard._navPrev = navPrev;
+          nextCard._navNext = navNext;
+        }
         expand(nextCard, direction);
       }, 420);
     }
@@ -837,24 +854,51 @@ document.addEventListener('DOMContentLoaded', function () {
       if (incomingDirection) {
         var target = finalRect();
         card.style.top = target.top + 'px';
-        card.style.left = (target.left + (incomingDirection > 0 ? window.innerWidth : -window.innerWidth)) + 'px';
+        card.style.left = target.left + 'px';
         card.style.width = target.width + 'px';
         card.style.height = target.height + 'px';
-        card.style.opacity = '0';
+        var overrun = incomingDirection > 0 ? 18 : -18;
+        card.style.setProperty(
+          '--term-gallery-enter-offset',
+          (incomingDirection > 0 ? -window.innerHeight : window.innerHeight) + 'px'
+        );
+        card.style.setProperty('--term-gallery-enter-overrun', overrun + 'px');
+        card.style.setProperty('--term-gallery-enter-rebound', (overrun > 0 ? -7 : 7) + 'px');
+        card._switching = true;
         card.classList.add('is-switching-in');
+        card._entryAnimationHandler = function (event) {
+          if (event.target !== card || event.animationName !== 'term-gallery-card-enter') return;
+          card.removeEventListener('animationend', card._entryAnimationHandler);
+          card._entryAnimationHandler = null;
+          card.classList.remove('is-switching-in');
+          card.style.removeProperty('--term-gallery-enter-offset');
+          card.style.removeProperty('--term-gallery-enter-overrun');
+          card.style.removeProperty('--term-gallery-enter-rebound');
+          card._switching = false;
+          if (card._navPrev) card._navPrev.disabled = false;
+          if (card._navNext) card._navNext.disabled = false;
+        };
+        card.addEventListener('animationend', card._entryAnimationHandler);
       }
 
       requestAnimationFrame(function () {
         setExpandedRect(card);
-        card.style.opacity = '1';
-        card.classList.remove('is-switching-in');
         syncCardNavigation(card);
-        startNavigationTracking(card);
       });
     }
 
     function collapse(card) {
       if (card !== openCard || !card._placeholder) return;
+
+      if (card._entryAnimationHandler) {
+        card.removeEventListener('animationend', card._entryAnimationHandler);
+        card._entryAnimationHandler = null;
+        card.classList.remove('is-switching-in');
+        card.style.removeProperty('--term-gallery-enter-offset');
+        card.style.removeProperty('--term-gallery-enter-overrun');
+        card.style.removeProperty('--term-gallery-enter-rebound');
+        card._switching = false;
+      }
 
       var originalRect = card._placeholder.getBoundingClientRect();
 
@@ -949,9 +993,9 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && openCard) collapse(openCard);
       if (openCard && (!(e.target instanceof Element) || !e.target.closest('input, textarea, select'))
-          && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+          && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         e.preventDefault();
-        switchCard(openCard, e.key === 'ArrowRight' ? 1 : -1);
+        switchCard(openCard, e.key === 'ArrowDown' ? 1 : -1);
       }
     });
   })();
