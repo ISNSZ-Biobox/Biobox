@@ -117,6 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var speechStatus = document.getElementById('speech-status');
   var selectedUnit = 'all';
   var currentUtterance = null;
+  var currentAudio = null;
   var activeButton = null;
   var voiceSelect = document.getElementById('vocabulary-voice');
 
@@ -158,6 +159,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function stopCurrentSpeech() {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
     clearActiveButton(activeButton);
     activeButton = null;
     currentUtterance = null;
@@ -185,17 +190,19 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  document.querySelectorAll('.listen-button').forEach(function (button) {
-    button.addEventListener('click', function () {
-      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-        speechStatus.textContent = 'Text-to-speech is not supported in this browser.';
-        return;
-      }
+  var AUDIO_DIRECTORY = '../assets/audio/en-US/';
 
-      stopCurrentSpeech();
-      var term = button.closest('.vocabulary-entry')
-        .querySelector('.vocabulary-term').textContent.trim();
-      var utterance = new SpeechSynthesisUtterance(term);
+  function audioFileNameFor(term) {
+    return term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '.mp3';
+  }
+
+  function speakWithBrowserVoice(button, term) {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      speechStatus.textContent = 'Text-to-speech is not supported in this browser.';
+      return;
+    }
+
+    var utterance = new SpeechSynthesisUtterance(term);
       var voices = window.speechSynthesis.getVoices();
       var selectedLanguage = voiceSelect ? voiceSelect.value : 'en-US';
       var selectedVoice = voices.find(function (voice) {
@@ -229,6 +236,49 @@ document.addEventListener('DOMContentLoaded', function () {
       };
 
       window.speechSynthesis.speak(utterance);
+  }
+
+  function fallbackToBrowserVoice(button, term) {
+    clearActiveButton(button);
+    activeButton = null;
+    currentAudio = null;
+    speakWithBrowserVoice(button, term);
+  }
+
+  document.querySelectorAll('.listen-button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var term = button.closest('.vocabulary-entry')
+        .querySelector('.vocabulary-term').textContent.trim();
+
+      stopCurrentSpeech();
+      var selectedLanguage = voiceSelect ? voiceSelect.value : 'en-US';
+      if (selectedLanguage.toLowerCase().slice(0, 5) !== 'en-us') {
+        speakWithBrowserVoice(button, term);
+        return;
+      }
+
+      currentAudio = new Audio(AUDIO_DIRECTORY + audioFileNameFor(term));
+      var audio = currentAudio;
+      activeButton = button;
+      button.setAttribute('aria-pressed', 'true');
+      button.querySelector('.listen-label').textContent = 'Playing...';
+      speechStatus.textContent = 'Reading ' + term;
+
+      audio.addEventListener('ended', function () {
+        if (currentAudio !== audio) return;
+        currentAudio = null;
+        clearActiveButton(button);
+        activeButton = null;
+        speechStatus.textContent = 'Finished reading ' + term;
+      });
+      audio.addEventListener('error', function () {
+        if (currentAudio !== audio) return;
+        fallbackToBrowserVoice(button, term);
+      });
+      audio.play().catch(function () {
+        if (currentAudio !== audio) return;
+        fallbackToBrowserVoice(button, term);
+      });
     });
   });
 
