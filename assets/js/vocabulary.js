@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ['Environmental Sustainability', 'n.', 'Protecting biodiversity and ecosystem functions while managing natural resources responsibly.'],
     ['Sustainable yield', 'n.', 'The highest rate at which a renewable resource can be harvested without reducing its long-term availability.'],
     ['Eutrophication', 'n.', 'The accumulation of excess nutrients in water, often causing algal blooms and oxygen depletion.'],
-    ['Ogliotrophic', 'adj.', 'Describes a nutrient-poor body of water with low productivity and typically high dissolved oxygen.'],
+    ['Oligotrophic', 'adj.', 'Describes a nutrient-poor body of water with low productivity and typically high dissolved oxygen.'],
     ['Eutrophic', 'adj.', 'Describes a nutrient-rich body of water that supports high biological productivity.'],
     ['Biological oxygen demand', 'n.', 'The amount of dissolved oxygen required by organisms and decomposers in an ecosystem.'],
     ['Dissolved oxygen', 'n.', 'The concentration of oxygen gas available in water for aquatic organisms.'],
